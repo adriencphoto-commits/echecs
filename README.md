@@ -1,1 +1,18 @@
-# echecs
+# Échecs AR
+
+Un jeu d'échecs de bistrot, posé sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
+
+**Jouer : https://adriencphoto-commits.github.io/echecs/**
+
+- Seul contre Marcel, Gégé, Mado ou Nino, sur quatre niveaux
+- À deux en ligne avec un code de quatre lettres et la voix
+- Pièces classiques ou animaux
+
+## Fichiers
+
+- `index.html` : le jeu complet, en une seule page (c'est elle qui est en ligne)
+- `version.json` : numéro de version, pour proposer la mise à jour aux joueurs
+- `source/` : le code d'origine, rangé par parties
+- `construire.py` : fabrique `index.html` et `version.json` à partir de `source/` (`python3 construire.py`)
+
+Polices Abril Fatface et Jost sous licence SIL OFL (textes dans `source/polices/`). Moteur 3D Babylon.js et liaison PeerJS chargés depuis jsDelivr.
