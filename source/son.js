@@ -22,6 +22,10 @@ class Son {
   cloche(v) { if (!this.ok) return; const p = this.lieu(v); this.burst(p, 3000, 1, 0.012, 0.4); for (const [f, a, d] of [[2093, 0.22, 1.9], [2101, 0.14, 1.7], [4310, 0.10, 1.1], [6580, 0.06, 0.6], [1046, 0.05, 0.9]]) this.tone(p, f, d, a); }
   echec(v) { if (!this.ok) return; const p = this.lieu(v); this.tone(p, 587, 0.22, 0.13, 'triangle'); this.tone(p, 698, 0.32, 0.13, 'triangle', 0, 0.11); }
   roi(v) { if (!this.ok) return; const p = this.lieu(v); for (const [d, g] of [[0, 1], [0.13, 0.45], [0.21, 0.22], [0.27, 0.1]]) { this.tone(p, 260, 0.09, 0.6 * g, 'triangle', 150, d); this.burst(p, 1100, 0.7, 0.04, 0.8 * g, d); } }
+  jeton(v, fort = 1, h = 0) { // bakélite sur laiton, plus clair quand la colonne est haute
+    if (!this.ok) return; const p = this.lieu(v), r = (0.96 + Math.random() * 0.08) * (1 + h * 0.05); this.burst(p, 3100 * r, 1.6, 0.018, 0.55 * fort); this.tone(p, 1480 * r, 0.05, 0.20 * fort, 'triangle', 1120 * r); this.tone(p, 2750 * r, 0.09, 0.05 * fort, 'sine'); this.burst(p, 420, 0.8, 0.06, 0.45 * fort);
+  }
+  note(i) { if (this.ok) { const f = [523, 659, 784, 1047, 1175, 1319, 1568][i] || 1568; this.tone(this.out, f, 0.55, 0.12, 'triangle'); this.tone(this.out, f * 2, 0.3, 0.04, 'sine'); } }
   tick(hi) { if (this.ok) this.tone(this.out, hi ? 1180 : 820, 0.05, 0.06, 'triangle'); }
   cri(v, t, noir) { // petit cri de l'animal, tout doux
     if (!this.ok) return; const p = this.lieu(v), r = 0.94 + Math.random() * 0.12, T = (a, b, d, g, k, w) => this.tone(p, a * r, d, g, k || 'triangle', b * r, w || 0);

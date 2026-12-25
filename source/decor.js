@@ -278,7 +278,7 @@ function buildTable(scene) {
   // les ombres ne sont recalculées que si quelque chose bouge
   let fige = 0; const ombrer = bouge => { fige = bouge ? 4 : fige - 1; const v = fige > 0 ? 1 : 0, m = sg.getShadowMap(); if (m.refreshRate !== v) m.refreshRate = v; };
   let ret = false;
-  return { root, top, ech, meuble, pend, cafe, sonnette, bouton, floor, sun, sg, ombrer, etoiles, marques, nouvelle, jeter, preparer, choisir, jeu, medaillon, pendule, freeze, quality, lum, soft, radial, pbr, mats: { mPorc, mNoir, mBuis, mEbene },
+  return { root, top, ech, meuble, pend, cafe, sonnette, bouton, floor, sun, sg, ombrer, etoiles, marques, nouvelle, jeter, preparer, choisir, jeu, medaillon, pendule, freeze, quality, lum, soft, radial, pbr, mats: { mPorc, mNoir, mBuis, mEbene, mAcajou, mLaiton }, bois: { acajou }, tapis, tapisDoux: tapis.material, fixer: L => { fixes.push(...L); },
     support: vrai => { meuble.setEnabled(!vrai); }, retourner: r => { if (r !== ret) { ret = r; mPlat.albedoTexture = tPlat[r ? 1 : 0]; } },
     lettres: () => { dessinePlateau(tPlat[0].getContext(), 2048, false, erable, noyer, acajou); dessinePlateau(tPlat[1].getContext(), 2048, true, erable, noyer, acajou); tPlat.forEach(t => t.update()); dessineCadran(tCad.getContext(), 512); tCad.update(); } };
 }

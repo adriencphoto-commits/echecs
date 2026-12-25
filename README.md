@@ -1,12 +1,12 @@
 # Échecs AR
 
-Un jeu d'échecs de bistrot, posé sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
+Deux jeux de bistrot, les échecs et le quatre à la suite, posés sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
 
 **Jouer : https://adriencphoto-commits.github.io/echecs/**
 
 - Seul contre Marcel, Gégé, Mado ou Nino, sur quatre niveaux
 - À deux en ligne avec un code de quatre lettres et la voix
-- Pièces classiques ou animaux
+- Pièces et jetons classiques, ou animaux
 
 ## Fichiers
 

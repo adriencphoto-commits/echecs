@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Échecs AR</title>
-<meta name="claude:search" content="Jeu d'échecs de bistrot en réalité augmentée pour casque Quest, jouable aussi à l'écran, au doigt ou à la souris. Le joueur saisit les pièces sur un échiquier marqueté posé sur un guéridon en marbre, face à un habitué du café à quatre niveaux ou à un ami avec un code. Pendule mécanique, relecture de la partie, pièces au choix, classiques ou animaux sculptés, dont un capybara au bain et un ours contre son sapin. Autres noms : chess, WebXR.">
+<meta name="claude:search" content="Jeu d'échecs de bistrot en réalité augmentée pour casque Quest, jouable aussi à l'écran, au doigt ou à la souris. Le joueur saisit les pièces sur un échiquier marqueté posé sur un guéridon en marbre, face à un habitué du café à quatre niveaux ou à un ami avec un code. Un second jeu, quatre à la suite, se joue sur une grille de fer émaillé avec des jetons de bakélite ou d'animaux. Pendule mécanique, relecture de la partie, pièces au choix, classiques ou animaux sculptés, dont un capybara au bain et un ours contre son sapin. Autres noms : chess, puissance 4, connect four, WebXR.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 /*@FONTS@*/
 :root{color-scheme:dark;--nuit:#15120f;--vert:#133a2b;--vert2:#1c4c39;--creme:#f4ecd8;--doux:#b9c9ba;--laiton:#f2c75c;--filet:rgba(244,236,216,.32);--buis:#e9cf9c;--ebene:#2a1812;--moi:var(--buis);--moi-t:#2a1812;--lui:var(--ebene);--lui-t:#f4ecd8}
 .noirs{--moi:var(--ebene);--moi-t:#f4ecd8;--lui:var(--buis);--lui-t:#2a1812}
+.quatre{--buis:#f3dfa6;--ebene:#a8241f;--moi:#f3dfa6;--moi-t:#2a1812;--lui:#a8241f;--lui-t:#fff1dc}.quatre.noirs{--moi:#a8241f;--moi-t:#fff1dc;--lui:#f3dfa6;--lui-t:#2a1812}
 *{box-sizing:border-box;min-width:0}
 html{overscroll-behavior:none}body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;background:var(--nuit);color:var(--creme);font:17px/1.4 Jost,"Futura","Century Gothic",system-ui,sans-serif;overflow:hidden}
@@ -23,7 +24,7 @@ button:hover{background:var(--vert2)}button:focus-visible,input:focus-visible{ou
 /* la plaque émaillée */
 #menu{position:fixed;left:max(24px,5vw);top:50%;transform:translateY(-50%);width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--vert);border-radius:12px;padding:23px 23px 17px;border:7px solid var(--vert);outline:1px solid var(--filet);outline-offset:-7px;box-shadow:0 18px 50px rgba(0,0,0,.45);scrollbar-width:thin;scrollbar-color:var(--filet) transparent}
 #tete{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px}
-#titre{font-size:clamp(38px,6vw,52px)}#arriere{grid-row:1;min-height:44px;width:44px;padding:0;font-size:22px;line-height:1}#tete p{grid-column:1/-1;color:var(--doux);margin-top:6px}
+#titre{font-size:clamp(38px,6vw,52px)}.quatre[data-etat=accueil] #titre{font-size:clamp(34px,5vw,43px)}#arriere{grid-row:1;min-height:44px;width:44px;padding:0;font-size:22px;line-height:1}#tete p{grid-column:1/-1;color:var(--doux);margin-top:6px}
 #menu section{display:grid;gap:12px;margin-top:20px}
 .go{display:grid;gap:10px;margin-top:20px}
 #pied{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:12px}
@@ -51,6 +52,8 @@ fieldset button[aria-pressed=true]{background:var(--creme);color:#12281e;font-we
 .rang{position:absolute;left:calc(12px + env(safe-area-inset-left));right:calc(12px + env(safe-area-inset-right));display:flex;justify-content:space-between;align-items:center;gap:10px}.haut{top:calc(12px + env(safe-area-inset-top))}.bas{bottom:calc(12px + env(safe-area-inset-bottom))}
 .eq{display:flex;align-items:center;gap:12px;padding:5px 14px;border-radius:6px;background:var(--moi);color:var(--moi-t);box-shadow:0 3px 14px rgba(0,0,0,.4);min-height:46px;border:2px solid transparent}.eq.lui{background:var(--lui);color:var(--lui-t)}.eq.trait{border-color:var(--laiton)}.eq em{font-style:normal}.eq i{font-style:normal;opacity:.75}.eq i:empty{display:none}.eq b{font:400 25px/1.2 "Abril Fatface",Didot,Georgia,serif;font-variant-numeric:tabular-nums;min-width:2.1em;text-align:right}.eq b.vite{color:#c02a22}.eq.lui b.vite{color:#ff8579}
 .noirs .eq b.vite{color:#ff8579}.noirs .eq.lui b.vite{color:#c02a22}
+.quatre .eq.lui b.vite,.quatre.noirs .eq.moi b.vite{color:#ffd977}
+#jeux{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}#jeux button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px 10px;line-height:1.15}#jeux svg{width:42px;height:42px;color:var(--laiton)}#jeux [aria-pressed=true]{background:var(--creme);color:#12281e;font-weight:600}#jeux [aria-pressed=true] svg{color:var(--vert)}
 .outils{display:flex;gap:8px}#qui{font:400 26px/1 "Abril Fatface",Didot,Georgia,serif}
 #fiche{position:fixed;z-index:2;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));width:min(430px,calc(100vw - 24px));background:var(--vert);border-radius:8px;padding:9px 14px;display:grid;grid-template-columns:40px 1fr;column-gap:12px;align-items:center;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.45);line-height:1.25}#fiche svg{width:40px;height:40px;color:var(--laiton)}#fiche b{font:400 22px/1.15 "Abril Fatface",Didot,Georgia,serif}#fiche span{color:var(--doux);font-size:16px;display:block}#fiche.mot{display:block;text-align:center}
 #guide{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--vert);border-radius:12px;padding:20px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.6)}#guide h2{font-size:32px;margin-bottom:8px}#guide table{width:100%;border-collapse:collapse}#guide th{font-weight:400;color:var(--doux);text-align:left;padding:4px 6px}#guide td{padding:7px 6px;border-top:1px solid var(--filet);line-height:1.2}#guide td:first-child{font-weight:600;white-space:nowrap}#guide td svg{width:30px;height:30px;vertical-align:middle;margin-right:9px;color:var(--laiton)}#guide .fort{width:100%;margin-top:14px}.guide #menu,.guide #fiche,.question #fiche{display:none!important}#jeu button{pointer-events:auto;background:var(--vert);width:46px;padding:0;display:grid;place-items:center}#jeu svg{width:20px;height:20px}#jeu button:disabled{opacity:.45;cursor:default}
@@ -62,9 +65,9 @@ fieldset button[aria-pressed=true]{background:var(--creme);color:#12281e;font-we
 [data-etat=jeu] #menu{display:none}[data-etat=revue] #menu,.question #menu{display:none}[data-etat=jeu] #jeu{display:block}[data-etat=menu] #annonce{display:none}
 .xr #fiche,.xr #guide,.xr #menu,.xr #jeu,.xr #annonce,.xr #choix,.xr #revue{display:none!important}
 body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;transition:height .3s;z-index:1;pointer-events:none}body::before{top:0}body::after{bottom:0}.film::before,.film::after{height:9vh}.rang{transition:opacity .25s}.film .rang{opacity:0}.film #annonce{top:auto;bottom:calc(9vh + 18px);font-size:clamp(24px,6vw,38px)}.xr::before,.xr::after{display:none}
-#charge{position:fixed;inset:0;display:grid;place-items:center;background:var(--nuit);color:var(--creme);z-index:9;font:400 26px/1.2 "Abril Fatface",Didot,Georgia,serif}
+#charge{position:fixed;inset:0;display:grid;place-items:center;background:var(--nuit);color:var(--creme);z-index:9;padding:0 28px;text-align:center;font:400 26px/1.3 "Abril Fatface",Didot,Georgia,serif}
 @media(orientation:portrait),(max-width:760px){#menu{left:12px;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));transform:none;max-height:72dvh;padding:17px 15px 11px}#titre{font-size:38px}#menu section,.go{margin-top:16px}#lecode{font-size:54px}}
-@media(max-height:480px){#menu{top:50%;bottom:auto;left:calc(12px + env(safe-area-inset-left));transform:translateY(-50%);width:min(470px,58vw);max-height:calc(100dvh - 12px);padding:9px 14px 4px}#habitues{grid-template-columns:repeat(4,1fr);gap:6px}#habitues button{padding:8px;text-align:center;min-height:44px}#habitues b{font-size:19px;margin:0}#habitues span,#tete p{display:none}#pied{margin-top:4px}#titre{font-size:30px}#menu section,.go{margin-top:10px;gap:8px}.fort{min-height:46px}#bilan div{padding:4px 14px;display:flex;align-items:center;justify-content:space-between}#bilan div:last-child{flex-direction:row-reverse}#bilan b{font-size:32px}#choix,#revue{left:auto;right:12px;transform:none;width:330px;bottom:12px}}
+@media(max-height:480px){#menu{top:50%;bottom:auto;left:calc(12px + env(safe-area-inset-left));transform:translateY(-50%);width:min(470px,58vw);max-height:calc(100dvh - 12px);padding:9px 14px 4px}#habitues{grid-template-columns:repeat(4,1fr);gap:6px}#habitues button{padding:8px;text-align:center;min-height:44px}#habitues b{font-size:19px;margin:0}#habitues span,#tete p{display:none}#pied{margin-top:4px}#titre{font-size:30px}#menu section,.go,#jeux{margin-top:10px;gap:8px}#jeux button{flex-direction:row;justify-content:center;padding:6px}#jeux svg{width:24px;height:24px}.fort{min-height:46px}#bilan div{padding:4px 14px;display:flex;align-items:center;justify-content:space-between}#bilan div:last-child{flex-direction:row-reverse}#bilan b{font-size:32px}#choix,#revue{left:auto;right:12px;transform:none;width:330px;bottom:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -72,6 +75,7 @@ body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;backg
 <canvas id="vue" aria-label="Échiquier en 3D"></canvas>
 <main id="menu">
   <header id="tete"><button id="arriere" type="button" aria-label="Retour">←</button><h1 id="titre">Échecs</h1><p id="sous"></p></header>
+  <div id="jeux" role="group" aria-label="Choix du jeu"><button type="button" id="o-jeu-0"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M33 77c0-16 13-21 15-31-6 4-12 6-16 10-4 4-10 1-10-5 0-6 9-14 13-24 2-5 6-8 10-9l2-10 9 9c16 3 25 18 24 41 0 8-1 13-1 19zM20 81h60v10H20z"/></svg>Échecs</button><button type="button" id="o-jeu-1"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 14h76v66H12zM24 31a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM58 31a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM24 62a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM58 62a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM6 84h88v8H6z"/><circle cx="33" cy="62" r="6" fill="currentColor"/><circle cx="67" cy="31" r="6" fill="currentColor"/></svg>Quatre à la suite</button></div>
   <section data-v="accueil"><button id="v-reprise" type="button" class="fort" hidden>Reprendre la partie</button><button id="v-solo" class="fort" type="button">Jouer seul</button><button id="v-duo" class="fort" type="button">Jouer à deux</button></section>
   <section data-v="solo"><div id="habitues" role="group" aria-label="Adversaire"></div><div id="o-solo" style="display:grid;gap:12px"></div></section>
   <section id="fin" data-v="pause duo"><div id="bilan"><div><span>Toi</span><b id="b-moi">0</b></div><div><span id="b-nom"></span><b id="b-lui">0</b></div></div><dl id="stats"></dl><button id="revoir" type="button" hidden>Revoir la partie</button></section>
@@ -101,6 +105,9 @@ body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;backg
 <div id="revue" hidden><div id="r-jauge" style="display:block"><i></i></div><div><button id="r-av" type="button" aria-label="Coup précédent">←</button><span><b id="r-coup"></b></span><button id="r-ap" type="button" aria-label="Coup suivant">→</button></div><p id="r-note"></p><div class="fil"><button id="r-tour" type="button">Le tournant</button><button id="r-fin" type="button">Terminer</button></div></div>
 <div id="annonce" role="status"></div>
 <div id="charge">On dresse la table…</div>
+<script>
+addEventListener('error', () => { const c = document.getElementById('charge'); if (!c) return; let gl = null; try { gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl'); } catch (e) { } c.textContent = !gl ? 'Ce navigateur n’affiche pas la 3D. Essaie avec Chrome ou Safari à jour.' : !window.BABYLON ? 'Le jeu n’a pas pu se charger. Vérifie ta connexion, puis recharge la page.' : 'La table n’a pas pu être dressée. Recharge la page.'; }, true);
+</script>
 <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js"></script>
 <script>
 {
