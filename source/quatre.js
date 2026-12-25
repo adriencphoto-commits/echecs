@@ -150,7 +150,7 @@ const ETIQ = { // les réglages communs changent de mots selon le jeu
 const TEINTES = [['#e9cf9c', '#2a1812'], ['#f3dfa6', '#a8241f']];
 function poserJeu(anime) {
   const q = quatre(), k = q ? 1 : 0; if (q) Qu.bati(); Qu.finFilm(); table.ech.setEnabled(!q); table.tapis.setEnabled(!q); if (Qu.G) { Qu.G.root.setEnabled(q); Qu.lacher(); Qu.fete = null; Qu.eteindre(); }
-  if (q) { for (const v of vis) { table.jeter(v); if (v.r) v.r.dispose(); } vis.length = 0; ficher(null); Qu.habiller(); if (anime && !CALME.matches) { table.freeze(false); Qu.entree = { t: 0 }; } }
+  if (q) { for (const v of vis) { table.jeter(v); if (v.r) v.r.dispose(); if (v.f) v.f.dispose(); } vis.length = 0; ficher(null); Qu.habiller(); if (anime && !CALME.matches) { table.freeze(false); Qu.entree = { t: 0 }; } }
   for (const o of OPTIONS) if (ETIQ[o.k]) { const [l, L] = ETIQ[o.k][k]; o.label = l; o.v.forEach((v, i) => { v[1] = L[i]; }); } [EMAIL.buis, EMAIL.ebene] = TEINTES[k]; document.body.classList.toggle('quatre', q); canvas.setAttribute('aria-label', q ? 'Grille de quatre à la suite en 3D' : 'Échiquier en 3D');
   panel.m.position.set(0, q ? 0.67 : 0.50, q ? -0.30 : -0.36); panel.m.rotation.x = q ? -0.05 : -0.14; board.m.position.y = q ? 0.475 : 0.235; board.m.position.z = q ? -0.24 : -0.44; board.m.rotation.x = q ? -0.12 : -0.30; vueC.k = ''; dezoomer(); shown = '';
 }

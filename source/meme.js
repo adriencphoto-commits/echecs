@@ -1,23 +1,33 @@
 /* ============================================================
    À DEUX SUR LE MÊME ÉCRAN
-   face  : téléphone à plat entre les joueurs, vue du dessus, chaque
-           figurine penchée vers son propriétaire, pendules en vis-à-vis.
+   face  : téléphone à plat entre les joueurs, vue du dessus, pièces
+           dessinées à plat et tournées vers leur joueur, pendules en vis-à-vis.
    passe : la vue fait le tour de la table pour celui qui joue.
    cote  : quatre à la suite, la grille se lit pareil pour les deux.
    ============================================================ */
 const acteur = () => partie.local ? partie.j.trait : partie.camp; // le camp que le doigt commande
 const aPlat = () => partie.local === 'face' && !quatre() && state === 'jeu' && !xrOn;
 const nomCamp = c => quatre() ? cfg.pieces === 'animaux' ? ['Capybaras', 'Terriers'][c] : ['Crèmes', 'Rouges'][c] : ['Blancs', 'Noirs'][c], lesCamp = c => 'Les ' + nomCamp(c).toLowerCase();
-const PENTE = 0.62, AXE_X = new BABYLON.Vector3(1, 0, 0);
+// pièces dessinées, comme sur un diagramme : corps plein, contour franc de l'autre teinte
+const TAILLE = [0, 0.88, 0.98, 0.98, 0.94, 1, 1.02];
+function fabriquerPlats(scene) {
+  const S = [[], []]; for (const c of [0, 1]) for (let t = 1; t < 7; t++) {
+    const corps = c ? '#17110e' : '#fffaf0', bord = c ? '#f7e8c6' : '#1b110b', tex = texFrom(scene, 'plat' + c + t, 512, 512, g => { g.clearRect(0, 0, 512, 512); g.save(); g.translate(8, 14); g.scale(4.96, 4.96); const p = new Path2D(SYMBOLE[t]); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = bord; g.lineWidth = c ? 8 : 9; g.stroke(p); g.fillStyle = bord; g.fill(p); g.fillStyle = corps; g.fill(p, 'evenodd'); g.restore(); }); tex.hasAlpha = true; tex.anisotropicFilteringLevel = 4;
+    const m = new BABYLON.StandardMaterial('plat' + c + t, scene); m.disableLighting = true; m.emissiveTexture = tex; m.opacityTexture = tex; m.diffuseColor = BABYLON.Color3.Black(); m.specularColor = BABYLON.Color3.Black(); m.imageProcessingConfiguration = new BABYLON.ImageProcessingConfiguration();
+    const p = BABYLON.MeshBuilder.CreateGround('plat', { width: 0.056, height: 0.056 }, scene); p.material = m; p.isVisible = false; p.isPickable = false; S[c][t] = p;
+  } return S;
+}
 const Loc = {
-  k: 0, att: false, vir: null, plonge: null, n: 0, _a: new BABYLON.Quaternion(), _b: new BABYLON.Quaternion(),
-  // figurine penchée : vue du dessus, son propriétaire la voit debout
-  pencher(v, ec) {
-    const s = v.noir ? -1 : 1, a = v.tombe || v.couche ? 0 : PENTE * this.k, m = v.m, q = m.rotationQuaternion || (m.rotationQuaternion = new BABYLON.Quaternion()); BABYLON.Quaternion.RotationAxisToRef(AXE_X, -a * s, this._a); BABYLON.Quaternion.RotationYawPitchRollToRef(m.rotation.y, m.rotation.x, m.rotation.z, this._b); this._a.multiplyToRef(this._b, q);
-    m.position.y += Math.sin(a) * PIED[v.type] * ec; m.position.z += s * 0.014 * this.k; if (v.r) { v.r.position.set(v.x, v.y + 0.0105 * ec + 0.028 * this.k, v.z + s * (PIED[v.type] + 0.0045 + 0.0035 * this.k) * ec); v.r.scaling.setAll(ec * (1 - 0.24 * this.k)); v.r.rotation.set(-1.02 - 0.45 * this.k, v.noir ? Math.PI : 0, 0); }
+  k: 0, plat: false, vu: null, att: false, vir: null, plonge: null, n: 0,
+  // à plat, la pièce dessinée remplace la figurine ; soulevée, elle grossit
+  poser(v) {
+    if (!v.f) { this.plats = this.plats || fabriquerPlats(scene); v.f = this.plats[v.noir][v.type].createInstance('f'); v.f.parent = table.top; v.f.isPickable = false; } v.cache = true; v.m.setEnabled(false); v.o.setEnabled(false); if (v.r) v.r.setEnabled(false); v.f.setEnabled(true);
+    const s = surface(v.x, v.z), h = Math.max(0, v.y - s), choisie = prise && prise.v === v ? 1.14 : 1, e = (v.sq < 0 && !v.a ? 0.72 : v.a && v.sq < 0 ? 1 - 0.28 * clamp(v.a.t / v.a.d, 0, 1) : 1) * TAILLE[v.type] * choisie * (1 + Math.min(0.1, h) * 4); v.f.position.set(v.x, s + 0.0022 + h * 0.3 + (choisie > 1 ? 0.002 : 0), v.z); v.f.rotation.y = (v.noir ? 0 : Math.PI) + (v.tombe || v.couche ? v.pz : 0); v.f.scaling.set(e, 1, e);
   },
-  maj(dt) { // passage de la vue normale à la vue à plat
-    const b = aPlat() ? 1 : 0; document.body.classList.toggle('face', !!b); if (this.k === b) return; this.k = CALME.matches ? b : clamp(this.k + (b ? 1 : -1) * dt * 2.6, 0, 1); for (const v of vis) { if (!this.k) { v.m.rotationQuaternion = null; if (v.r) v.r.rotation.set(-1.02, 0, 0); } montrer(v); } table.ombrer(true);
+  figurine(v) { v.cache = false; v.f.setEnabled(false); v.m.setEnabled(true); if (v.r) v.r.setEnabled(true); },
+  maj(dt) { // passage de la vue normale à la vue à plat, l'échange se fait pendant que la caméra monte
+    const b = aPlat() ? 1 : 0; document.body.classList.toggle('face', !!b); if (this.k !== b) { this.k = CALME.matches ? b : clamp(this.k + (b ? 1 : -1) * dt * 3, 0, 1); const p = this.k >= (b ? 0.6 : 0.95); if (p !== this.plat) { this.plat = p; for (const v of vis) montrer(v); table.ombrer(true); } }
+    const c = this.plat && prise ? prise.v : null; if (c !== this.vu) { for (const v of [this.vu, c]) if (v && vis.includes(v)) montrer(v); this.vu = c; }
   },
   cadrer() {
     const w = innerWidth, h = innerHeight, key = 'plat' + w + 'x' + h; if (vueC.k === key) return; vueC.k = key; const port = w < h, asp = w / h, tan = Math.tan(cam.fov / 2), X = port ? 0.262 : 0.46, Z = port ? 0.318 : 0.262, mx = 1 - 12 / w, my = 1 - 2 * (port ? 66 : 8) / h, D = Math.max(X / (tan * asp * mx), Z / (tan * my)) + 0.04;
@@ -33,5 +43,5 @@ const Loc = {
   arreter() { this.n++; this.att = false; this.vir = this.plonge = null; },
   changer(v) { const P = partie; if (!P.local || quatre()) return; this.arreter(); P.local = v; P.camp = v === 'passe' ? P.j.trait : 0; camper(); ranger(true); marquer(); shown = ''; vueC.k = ''; sauver(); },
   cle: () => (quatre() ? 'quatre-partie' : 'echecs-partie') + '-meme',
-  mot: () => quatre() ? 'La grille se lit pareil pour vous deux. Chacun lâche son jeton à son tour.' : cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. Chacun voit ses pièces à l’endroit.' : 'Après chaque coup, la table tourne vers celui qui doit jouer.',
+  mot: () => quatre() ? 'La grille se lit pareil pour vous deux. Chacun lâche son jeton à son tour.' : cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. Les pièces sont dessinées à plat, tournées vers leur joueur.' : 'Après chaque coup, la table tourne vers celui qui doit jouer.',
 };

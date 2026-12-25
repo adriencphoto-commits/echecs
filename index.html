@@ -65,7 +65,7 @@ fieldset button[aria-pressed=true]{background:var(--creme);color:#12281e;font-we
 #annonce2{display:none}.on:is(#annonce,#annonce2){opacity:1}:is(#annonce,#annonce2) small{display:block;font:400 18px/1.35 Jost,system-ui,sans-serif;color:var(--creme);margin-top:4px}
 [data-etat=jeu] #menu{display:none}[data-etat=revue] #menu,.question #menu{display:none}[data-etat=jeu] #jeu{display:block}[data-etat=menu] #annonce{display:none}
 /* face à face : tout ce qui est en haut est tourné vers l'autre joueur */
-.face .rang.haut{transform:rotate(180deg)}.face #annonce{top:auto;bottom:calc(66px + env(safe-area-inset-bottom))}.face #annonce2{display:block;top:calc(66px + env(safe-area-inset-top));transform:rotate(180deg)}.face :is(#annonce,#annonce2){left:12px;right:12px;background:var(--vert);border-radius:8px;padding:7px 12px 6px;font-size:27px;text-shadow:none}.face :is(#annonce,#annonce2) small{margin-top:1px;font-size:17px}#fiche.envers,.face #choix.envers{bottom:auto;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%) rotate(180deg)}
+.face #qui{display:none!important}.face .rang.haut{transform:rotate(180deg)}.face #annonce{top:auto;bottom:calc(66px + env(safe-area-inset-bottom))}.face #annonce2{display:block;top:calc(66px + env(safe-area-inset-top));transform:rotate(180deg)}.face :is(#annonce,#annonce2){left:12px;right:12px;background:var(--vert);border-radius:8px;padding:7px 12px 6px;font-size:27px;text-shadow:none}.face :is(#annonce,#annonce2) small{margin-top:1px;font-size:17px}#fiche.envers,.face #choix.envers{bottom:auto;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%) rotate(180deg)}
 .local #bilan div:first-child{background:var(--buis);color:#2a1812}.local #bilan div:last-child{background:var(--ebene);color:#f4ecd8}
 .xr #fiche,.xr #guide,.xr #menu,.xr #jeu,.xr #annonce,.xr #annonce2,.xr #choix,.xr #revue{display:none!important}
 body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;background:#000;transition:height .3s;z-index:1;pointer-events:none}body::before{top:0}body::after{bottom:0}.film::before,.film::after{height:9vh}.rang{transition:opacity .25s}.film .rang{opacity:0}.film #annonce{top:auto;bottom:calc(9vh + 18px);font-size:clamp(24px,6vw,38px)}.xr::before,.xr::after{display:none}
@@ -1134,7 +1134,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202612252036' || 1, KEEP = 180000;
+const VERSION = +'202612252111' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', ABC = 'BCDFGHJKLMNPQRSTVWXZ', PK = 30;
 
 class Net {
@@ -1472,7 +1472,7 @@ const ETIQ = { // les réglages communs changent de mots selon le jeu
 const TEINTES = [['#e9cf9c', '#2a1812'], ['#f3dfa6', '#a8241f']];
 function poserJeu(anime) {
   const q = quatre(), k = q ? 1 : 0; if (q) Qu.bati(); Qu.finFilm(); table.ech.setEnabled(!q); table.tapis.setEnabled(!q); if (Qu.G) { Qu.G.root.setEnabled(q); Qu.lacher(); Qu.fete = null; Qu.eteindre(); }
-  if (q) { for (const v of vis) { table.jeter(v); if (v.r) v.r.dispose(); } vis.length = 0; ficher(null); Qu.habiller(); if (anime && !CALME.matches) { table.freeze(false); Qu.entree = { t: 0 }; } }
+  if (q) { for (const v of vis) { table.jeter(v); if (v.r) v.r.dispose(); if (v.f) v.f.dispose(); } vis.length = 0; ficher(null); Qu.habiller(); if (anime && !CALME.matches) { table.freeze(false); Qu.entree = { t: 0 }; } }
   for (const o of OPTIONS) if (ETIQ[o.k]) { const [l, L] = ETIQ[o.k][k]; o.label = l; o.v.forEach((v, i) => { v[1] = L[i]; }); } [EMAIL.buis, EMAIL.ebene] = TEINTES[k]; document.body.classList.toggle('quatre', q); canvas.setAttribute('aria-label', q ? 'Grille de quatre à la suite en 3D' : 'Échiquier en 3D');
   panel.m.position.set(0, q ? 0.67 : 0.50, q ? -0.30 : -0.36); panel.m.rotation.x = q ? -0.05 : -0.14; board.m.position.y = q ? 0.475 : 0.235; board.m.position.z = q ? -0.24 : -0.44; board.m.rotation.x = q ? -0.12 : -0.30; vueC.k = ''; dezoomer(); shown = '';
 }
@@ -1483,24 +1483,34 @@ const DEMO4 = '4434445356632325'.split('');
 
 /* ============================================================
    À DEUX SUR LE MÊME ÉCRAN
-   face  : téléphone à plat entre les joueurs, vue du dessus, chaque
-           figurine penchée vers son propriétaire, pendules en vis-à-vis.
+   face  : téléphone à plat entre les joueurs, vue du dessus, pièces
+           dessinées à plat et tournées vers leur joueur, pendules en vis-à-vis.
    passe : la vue fait le tour de la table pour celui qui joue.
    cote  : quatre à la suite, la grille se lit pareil pour les deux.
    ============================================================ */
 const acteur = () => partie.local ? partie.j.trait : partie.camp; // le camp que le doigt commande
 const aPlat = () => partie.local === 'face' && !quatre() && state === 'jeu' && !xrOn;
 const nomCamp = c => quatre() ? cfg.pieces === 'animaux' ? ['Capybaras', 'Terriers'][c] : ['Crèmes', 'Rouges'][c] : ['Blancs', 'Noirs'][c], lesCamp = c => 'Les ' + nomCamp(c).toLowerCase();
-const PENTE = 0.62, AXE_X = new BABYLON.Vector3(1, 0, 0);
+// pièces dessinées, comme sur un diagramme : corps plein, contour franc de l'autre teinte
+const TAILLE = [0, 0.88, 0.98, 0.98, 0.94, 1, 1.02];
+function fabriquerPlats(scene) {
+  const S = [[], []]; for (const c of [0, 1]) for (let t = 1; t < 7; t++) {
+    const corps = c ? '#17110e' : '#fffaf0', bord = c ? '#f7e8c6' : '#1b110b', tex = texFrom(scene, 'plat' + c + t, 512, 512, g => { g.clearRect(0, 0, 512, 512); g.save(); g.translate(8, 14); g.scale(4.96, 4.96); const p = new Path2D(SYMBOLE[t]); g.lineJoin = g.lineCap = 'round'; g.strokeStyle = bord; g.lineWidth = c ? 8 : 9; g.stroke(p); g.fillStyle = bord; g.fill(p); g.fillStyle = corps; g.fill(p, 'evenodd'); g.restore(); }); tex.hasAlpha = true; tex.anisotropicFilteringLevel = 4;
+    const m = new BABYLON.StandardMaterial('plat' + c + t, scene); m.disableLighting = true; m.emissiveTexture = tex; m.opacityTexture = tex; m.diffuseColor = BABYLON.Color3.Black(); m.specularColor = BABYLON.Color3.Black(); m.imageProcessingConfiguration = new BABYLON.ImageProcessingConfiguration();
+    const p = BABYLON.MeshBuilder.CreateGround('plat', { width: 0.056, height: 0.056 }, scene); p.material = m; p.isVisible = false; p.isPickable = false; S[c][t] = p;
+  } return S;
+}
 const Loc = {
-  k: 0, att: false, vir: null, plonge: null, n: 0, _a: new BABYLON.Quaternion(), _b: new BABYLON.Quaternion(),
-  // figurine penchée : vue du dessus, son propriétaire la voit debout
-  pencher(v, ec) {
-    const s = v.noir ? -1 : 1, a = v.tombe || v.couche ? 0 : PENTE * this.k, m = v.m, q = m.rotationQuaternion || (m.rotationQuaternion = new BABYLON.Quaternion()); BABYLON.Quaternion.RotationAxisToRef(AXE_X, -a * s, this._a); BABYLON.Quaternion.RotationYawPitchRollToRef(m.rotation.y, m.rotation.x, m.rotation.z, this._b); this._a.multiplyToRef(this._b, q);
-    m.position.y += Math.sin(a) * PIED[v.type] * ec; m.position.z += s * 0.014 * this.k; if (v.r) { v.r.position.set(v.x, v.y + 0.0105 * ec + 0.028 * this.k, v.z + s * (PIED[v.type] + 0.0045 + 0.0035 * this.k) * ec); v.r.scaling.setAll(ec * (1 - 0.24 * this.k)); v.r.rotation.set(-1.02 - 0.45 * this.k, v.noir ? Math.PI : 0, 0); }
+  k: 0, plat: false, vu: null, att: false, vir: null, plonge: null, n: 0,
+  // à plat, la pièce dessinée remplace la figurine ; soulevée, elle grossit
+  poser(v) {
+    if (!v.f) { this.plats = this.plats || fabriquerPlats(scene); v.f = this.plats[v.noir][v.type].createInstance('f'); v.f.parent = table.top; v.f.isPickable = false; } v.cache = true; v.m.setEnabled(false); v.o.setEnabled(false); if (v.r) v.r.setEnabled(false); v.f.setEnabled(true);
+    const s = surface(v.x, v.z), h = Math.max(0, v.y - s), choisie = prise && prise.v === v ? 1.14 : 1, e = (v.sq < 0 && !v.a ? 0.72 : v.a && v.sq < 0 ? 1 - 0.28 * clamp(v.a.t / v.a.d, 0, 1) : 1) * TAILLE[v.type] * choisie * (1 + Math.min(0.1, h) * 4); v.f.position.set(v.x, s + 0.0022 + h * 0.3 + (choisie > 1 ? 0.002 : 0), v.z); v.f.rotation.y = (v.noir ? 0 : Math.PI) + (v.tombe || v.couche ? v.pz : 0); v.f.scaling.set(e, 1, e);
   },
-  maj(dt) { // passage de la vue normale à la vue à plat
-    const b = aPlat() ? 1 : 0; document.body.classList.toggle('face', !!b); if (this.k === b) return; this.k = CALME.matches ? b : clamp(this.k + (b ? 1 : -1) * dt * 2.6, 0, 1); for (const v of vis) { if (!this.k) { v.m.rotationQuaternion = null; if (v.r) v.r.rotation.set(-1.02, 0, 0); } montrer(v); } table.ombrer(true);
+  figurine(v) { v.cache = false; v.f.setEnabled(false); v.m.setEnabled(true); if (v.r) v.r.setEnabled(true); },
+  maj(dt) { // passage de la vue normale à la vue à plat, l'échange se fait pendant que la caméra monte
+    const b = aPlat() ? 1 : 0; document.body.classList.toggle('face', !!b); if (this.k !== b) { this.k = CALME.matches ? b : clamp(this.k + (b ? 1 : -1) * dt * 3, 0, 1); const p = this.k >= (b ? 0.6 : 0.95); if (p !== this.plat) { this.plat = p; for (const v of vis) montrer(v); table.ombrer(true); } }
+    const c = this.plat && prise ? prise.v : null; if (c !== this.vu) { for (const v of [this.vu, c]) if (v && vis.includes(v)) montrer(v); this.vu = c; }
   },
   cadrer() {
     const w = innerWidth, h = innerHeight, key = 'plat' + w + 'x' + h; if (vueC.k === key) return; vueC.k = key; const port = w < h, asp = w / h, tan = Math.tan(cam.fov / 2), X = port ? 0.262 : 0.46, Z = port ? 0.318 : 0.262, mx = 1 - 12 / w, my = 1 - 2 * (port ? 66 : 8) / h, D = Math.max(X / (tan * asp * mx), Z / (tan * my)) + 0.04;
@@ -1516,7 +1526,7 @@ const Loc = {
   arreter() { this.n++; this.att = false; this.vir = this.plonge = null; },
   changer(v) { const P = partie; if (!P.local || quatre()) return; this.arreter(); P.local = v; P.camp = v === 'passe' ? P.j.trait : 0; camper(); ranger(true); marquer(); shown = ''; vueC.k = ''; sauver(); },
   cle: () => (quatre() ? 'quatre-partie' : 'echecs-partie') + '-meme',
-  mot: () => quatre() ? 'La grille se lit pareil pour vous deux. Chacun lâche son jeton à son tour.' : cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. Chacun voit ses pièces à l’endroit.' : 'Après chaque coup, la table tourne vers celui qui doit jouer.',
+  mot: () => quatre() ? 'La grille se lit pareil pour vous deux. Chacun lâche son jeton à son tour.' : cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. Les pièces sont dessinées à plat, tournées vers leur joueur.' : 'Après chaque coup, la table tourne vers celui qui doit jouer.',
 };
 
 /* ============================================================
@@ -1611,9 +1621,10 @@ function habiller() {
 }
 // symbole au pied de chaque animal
 function plaquer() { const on = cfg.reperes && cfg.pieces === 'animaux' && table.jeu() === 'animaux'; for (const v of vis) { if (on && !v.r) v.r = table.medaillon(v.type, v.noir); else if (!on && v.r) { v.r.dispose(); v.r = null; } montrer(v); } }
-const orienter = v => { const moi = v.noir === partie.camp; if (partie.local === 'face') { v.ry0 = (cfg.pieces !== 'staunton' ? Math.PI + (v.type === 6 && v.noir ? 0.25 : v.type === 2 ? 0.35 : 0) : v.type === 2 ? 1.0 : v.ry) + (v.noir ? Math.PI : 0); return; } v.ry0 = cfg.pieces !== 'staunton' ? (moi ? 0 : Math.PI) + (v.type === 6 && v.noir ? (moi ? 0.75 : 0.25) : v.type === 2 ? 0.35 : 0) + ((v.m.uniqueId * 7) % 10 - 5) * 0.012 : v.type === 2 ? (v.noir === partie.camp ? 1.0 : Math.PI + 0.7) + ((v.m.uniqueId * 7) % 10 - 5) * 0.03 : v.ry; };
+const orienter = v => { const moi = v.noir === partie.camp; v.ry0 = cfg.pieces !== 'staunton' ? (moi ? 0 : Math.PI) + (v.type === 6 && v.noir ? (moi ? 0.75 : 0.25) : v.type === 2 ? 0.35 : 0) + ((v.m.uniqueId * 7) % 10 - 5) * 0.012 : v.type === 2 ? (v.noir === partie.camp ? 1.0 : Math.PI + 0.7) + ((v.m.uniqueId * 7) % 10 - 5) * 0.03 : v.ry; };
 function montrer(v) {
-  const e = v.e || 0; v.m.position.set(v.x + (v.sx || 0), v.y + (v.saut || 0) + (v.perche || 0), v.z); v.m.rotation.set(v.px, v.ry0 + (v.tourne || 0), v.pz + (v.roule || 0)); const ec = (v.ech || 1) * (v.loupe || 1); v.m.scaling.set(ec * (1 + e * 0.55), ec * (1 - e), ec * (1 + e * 0.55)); if (v.r) { v.r.position.set(v.x, v.y + 0.0105 * ec, v.z + (PIED[v.type] + 0.0045) * ec); v.r.scaling.setAll(ec); v.r.setEnabled(!v.tombe && !v.couche && !v.film); } if (Loc.k) Loc.pencher(v, ec); const s = surface(v.x, v.z), h = Math.max(0, v.y + (v.saut || 0) - s), on = h < 0.055 && !v.tombe; if (v.o.isEnabled() !== on) v.o.setEnabled(on);
+  if (Loc.plat && !quatre()) return Loc.poser(v); if (v.cache) Loc.figurine(v);
+  const e = v.e || 0; v.m.position.set(v.x + (v.sx || 0), v.y + (v.saut || 0) + (v.perche || 0), v.z); v.m.rotation.set(v.px, v.ry0 + (v.tourne || 0), v.pz + (v.roule || 0)); const ec = (v.ech || 1) * (v.loupe || 1); v.m.scaling.set(ec * (1 + e * 0.55), ec * (1 - e), ec * (1 + e * 0.55)); if (v.r) { v.r.position.set(v.x, v.y + 0.0105 * ec, v.z + (PIED[v.type] + 0.0045) * ec); v.r.scaling.setAll(ec); v.r.setEnabled(!v.tombe && !v.couche && !v.film); } const s = surface(v.x, v.z), h = Math.max(0, v.y + (v.saut || 0) - s), on = h < 0.055 && !v.tombe; if (v.o.isEnabled() !== on) v.o.setEnabled(on);
   if (on) { v.o.position.set(v.x + h * 0.34, s + 0.0006, v.z - h * 0.3); v.o.scaling.setAll(PIED[v.type] * 2.75 * (1 + h * 9) * ec); }
 }
 const code = v => v.type | v.noir << 3;
@@ -1660,7 +1671,7 @@ function vivre(dt) {
   if ((ennui -= dt) < 0 && state !== 'placement') { ennui = 0.7 + Math.random() * 1.6; const L = vis.filter(v => v.sq >= 0 && !v.a && !v.tenu && !v.g && !v.tombe && !v.couche && !(prise && prise.v === v)); if (L.length) { const v = L[Math.floor(Math.random() * L.length)]; faire(v, v.b ? 'penche' : GESTES_REPOS[Math.floor(Math.random() * 4)], 0.9 + Math.random() * 0.5); } }
   const h = Math.min(dt, 0.1) / 4;
   for (const v of vis) {
-    const choisie = prise && prise.v === v, vise = choisie && v.noir === partie.camp && partie.local !== 'face' ? Math.PI - (v.ry0 % 6.2832) + 0.12 : 0, t0 = v.tourne || 0; let agit = false, base = vise;
+    const choisie = prise && prise.v === v, vise = choisie && v.noir === partie.camp ? Math.PI - (v.ry0 % 6.2832) + 0.12 : 0, t0 = v.tourne || 0; let agit = false, base = vise;
     if (v.es || v.e || v.plat) { let e = v.e || 0, s = v.es || 0; for (let i = 0; i < 4; i++) { s += (-(e - (v.plat || 0)) * 420 - s * 13) * h; e += s * h; } v.e = clamp(e, -0.28, 0.80); v.es = s; if (!v.plat && Math.abs(e) < 0.002 && Math.abs(s) < 0.03) v.e = v.es = 0; agit = true; }
     v.saut = v.sx = v.roule = 0; const g = v.g;
     if (g) {
@@ -1712,7 +1723,7 @@ function valider(m, v) {
   const P = partie, j = P.j, c = j.trait, mien = c === P.camp, uci = j.ecrire(m), san = j.noter(m), pris = j.b[vers(m)] || drap(m) === 1; if (!v) v = vis.find(q => q.sq === de(m)); const zp = drap(m) === 1 ? vers(m) + (c ? 16 : -16) : vers(m), victime = pris ? vis.find(q => q.sq === zp && q !== v) : null; const porte = v && v.tenu; if (v) { v.tenu = ''; v.sq = vers(m); }
   j.jouer(m); P.coups.push(uci); P.san.push(san); if (P.base) P.t[c] += P.inc; prise = null; survol = -1; conseilCase = null; ranger(false);
   const film = !!victime && !!victime.a && !!v && state === 'jeu' && cine.actif() && P.local !== 'face', plat = P.local === 'face' && cine.actif(); if (film) cine.lancer(v, victime, porte === 'gant');
-  else if (victime && victime.a && (vivant() && cfg.cine || plat)) { if (plat) Loc.plonger(...lieu(vers(m))); const w = victime, dl = v && v.a ? Math.max(0, v.a.d - 0.03) : 0; w.a.t = -(dl + 0.20); w.a.d = 0.85; w.a.h = plat ? 0.42 : 0.20; w.a.bonds = 1; w.a.vrille = Math.random() < 0.5 ? -1 : 1; setTimeout(() => { if (w.a) { w.es = 0; w.e = 0.72; exploser(w.x, EPA + 0.03, w.z); if (state !== 'accueil' && vivant()) { snd.boing(monde(w)); snd.cri(monde(w), w.type, w.noir); } } }, dl * 1000); }
+  else if (victime && victime.a && (vivant() && cfg.cine || plat)) { if (plat) Loc.plonger(...lieu(vers(m))); const w = victime, dl = v && v.a ? Math.max(0, v.a.d - 0.03) : 0; w.a.t = -(dl + 0.20); w.a.d = 0.85; w.a.h = plat ? 0.12 : 0.20; w.a.bonds = 1; w.a.vrille = plat ? 0 : Math.random() < 0.5 ? -1 : 1; setTimeout(() => { if (w.a) { if (plat) return; w.es = 0; w.e = 0.72; exploser(w.x, EPA + 0.03, w.z); if (state !== 'accueil' && vivant()) { snd.boing(monde(w)); snd.cri(monde(w), w.type, w.noir); } } }, dl * 1000); }
   else if (v && vivant() && !v.a) ecraser(v, 0.3);
   const p = v ? (() => { const [x, z] = lieu(vers(m)); return V(x, EPA, z); })() : V(0, EPA, 0), loin = v && v.a ? Math.max(0, v.a.d - 0.05) : 0; if (state !== 'accueil' && !film) { if (pris) setTimeout(() => snd.prise(p), loin * 1000); else snd.pose(p, v ? poids(v) : 1, 1, loin); if (drap(m) === 2) snd.pose(p, 1.1, 0.9, 0.34); }
   if (state === 'accueil') return; if (net.on && mien) net.tell({ k: 'coup', c: uci, n: P.coups.length, t: P.t[c] });
@@ -2052,7 +2063,7 @@ $('dezoom').onclick = dezoomer;
 /* ---------- qui est qui ---------- */
 let designee = null;
 function ficher(v) { // fiche de la pièce touchée, avec les animaux
-  designee = v; clearTimeout(ficher.h); const f = $('fiche'), on = v && !quatre() && cfg.pieces === 'animaux'; boardDirty = true; f.hidden = !on; f.className = on && aPlat() && acteur() === 1 ? 'envers' : ''; if (!on) return; const n = BETE[v.noir][v.type]; f.innerHTML = `${icone(v.type)}<div><b>${ROLE[v.type]}</b>, ${n}<span>${MARCHE[v.type]}</span></div>`; ficher.h = setTimeout(() => ficher(null), 6000);
+  designee = v; clearTimeout(ficher.h); const f = $('fiche'), on = v && !quatre() && cfg.pieces === 'animaux'; boardDirty = true; f.hidden = !on; f.className = on && aPlat() && acteur() === 1 ? 'envers' : ''; if (!on) return; const n = BETE[v.noir][v.type]; f.innerHTML = `${icone(v.type)}<div><b>${ROLE[v.type]}</b>${aPlat() ? '' : ', ' + n}<span>${MARCHE[v.type]}</span></div>`; ficher.h = setTimeout(() => ficher(null), 6000);
 }
 function astuce(t) { const f = $('fiche'); f.className = 'mot'; f.textContent = t; f.hidden = false; clearTimeout(ficher.h); ficher.h = setTimeout(() => ficher(null), 5000); }
 $('g-liste').innerHTML = [6, 5, 4, 3, 2, 1].map(t => `<tr><td>${icone(t)}${ROLE[t]}</td><td>${BETE[0][t]}</td><td>${BETE[1][t]}</td></tr>`).join('');

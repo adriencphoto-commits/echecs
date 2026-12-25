@@ -90,9 +90,10 @@ function habiller() {
 }
 // symbole au pied de chaque animal
 function plaquer() { const on = cfg.reperes && cfg.pieces === 'animaux' && table.jeu() === 'animaux'; for (const v of vis) { if (on && !v.r) v.r = table.medaillon(v.type, v.noir); else if (!on && v.r) { v.r.dispose(); v.r = null; } montrer(v); } }
-const orienter = v => { const moi = v.noir === partie.camp; if (partie.local === 'face') { v.ry0 = (cfg.pieces !== 'staunton' ? Math.PI + (v.type === 6 && v.noir ? 0.25 : v.type === 2 ? 0.35 : 0) : v.type === 2 ? 1.0 : v.ry) + (v.noir ? Math.PI : 0); return; } v.ry0 = cfg.pieces !== 'staunton' ? (moi ? 0 : Math.PI) + (v.type === 6 && v.noir ? (moi ? 0.75 : 0.25) : v.type === 2 ? 0.35 : 0) + ((v.m.uniqueId * 7) % 10 - 5) * 0.012 : v.type === 2 ? (v.noir === partie.camp ? 1.0 : Math.PI + 0.7) + ((v.m.uniqueId * 7) % 10 - 5) * 0.03 : v.ry; };
+const orienter = v => { const moi = v.noir === partie.camp; v.ry0 = cfg.pieces !== 'staunton' ? (moi ? 0 : Math.PI) + (v.type === 6 && v.noir ? (moi ? 0.75 : 0.25) : v.type === 2 ? 0.35 : 0) + ((v.m.uniqueId * 7) % 10 - 5) * 0.012 : v.type === 2 ? (v.noir === partie.camp ? 1.0 : Math.PI + 0.7) + ((v.m.uniqueId * 7) % 10 - 5) * 0.03 : v.ry; };
 function montrer(v) {
-  const e = v.e || 0; v.m.position.set(v.x + (v.sx || 0), v.y + (v.saut || 0) + (v.perche || 0), v.z); v.m.rotation.set(v.px, v.ry0 + (v.tourne || 0), v.pz + (v.roule || 0)); const ec = (v.ech || 1) * (v.loupe || 1); v.m.scaling.set(ec * (1 + e * 0.55), ec * (1 - e), ec * (1 + e * 0.55)); if (v.r) { v.r.position.set(v.x, v.y + 0.0105 * ec, v.z + (PIED[v.type] + 0.0045) * ec); v.r.scaling.setAll(ec); v.r.setEnabled(!v.tombe && !v.couche && !v.film); } if (Loc.k) Loc.pencher(v, ec); const s = surface(v.x, v.z), h = Math.max(0, v.y + (v.saut || 0) - s), on = h < 0.055 && !v.tombe; if (v.o.isEnabled() !== on) v.o.setEnabled(on);
+  if (Loc.plat && !quatre()) return Loc.poser(v); if (v.cache) Loc.figurine(v);
+  const e = v.e || 0; v.m.position.set(v.x + (v.sx || 0), v.y + (v.saut || 0) + (v.perche || 0), v.z); v.m.rotation.set(v.px, v.ry0 + (v.tourne || 0), v.pz + (v.roule || 0)); const ec = (v.ech || 1) * (v.loupe || 1); v.m.scaling.set(ec * (1 + e * 0.55), ec * (1 - e), ec * (1 + e * 0.55)); if (v.r) { v.r.position.set(v.x, v.y + 0.0105 * ec, v.z + (PIED[v.type] + 0.0045) * ec); v.r.scaling.setAll(ec); v.r.setEnabled(!v.tombe && !v.couche && !v.film); } const s = surface(v.x, v.z), h = Math.max(0, v.y + (v.saut || 0) - s), on = h < 0.055 && !v.tombe; if (v.o.isEnabled() !== on) v.o.setEnabled(on);
   if (on) { v.o.position.set(v.x + h * 0.34, s + 0.0006, v.z - h * 0.3); v.o.scaling.setAll(PIED[v.type] * 2.75 * (1 + h * 9) * ec); }
 }
 const code = v => v.type | v.noir << 3;
@@ -139,7 +140,7 @@ function vivre(dt) {
   if ((ennui -= dt) < 0 && state !== 'placement') { ennui = 0.7 + Math.random() * 1.6; const L = vis.filter(v => v.sq >= 0 && !v.a && !v.tenu && !v.g && !v.tombe && !v.couche && !(prise && prise.v === v)); if (L.length) { const v = L[Math.floor(Math.random() * L.length)]; faire(v, v.b ? 'penche' : GESTES_REPOS[Math.floor(Math.random() * 4)], 0.9 + Math.random() * 0.5); } }
   const h = Math.min(dt, 0.1) / 4;
   for (const v of vis) {
-    const choisie = prise && prise.v === v, vise = choisie && v.noir === partie.camp && partie.local !== 'face' ? Math.PI - (v.ry0 % 6.2832) + 0.12 : 0, t0 = v.tourne || 0; let agit = false, base = vise;
+    const choisie = prise && prise.v === v, vise = choisie && v.noir === partie.camp ? Math.PI - (v.ry0 % 6.2832) + 0.12 : 0, t0 = v.tourne || 0; let agit = false, base = vise;
     if (v.es || v.e || v.plat) { let e = v.e || 0, s = v.es || 0; for (let i = 0; i < 4; i++) { s += (-(e - (v.plat || 0)) * 420 - s * 13) * h; e += s * h; } v.e = clamp(e, -0.28, 0.80); v.es = s; if (!v.plat && Math.abs(e) < 0.002 && Math.abs(s) < 0.03) v.e = v.es = 0; agit = true; }
     v.saut = v.sx = v.roule = 0; const g = v.g;
     if (g) {
@@ -191,7 +192,7 @@ function valider(m, v) {
   const P = partie, j = P.j, c = j.trait, mien = c === P.camp, uci = j.ecrire(m), san = j.noter(m), pris = j.b[vers(m)] || drap(m) === 1; if (!v) v = vis.find(q => q.sq === de(m)); const zp = drap(m) === 1 ? vers(m) + (c ? 16 : -16) : vers(m), victime = pris ? vis.find(q => q.sq === zp && q !== v) : null; const porte = v && v.tenu; if (v) { v.tenu = ''; v.sq = vers(m); }
   j.jouer(m); P.coups.push(uci); P.san.push(san); if (P.base) P.t[c] += P.inc; prise = null; survol = -1; conseilCase = null; ranger(false);
   const film = !!victime && !!victime.a && !!v && state === 'jeu' && cine.actif() && P.local !== 'face', plat = P.local === 'face' && cine.actif(); if (film) cine.lancer(v, victime, porte === 'gant');
-  else if (victime && victime.a && (vivant() && cfg.cine || plat)) { if (plat) Loc.plonger(...lieu(vers(m))); const w = victime, dl = v && v.a ? Math.max(0, v.a.d - 0.03) : 0; w.a.t = -(dl + 0.20); w.a.d = 0.85; w.a.h = plat ? 0.42 : 0.20; w.a.bonds = 1; w.a.vrille = Math.random() < 0.5 ? -1 : 1; setTimeout(() => { if (w.a) { w.es = 0; w.e = 0.72; exploser(w.x, EPA + 0.03, w.z); if (state !== 'accueil' && vivant()) { snd.boing(monde(w)); snd.cri(monde(w), w.type, w.noir); } } }, dl * 1000); }
+  else if (victime && victime.a && (vivant() && cfg.cine || plat)) { if (plat) Loc.plonger(...lieu(vers(m))); const w = victime, dl = v && v.a ? Math.max(0, v.a.d - 0.03) : 0; w.a.t = -(dl + 0.20); w.a.d = 0.85; w.a.h = plat ? 0.12 : 0.20; w.a.bonds = 1; w.a.vrille = plat ? 0 : Math.random() < 0.5 ? -1 : 1; setTimeout(() => { if (w.a) { if (plat) return; w.es = 0; w.e = 0.72; exploser(w.x, EPA + 0.03, w.z); if (state !== 'accueil' && vivant()) { snd.boing(monde(w)); snd.cri(monde(w), w.type, w.noir); } } }, dl * 1000); }
   else if (v && vivant() && !v.a) ecraser(v, 0.3);
   const p = v ? (() => { const [x, z] = lieu(vers(m)); return V(x, EPA, z); })() : V(0, EPA, 0), loin = v && v.a ? Math.max(0, v.a.d - 0.05) : 0; if (state !== 'accueil' && !film) { if (pris) setTimeout(() => snd.prise(p), loin * 1000); else snd.pose(p, v ? poids(v) : 1, 1, loin); if (drap(m) === 2) snd.pose(p, 1.1, 0.9, 0.34); }
   if (state === 'accueil') return; if (net.on && mien) net.tell({ k: 'coup', c: uci, n: P.coups.length, t: P.t[c] });
@@ -531,7 +532,7 @@ $('dezoom').onclick = dezoomer;
 /* ---------- qui est qui ---------- */
 let designee = null;
 function ficher(v) { // fiche de la pièce touchée, avec les animaux
-  designee = v; clearTimeout(ficher.h); const f = $('fiche'), on = v && !quatre() && cfg.pieces === 'animaux'; boardDirty = true; f.hidden = !on; f.className = on && aPlat() && acteur() === 1 ? 'envers' : ''; if (!on) return; const n = BETE[v.noir][v.type]; f.innerHTML = `${icone(v.type)}<div><b>${ROLE[v.type]}</b>, ${n}<span>${MARCHE[v.type]}</span></div>`; ficher.h = setTimeout(() => ficher(null), 6000);
+  designee = v; clearTimeout(ficher.h); const f = $('fiche'), on = v && !quatre() && cfg.pieces === 'animaux'; boardDirty = true; f.hidden = !on; f.className = on && aPlat() && acteur() === 1 ? 'envers' : ''; if (!on) return; const n = BETE[v.noir][v.type]; f.innerHTML = `${icone(v.type)}<div><b>${ROLE[v.type]}</b>${aPlat() ? '' : ', ' + n}<span>${MARCHE[v.type]}</span></div>`; ficher.h = setTimeout(() => ficher(null), 6000);
 }
 function astuce(t) { const f = $('fiche'); f.className = 'mot'; f.textContent = t; f.hidden = false; clearTimeout(ficher.h); ficher.h = setTimeout(() => ficher(null), 5000); }
 $('g-liste').innerHTML = [6, 5, 4, 3, 2, 1].map(t => `<tr><td>${icone(t)}${ROLE[t]}</td><td>${BETE[0][t]}</td><td>${BETE[1][t]}</td></tr>`).join('');
