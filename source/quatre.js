@@ -4,7 +4,7 @@
    est celle de jeu.js, partagée avec les échecs.
    ============================================================ */
 const M4 = MOTEUR4(), { Quatre } = M4, quatre = () => cfg.jeu === 'quatre', nomJeu = () => quatre() ? 'Quatre à la suite' : 'Échecs';
-const neuf = coups => quatre() ? new Quatre(coups, partie.camp) : new Jeu(coups), CLE = () => quatre() ? 'quatre-partie' : 'echecs-partie';
+const neuf = coups => quatre() ? new Quatre(coups, partie.camp) : new Jeu(coups), CLE = () => partie.local ? Loc.cle() : quatre() ? 'quatre-partie' : 'echecs-partie';
 const permis = m => quatre() ? m !== null && m !== undefined : !!m, gagnee = f => f === 'mat' || f === 'aligne'; // colonne 0 est un vrai coup
 const YHAUT = HAUT4 + RJ + 0.013; // jeton suspendu au-dessus de la fente
 const REPLIQUES4 = {
@@ -48,7 +48,7 @@ const Qu = {
   },
 
   /* ---------- jouer ---------- */
-  aMoi() { return state === 'jeu' && partie.etat === 'jeu' && partie.j.trait === partie.camp && !gants.occupe && !choix && this.vide <= 0 && !partie.j.fin() && (!net.on || net.live); },
+  aMoi() { return state === 'jeu' && partie.etat === 'jeu' && partie.j.trait === acteur() && !gants.occupe && !choix && this.vide <= 0 && !partie.j.fin() && (!net.on || net.live); },
   valider(m, v) {
     const P = partie, j = P.j, c = j.trait, mien = c === P.camp, uci = j.ecrire(m), san = j.noter(m), bouche = j.gagne(m, c ^ 1) && !j.gagne(m, c), rang = j.h[m]; if (v && v.camp === c && v.cell < 0) { for (const t of this.J) if (t !== v && t.camp === c && t.tenu) { t.tenu = ''; this.auRail(t); } if (!v.tenu) v.tenu = 'moi'; }
     j.jouer(m); P.coups.push(uci); P.san.push(san); if (P.base) P.t[c] += P.inc; this.viser(-1, true); conseilCase = null; this.ranger(false); if (state === 'accueil') { const f = j.fin(); if (f) setTimeout(() => { if (P.j === j && state === 'accueil') this.feter(); }, 900); return; }
@@ -59,7 +59,7 @@ const Qu = {
   },
   // montre le jeton au-dessus d'une colonne ; -1 le repose
   viser(c, garder) {
-    if (c === this.col) return; this.col = c; if (c >= 0) { if (!this.main) { const t = this.prochain(partie.camp); if (!t) return; t.q = []; t.tenu = 'moi'; t.leve = 0; this.main = t; snd.leve(this.monde(t)); } this.vise.x = this.cx(c); this.vise.y = YHAUT; this.vise.z = 0; }
+    if (c === this.col) return; this.col = c; if (c >= 0) { if (!this.main) { const t = this.prochain(acteur()); if (!t) return; t.q = []; t.tenu = 'moi'; t.leve = 0; this.main = t; snd.leve(this.monde(t)); } this.vise.x = this.cx(c); this.vise.y = YHAUT; this.vise.z = 0; }
     else if (!garder) this.lacher(); marquer();
   },
   lacher() { const t = this.main; this.main = null; this.col = -1; this.id = null; if (t && t.cell < 0) { t.tenu = ''; this.auRail(t); } },
@@ -130,7 +130,7 @@ const Qu = {
   marquer() {
     if (!this.G) return; const K = this.G.marques, j = partie.j; K.dernier.setEnabled(false); K.conseil.setEnabled(false); for (const f of this.G.fantome) f.setEnabled(false); if (!quatre() || !['jeu', 'revue', 'menu'].includes(state)) return; const place = (m, s) => { m.position.set(this.cx(s % 7), celY(s / 7 | 0), 0); m.setEnabled(true); };
     const d = j.pile[j.pile.length - 1]; if (cfg.aide > 0 && d && !this.fete && partie.etat !== 'fini') { const t = this.J.find(q => q.cell === d.s); if (t && (!t.q.length || t.q[0].k)) place(K.dernier, d.s); }
-    const c = this.col; if (c >= 0 && this.main && j.h[c] < 6 && cfg.aide > 1) place(this.G.fantome[partie.camp], j.h[c] * 7 + c); if (conseilCase && j.h[conseilCase[0]] < 6) place(K.conseil, j.h[conseilCase[0]] * 7 + conseilCase[0]);
+    const c = this.col; if (c >= 0 && this.main && j.h[c] < 6 && cfg.aide > 1) place(this.G.fantome[acteur()], j.h[c] * 7 + c); if (conseilCase && j.h[conseilCase[0]] < 6) place(K.conseil, j.h[conseilCase[0]] * 7 + conseilCase[0]);
   },
   finir(raison) { for (const t of this.J) if (t.tenu) { t.tenu = ''; if (t.cell < 0) this.auRail(t); } this.main = null; this.col = -1; if (raison !== 'aligne') return; this.feter(); if (this.fete && !xrOn && cfg.cine && !CALME.matches) { const L = this.fete.L, x = L.reduce((s, q) => s + this.cx(q % 7), 0) / L.length, y = L.reduce((s, q) => s + celY(q / 7 | 0), 0) / L.length, port = innerWidth < innerHeight, D = port ? 0.62 : 0.44, a = x > 0.01 ? -0.42 : 0.42; this.film = { t: 0, a, D, c: new V3(x, H_TABLE + y - 0.01, 0), p: new V3() }; document.body.classList.add('film'); } },
   finFilm() { if (!this.film) return; this.film = null; document.body.classList.remove('film'); },

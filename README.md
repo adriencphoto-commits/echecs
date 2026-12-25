@@ -6,6 +6,7 @@ Deux jeux de bistrot, les échecs et le quatre à la suite, posés sur ta table 
 
 - Seul contre Marcel, Gégé, Mado ou Nino, sur quatre niveaux
 - À deux en ligne avec un code de quatre lettres et la voix
+- À deux sur le même écran, téléphone à plat ou vue qui tourne
 - Pièces et jetons classiques, ou animaux
 
 ## Fichiers
