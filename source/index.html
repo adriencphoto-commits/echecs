@@ -86,7 +86,7 @@ body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;backg
   <section data-v="duo">
     <div id="ici" class="choix"><h2>Sur le même écran</h2><p>Un seul téléphone pour vous deux.</p><button id="v-meme" type="button">Installer la partie</button></div>
     <div id="libre" class="choix"><h2>Ouvrir une table</h2><p>Tu reçois un code à donner à ton ami.</p><button id="creer" type="button">Obtenir un code</button></div>
-    <div id="venir" class="choix"><h2>Rejoindre une table</h2><form id="rejoindre"><input id="code" maxlength="4" placeholder="CODE" aria-label="Code de la table, quatre lettres" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="submit">Rejoindre</button></form></div>
+    <div id="venir" class="choix"><h2>Rejoindre une table</h2><form id="rejoindre"><input id="code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="000000" aria-label="Code de la table, six chiffres" autocomplete="off" spellcheck="false"><button type="submit">Rejoindre</button></form></div>
     <div id="ticket" hidden><p>Table</p><strong id="lecode"></strong><p>Donne ce code à ton ami</p></div>
     <button id="copier" type="button" hidden>Envoyer le lien</button>
     <div id="places" class="places" hidden><div class="place a"><b>Toi</b><span id="e-moi"></span></div><div class="place b"><b>Ton ami</b><span id="e-ami"></span></div></div>
@@ -114,7 +114,7 @@ body::before,body::after{content:'';position:fixed;left:0;right:0;height:0;backg
 <script>
 addEventListener('error', () => { const c = document.getElementById('charge'); if (!c) return; let gl = null; try { gl = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl'); } catch (e) { } c.textContent = !gl ? 'Ce navigateur n’affiche pas la 3D. Essaie avec Chrome ou Safari à jour.' : !window.BABYLON ? 'Le jeu n’a pas pu se charger. Vérifie ta connexion, puis recharge la page.' : 'La table n’a pas pu être dressée. Recharge la page.'; }, true);
 </script>
-<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js" integrity="sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq" crossorigin="anonymous"></script>
 <script>
 {
 /*@SRC@*/
