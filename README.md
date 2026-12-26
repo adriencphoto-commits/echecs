@@ -18,3 +18,5 @@ Trois jeux de bistrot, les échecs, les dames et le quatre à la suite, posés s
 - `construire.py` : fabrique `index.html` et `version.json` à partir de `source/` (`python3 construire.py`)
 
 Polices Abril Fatface et Jost sous licence SIL OFL (textes dans `source/polices/`). Moteur 3D Babylon.js et liaison PeerJS chargés depuis jsDelivr.
+
+Sons du dossier `sons/` (cris des animaux) créés avec ElevenLabs (elevenlabs.io), offre gratuite, usage non commercial.

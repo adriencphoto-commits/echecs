@@ -4,9 +4,12 @@
 class Son {
   constructor() { this.on = true; }
   init() {
-    if (this.ctx) { this.ctx.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.ctx = new A();
+    if (this.ctx) { this.ctx.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; const c = this.ctx = new A(); this.charger();
     this.out = c.createDynamicsCompressor(); this.out.connect(c.destination); const n = c.sampleRate, b = this.noise = c.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   }
+  /* sons enregistrés du dossier sons/ (créés avec ElevenLabs) ; si un fichier manque, le son synthétisé joue à sa place */
+  charger() { this.e = {}; for (const n of ['terrier', 'baleine', 'elephant', 'girafe', 'capybara', 'lapin', 'chamois', 'pingouin', 'marmotte', 'chinchilla', 'ours']) fetch('sons/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => b && this.ctx.decodeAudioData(b)).then(b => { if (b) { this.e[n] = b; if (this.charge) this.charge(n); } }).catch(() => { }); }
+  jouer(n, o, g = 1, r = 1) { const b = this.e[n], c = this.ctx; if (!b) return false; const s = c.createBufferSource(), a = c.createGain(); s.buffer = b; s.playbackRate.value = r; a.gain.value = g; s.connect(a).connect(o); s.start(); return true; }
   get ok() { return this.ctx && this.on; }
   lieu(v) { const p = this.ctx.createPanner(); p.panningModel = 'equalpower'; p.refDistance = 0.8; p.rolloffFactor = 0.7; if (p.positionX) { p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; } else p.setPosition(v.x, v.y, v.z); p.connect(this.out); setTimeout(() => p.disconnect(), 4000); return p; }
   listener(p, f, u) { if (!this.ctx) return; const l = this.ctx.listener; if (l.positionX) { l.positionX.value = p.x; l.positionY.value = p.y; l.positionZ.value = p.z; l.forwardX.value = f.x; l.forwardY.value = f.y; l.forwardZ.value = f.z; l.upX.value = u.x; l.upY.value = u.y; l.upZ.value = u.z; } else { l.setPosition(p.x, p.y, p.z); l.setOrientation(f.x, f.y, f.z, u.x, u.y, u.z); } }
@@ -28,7 +31,7 @@ class Son {
   note(i) { if (this.ok) { const f = [523, 659, 784, 1047, 1175, 1319, 1568][i] || 1568; this.tone(this.out, f, 0.55, 0.12, 'triangle'); this.tone(this.out, f * 2, 0.3, 0.04, 'sine'); } }
   tick(hi) { if (this.ok) this.tone(this.out, hi ? 1180 : 820, 0.05, 0.06, 'triangle'); }
   cri(v, t, noir) { // petit cri de l'animal, tout doux
-    if (!this.ok) return; const p = this.lieu(v), r = 0.94 + Math.random() * 0.12, T = (a, b, d, g, k, w) => this.tone(p, a * r, d, g, k || 'triangle', b * r, w || 0);
+    if (!this.ok) return; const p = this.lieu(v), r = 0.94 + Math.random() * 0.12; if (this.jouer([['', 'hamster', 'terrier', 'baleine', 'elephant', 'girafe', 'capybara'], ['', 'lapin', 'chamois', 'pingouin', 'marmotte', 'chinchilla', 'ours']][noir ? 1 : 0][t], p, 1, r)) return; const T = (a, b, d, g, k, w) => this.tone(p, a * r, d, g, k || 'triangle', b * r, w || 0);
     if (t === 1) { T(1500, 2300, 0.07, 0.10, 'sine'); T(1900, 1500, 0.06, 0.07, 'sine', 0.08); }
     else if (t === 2 && !noir) { T(420, 230, 0.10, 0.22, 'sawtooth'); this.burst(p, 900, 0.8, 0.07, 0.30); } else if (t === 2) { T(620, 540, 0.05, 0.10, 'square'); T(640, 520, 0.05, 0.10, 'square', 0.08); T(600, 480, 0.09, 0.10, 'square', 0.16); }
     else if (t === 3 && !noir) { T(260, 520, 0.32, 0.20, 'sine'); T(520, 330, 0.30, 0.16, 'sine', 0.28); } else if (t === 3) { T(410, 520, 0.11, 0.13, 'sawtooth'); T(560, 380, 0.22, 0.13, 'sawtooth', 0.13); }
