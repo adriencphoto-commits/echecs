@@ -1,13 +1,14 @@
 # Échecs AR
 
-Deux jeux de bistrot, les échecs et le quatre à la suite, posés sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
+Trois jeux de bistrot, les échecs, les dames et le quatre à la suite, posés sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
 
 **Jouer : https://adriencphoto-commits.github.io/echecs/**
 
 - Seul contre Marcel, Gégé, Mado ou Nino, sur quatre niveaux
 - À deux en ligne avec un code de quatre lettres et la voix
 - À deux sur le même écran, téléphone à plat ou vue qui tourne
-- Pièces et jetons classiques, ou animaux
+- Dames aux règles françaises : 100 cases, prise obligatoire, la plus grosse rafle d'abord, dames volantes
+- Pièces, pions et jetons classiques, ou animaux
 
 ## Fichiers
 

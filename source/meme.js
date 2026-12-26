@@ -8,7 +8,7 @@
    ============================================================ */
 const acteur = () => partie.local ? partie.j.trait : partie.camp; // le camp que le doigt commande
 const aPlat = () => partie.local === 'face' && !quatre() && state === 'jeu' && !xrOn;
-const nomCamp = c => quatre() ? cfg.pieces === 'animaux' ? ['Capybaras', 'Terriers'][c] : ['Jaunes', 'Rouges'][c] : ['Blancs', 'Noirs'][c], lesCamp = c => 'Les ' + nomCamp(c).toLowerCase();
+const nomCamp = c => quatre() || dames() && cfg.pieces === 'animaux' ? cfg.pieces === 'animaux' ? ['Capybaras', 'Terriers'][c] : ['Jaunes', 'Rouges'][c] : ['Blancs', 'Noirs'][c], lesCamp = c => 'Les ' + nomCamp(c).toLowerCase();
 // pièces dessinées, comme sur un diagramme : corps plein, contour franc de l'autre teinte
 const TAILLE = [0, 0.88, 0.98, 0.98, 0.94, 1, 1.02];
 function fabriquerPlats(scene) {
@@ -22,8 +22,8 @@ const Loc = {
   k: 0, plat: false, vu: null, att: false, vir: null, plonge: null, n: 0, cote: 0, a: 0, roule: null,
   // à plat, la pièce dessinée remplace la figurine ; soulevée, elle grossit
   poser(v) {
-    if (!v.f) { this.plats = this.plats || fabriquerPlats(scene); v.f = this.plats[v.noir][v.type].createInstance('f'); v.f.parent = table.top; v.f.isPickable = false; } v.cache = true; v.m.setEnabled(false); v.o.setEnabled(false); if (v.r) v.r.setEnabled(false); v.f.setEnabled(true);
-    const s = surface(v.x, v.z), h = Math.max(0, v.y - s), choisie = prise && prise.v === v ? 1.14 : 1, e = (v.sq < 0 && !v.a ? 0.72 : v.a && v.sq < 0 ? 1 - 0.28 * clamp(v.a.t / v.a.d, 0, 1) : 1) * TAILLE[v.type] * choisie * (1 + Math.min(0.1, h) * 4); v.f.position.set(v.x, s + 0.0022 + h * 0.3 + (choisie > 1 ? 0.002 : 0), v.z); v.f.rotation.y = (v.noir ? 0 : Math.PI) + (v.tombe || v.couche ? v.pz : 0); v.f.scaling.set(e, 1, e);
+    if (!v.f) { this.plats = this.plats || !dames() && fabriquerPlats(scene); v.f = dames() ? Da.plat(v) : this.plats[v.noir][v.type].createInstance('f'); v.f.parent = table.top; v.f.isPickable = false; } v.cache = true; v.m.setEnabled(false); v.o.setEnabled(false); if (v.r) v.r.setEnabled(false); v.f.setEnabled(true);
+    const s = surface(v.x, v.z), h = Math.max(0, v.y - s), choisie = prise && prise.v === v ? 1.14 : 1, e = (v.sq < 0 && !v.a ? 0.72 : v.a && v.sq < 0 ? 1 - 0.28 * clamp(v.a.t / v.a.d, 0, 1) : 1) * (dames() ? 1 : TAILLE[v.type]) * choisie * (1 + Math.min(0.1, h) * 4); v.f.position.set(v.x, s + 0.0022 + h * 0.3 + (choisie > 1 ? 0.002 : 0), v.z); v.f.rotation.y = (v.noir ? 0 : Math.PI) + (v.tombe || v.couche ? v.pz : 0); v.f.scaling.set(e, 1, e);
   },
   figurine(v) { v.cache = false; v.f.setEnabled(false); v.m.setEnabled(true); if (v.r) v.r.setEnabled(true); },
   maj(dt) { // passage de la vue normale à la vue à plat, l'échange se fait pendant que la caméra monte
@@ -49,6 +49,6 @@ const Loc = {
   },
   arreter() { this.cote = 0; this.n++; this.att = false; this.vir = this.plonge = null; },
   changer(v) { const P = partie; if (!P.local) return; this.arreter(); if (quatre()) { P.local = v === 'face' ? 'face' : 'cote'; this.cote = P.j.trait; shown = ''; return sauver(); } P.local = v; P.camp = v === 'passe' ? P.j.trait : 0; camper(); ranger(true); marquer(); shown = ''; vueC.k = ''; sauver(); },
-  cle: () => (quatre() ? 'quatre-partie' : 'echecs-partie') + '-meme',
-  mot: () => quatre() ? cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. La grille se tourne vers celui qui joue.' : 'Assis du même côté, vous voyez la grille dans le même sens.' : cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. Les pièces sont dessinées à plat, tournées vers leur joueur.' : 'Après chaque coup, la table tourne vers celui qui doit jouer.',
+  cle: () => cfg.jeu + '-partie-meme',
+  mot: () => quatre() ? cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. La grille se tourne vers celui qui joue.' : 'Assis du même côté, vous voyez la grille dans le même sens.' : cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. ' + (dames() ? 'Le damier est vu du dessus.' : 'Les pièces sont dessinées à plat, tournées vers leur joueur.') : 'Après chaque coup, la table tourne vers celui qui doit jouer.',
 };

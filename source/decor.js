@@ -194,7 +194,7 @@ function buildTable(scene) {
   const rond = (n, f) => texFrom(scene, n, 128, 128, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = g.strokeStyle = '#fff'; f(g, w); });
   const tPoint = rond('t1', g => { g.beginPath(); g.arc(64, 64, 19, 0, 7); g.fill(); }), tAnneau = rond('t2', g => { g.lineWidth = 9; g.beginPath(); g.arc(64, 64, 54, 0, 7); g.stroke(); }), tCase = rond('t3', (g, w) => { const q = g.createRadialGradient(64, 64, 20, 64, 64, 92); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = q; g.fillRect(2, 2, w - 4, w - 4); });
   const fam = (n, mat, taille, nb, y) => { const m = MB.CreateGround(n, { width: taille, height: taille }, scene); m.material = mat; m.isVisible = false; m.isPickable = false; return Array.from({ length: nb }, (_, i) => { const p = m.createInstance(n + i); p.parent = top; p.position.y = y; p.setEnabled(false); p.isPickable = false; return p; }); };
-  const marques = { point: fam('point', lum('m1', '#f2c75c', 0.85, tPoint), CASE, 32, EPA + 0.0007), prise: fam('prise', lum('m2', '#ff8579', 0.9, tAnneau), CASE * 0.98, 16, EPA + 0.0007), dernier: fam('dernier', lum('m3', '#f2c75c', 0.34, tCase), CASE, 2, EPA + 0.0004), choix: fam('choix', lum('m4', '#f2c75c', 0.62, tCase), CASE, 2, EPA + 0.0005), echec: fam('echec', lum('m5', '#e2342b', 0.62, tCase), CASE, 1, EPA + 0.0005), conseil: fam('conseil', lum('m6', '#7fd6a2', 0.6, tCase), CASE, 2, EPA + 0.0006) };
+  const marques = { point: fam('point', lum('m1', '#f2c75c', 0.85, tPoint), CASE, 32, EPA + 0.0007), prise: fam('prise', lum('m2', '#ff8579', 0.9, tAnneau), CASE * 0.98, 16, EPA + 0.0007), dernier: fam('dernier', lum('m3', '#f2c75c', 0.34, tCase), CASE, 2, EPA + 0.0004), choix: fam('choix', lum('m4', '#f2c75c', 0.62, tCase), CASE, 2, EPA + 0.0005), echec: fam('echec', lum('m5', '#e2342b', 0.62, tCase), CASE, 1, EPA + 0.0005), conseil: fam('conseil', lum('m6', '#7fd6a2', 0.6, tCase), CASE, 2, EPA + 0.0006), doit: fam('doit', lum('m7', '#ffa63d', 0.95, tCase), CASE, 20, EPA + 0.0003) };
 
   // pièces
   const modeles = fabriquerPieces(scene), jeux = { staunton: [[], []] }, casters = []; let sources = jeux.staunton;
@@ -277,8 +277,9 @@ function buildTable(scene) {
   const quality = q => { sg.filteringQuality = q ? B.ShadowGenerator.QUALITY_LOW : B.ShadowGenerator.QUALITY_MEDIUM; sun.shadowEnabled = q < 2; };
   // les ombres ne sont recalculées que si quelque chose bouge
   let fige = 0; const ombrer = bouge => { fige = bouge ? 4 : fige - 1; const v = fige > 0 ? 1 : 0, m = sg.getShadowMap(); if (m.refreshRate !== v) m.refreshRate = v; };
-  let ret = false;
-  return { root, top, ech, meuble, pend, cafe, sonnette, bouton, floor, sun, sg, ombrer, etoiles, marques, nouvelle, jeter, preparer, choisir, jeu, medaillon, pendule, freeze, quality, lum, soft, radial, pbr, mats: { mPorc, mNoir, mBuis, mEbene, mAcajou, mLaiton }, bois: { acajou }, tapis, tapisDoux: tapis.material, fixer: L => { fixes.push(...L); },
-    support: vrai => { meuble.setEnabled(!vrai); }, retourner: r => { if (r !== ret) { ret = r; mPlat.albedoTexture = tPlat[r ? 1 : 0]; } },
+  let autre = null, ret = false;
+  return { root, top, ech, meuble, pend, cafe, sonnette, bouton, floor, sun, sg, ombrer, etoiles, marques, nouvelle, jeter, preparer, choisir, jeu, medaillon, pendule, freeze, quality, lum, soft, radial, pbr, mats: { mPorc, mNoir, mBuis, mEbene, mAcajou, mLaiton }, bois: { acajou, erable, noyer }, tapis, tapisDoux: tapis.material, fixer: L => { fixes.push(...L); },
+    support: vrai => { meuble.setEnabled(!vrai); }, retourner: r => { if (r !== ret) { ret = r; mPlat.albedoTexture = (autre || tPlat)[r ? 1 : 0]; } },
+    plateau: T => { autre = T; mPlat.albedoTexture = (autre || tPlat)[ret ? 1 : 0]; }, ajouter: (nom, L) => { jeux[nom] = L; for (const c of L) for (const m of c) if (m) { m.isVisible = false; m.isPickable = false; m.receiveShadows = true; } }, aJeu: nom => !!jeux[nom],
     lettres: () => { dessinePlateau(tPlat[0].getContext(), 2048, false, erable, noyer, acajou); dessinePlateau(tPlat[1].getContext(), 2048, true, erable, noyer, acajou); tPlat.forEach(t => t.update()); dessineCadran(tCad.getContext(), 512); tCad.update(); } };
 }
