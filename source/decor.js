@@ -164,7 +164,7 @@ function buildTable(scene) {
   const acajou = veines(512, 512, [66, 26, 14], [138, 66, 36], { onde: 1.4, cernes: 11, force: 1, pores: 1 }), erable = veines(512, 512, [196, 152, 98], [232, 196, 142], { onde: 1.1, cernes: 9, force: 0.7, pores: 0.4 }), noyer = veines(512, 512, [66, 36, 20], [126, 76, 44], { onde: 1.6, cernes: 10, force: 0.9, pores: 1 }), fin = veines(512, 512, [176, 170, 160], [255, 253, 248], { onde: 0.9, cernes: 7, force: 0.7, pores: 0.5 });
   const mAcajou = pbr('acajou', '#ffffff', 0, 0.26, texBois(scene, 'acajou', acajou)), tPieces = texBois(scene, 'fin', fin);
   const mBuis = pbr('buis', '#edb968', 0, 0.30, tPieces), mEbene = pbr('ebene', '#35201a', 0, 0.24, tPieces);
-  const mLaiton = pbr('laiton', '#d9a441', 1, 0.22), mChrome = pbr('chrome', '#f2f3f5', 1, 0.09), mFonte = pbr('fonte', '#191b1c', 0.35, 0.46), mNoir = pbr('noir', '#141416', 0, 0.4), mPorc = pbr('porcelaine', '#f4f1ea', 0, 0.12), mCafe = pbr('cafe', '#ffffff', 0, 0.16);
+  const mLaiton = pbr('laiton', '#d9a441', 1, 0.22), mChrome = pbr('chrome', '#f2f3f5', 1, 0.09), mFonte = pbr('fonte', '#191b1c', 0.35, 0.46), mNoir = pbr('noir', '#141416', 0, 0.4), mPorc = pbr('porcelaine', '#f4f1ea', 0, 0.12);
   for (const m of [mBuis, mEbene, mLaiton, mChrome, mPorc]) m.enableSpecularAntiAliasing = true;
 
   // guéridon
@@ -232,21 +232,12 @@ function buildTable(scene) {
   // temps restant en secondes, camp de gauche puis de droite ; `actif` = côté dont le temps court
   const pendule = (t, actif) => aig.forEach((a, i) => { const m = Math.max(0, t[i]) / 60; a.mn.rotation.z = m / 60 * 6.28318; a.h.rotation.z = Math.PI + m / 720 * 6.28318; const leve = m <= 0 ? -1.35 : m < 3 ? -(3 - m) * 0.0 + 1.57 : 1.2; a.dr.rotation.z = m <= 0 ? Math.PI : leve; const y = 0.106 + (actif === i ? 0 : -0.0045) * (actif < 0 ? 0.5 : 1); a.b.position.y += (y - a.b.position.y) * 0.35; });
 
-  // café et sonnette
-  const cafe = new B.TransformNode('cafe', scene); cafe.parent = top; cafe.position.set(-0.415, 0, 0.175); const objets = [];
-  { const V = '#1b5a38', L = [tourner(scene, 'soucoupe', [[[0, 1], [22, 1], [24, 0], [28, 2], [44, 7], [57, 11.5]], [[57, 11.5], [57.6, 12.4], [56.6, 13]], [[56.6, 13, V], [53.5, 12, V]], [[53.5, 12], [42, 8.5], [28, 4.6], [0, 4.2]]], { tour: 44, patine: 0 }), tourner(scene, 'tasse', [[[17, 4.4], [18, 4], [19, 6]], [[19, 6], [25, 13], [29, 26], [31, 40], [31.8, 47.5]], [[31.8, 47.5, V], [32.4, 53, V]], [[32.4, 53], [32, 54.4], [30.9, 53.8]], [[30.9, 53.8], [30, 42], [28.4, 34]]], { tour: 44, patine: 0 })];
-    const an = tige(scene, 'anse', [[0.0285, 0.046, 0, 0.0034], [0.041, 0.0485, 0, 0.0036], [0.0475, 0.039, 0, 0.0036], [0.0415, 0.028, 0, 0.0036], [0.0275, 0.0225, 0, 0.0034]], 10); an.setVerticesData('color', new Array(an.getTotalVertices() * 4).fill(1)); L.push(an); const m = B.Mesh.MergeMeshes(L, true, true); poser(m, mPorc, cafe); m.name = 'tasse'; m.receiveShadows = true; m.rotation.y = 0.7; casters.push(m); objets.push(m);
-    const c = tourner(scene, 'creme', [[[0, 45.4, '#7a4316'], [18, 45.4, '#8a4e1c']], [[18, 45.4, '#a5672a'], [27, 45.5, '#b87a38']], [[27, 45.5, '#5a2c0e'], [30.4, 46, '#3a1a08']]], { tour: 36, patine: 0 }); poser(c, mCafe, cafe);
-    const cu = tige(scene, 'cuillere', [[-0.047, 0.0135, 0.004, 0.0016, 1.6], [-0.030, 0.0118, 0.022, 0.0014], [-0.004, 0.0128, 0.040, 0.0014], [0.018, 0.0135, 0.046, 0.0020, 2.2], [0.030, 0.0138, 0.046, 0.0056, 0.5], [0.040, 0.0140, 0.043, 0.0016]], 10); poser(cu, mChrome, cafe); }
-  const sonnette = new B.TransformNode('sonnette', scene); sonnette.parent = top; sonnette.position.set(-0.415, 0, -0.03);
-  { const s = tourner(scene, 'base', [[[0, 0], [37, 0]], [[37, 0], [38, 2], [37, 6], [33, 9]], [[33, 9], [0, 11]]], { tour: 36, patine: 0 }); poser(s, mNoir, sonnette); casters.push(s); const d = tourner(scene, 'timbre', [[[31, 11], [32, 11.6], [31.4, 16], [27, 26], [17, 33.6], [6, 36], [0, 36.4]]], { tour: 40, patine: 0, pas: 6 }); poser(d, mLaiton, sonnette); d.material.backFaceCulling = true; casters.push(d); }
-  const bouton = poser(tourner(scene, 'bouton', [[[2.2, 0], [2.2, 6]], [[2.2, 6], [5.6, 6.6], [6, 8.4], [4.8, 10], [0, 10.6]]], { tour: 20, patine: 0 }), mLaiton, sonnette, 0, 0.0362, 0);
 
   // ombres au sol et sous l'échiquier (quand le jeu est posé sur une vraie table)
   const solT = texFrom(scene, 'r2', 512, 384, (g, w, h) => { g.clearRect(0, 0, w, h); const e = (x, y, rx, ry, a) => { g.save(); g.translate(x, y); g.scale(rx, ry); const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, `rgba(0,0,0,${a})`); q.addColorStop(0.45, `rgba(0,0,0,${a * 0.6})`); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore(); }; e(w / 2, h / 2, w * 0.5, h * 0.5, 0.45); for (const s of [-1, 1]) { e(w / 2 + s * 0.33 / 2 * w, h / 2, 40, 100, 0.35); for (const q of [-1, 1]) e(w / 2 + s * 0.33 / 2 * w, h / 2 + q * 0.262 / 1.5 * h, 13, 13, 0.8); } });
   const sol = poser(MB.CreateGround('ombreSol', { width: 2, height: 1.5 }, scene), soft('ombreSol', solT), meuble, 0, -H_TABLE + 0.004, 0);
   const tapisT = texFrom(scene, 'r3', 256, 256, (g, w) => { g.clearRect(0, 0, w, w); g.shadowColor = 'rgba(0,0,0,.95)'; g.shadowBlur = 26; g.shadowOffsetX = 1000; g.fillStyle = '#000'; g.fillRect(-1000 + 34, 34, w - 68, w - 68); }); const tapis = poser(MB.CreateGround('ombreJeu', { width: 0.66, height: 0.66 }, scene), soft('ombreJeu', tapisT), top, 0, 0.0012, 0);
-  const petites = [[pend, 0.21, 0.12], [cafe, 0.13, 0.13], [sonnette, 0.092, 0.092]].map(([n, w, d]) => { const m = poser(MB.CreateGround('ombre', { width: w * 1.25, height: d * 1.25 }, scene), soft('ombre', radial('r4', 20, 0.6)), n, 0, 0.0014, 0); return m; });
+  const petites = [[pend, 0.21, 0.12]].map(([n, w, d]) => { const m = poser(MB.CreateGround('ombre', { width: w * 1.25, height: d * 1.25 }, scene), soft('ombre', radial('r4', 20, 0.6)), n, 0, 0.0014, 0); return m; });
   // carrelage de bistrot, uniquement hors AR
   const carT = texFrom(scene, 'carrelage', 1024, 1024, (g, w) => { // carreaux de ciment
     const n = 20, c = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.save(); g.translate(i * c + c / 2, j * c + c / 2); const k = Math.random() * 10 - 5, r = (a, b, d) => `rgb(${a + k},${b + k},${d + k})`; g.fillStyle = r(196, 178, 146); g.fillRect(-c / 2, -c / 2, c, c);
@@ -273,13 +264,13 @@ function buildTable(scene) {
   const sun = new B.DirectionalLight('lampe', new B.Vector3(0.34, -1, -0.30), scene); sun.intensity = 3.7; sun.diffuse = new C3(1, 0.95, 0.87); sun.position.set(-0.6, 3, 0.8); sun.autoCalcShadowZBounds = true;
   const sg = new B.ShadowGenerator(1024, sun); sg.usePercentageCloserFiltering = true; sg.filteringQuality = B.ShadowGenerator.QUALITY_MEDIUM; sg.bias = 0.002; sg.normalBias = 0.002; sg.setDarkness(0.05); scene.environmentIntensity = 1.75; casters.forEach(m => sg.addShadowCaster(m, false));
 
-  const fixes = [...root.getChildMeshes(false)].filter(m => !m.isAnInstance && !aig.some(a => m === a.b || m.isDescendantOf(a.h) || m.isDescendantOf(a.mn) || m.isDescendantOf(a.dr)) && m !== bouton);
-  const freeze = on => { root.computeWorldMatrix(true); for (const n of [top, meuble, ech, pend, cafe, sonnette]) n.computeWorldMatrix(true); for (const m of fixes) { if (on) { m.computeWorldMatrix(true); m.freezeWorldMatrix(); } else m.unfreezeWorldMatrix(); } };
+  const fixes = [...root.getChildMeshes(false)].filter(m => !m.isAnInstance && !aig.some(a => m === a.b || m.isDescendantOf(a.h) || m.isDescendantOf(a.mn) || m.isDescendantOf(a.dr)));
+  const freeze = on => { root.computeWorldMatrix(true); for (const n of [top, meuble, ech, pend]) n.computeWorldMatrix(true); for (const m of fixes) { if (on) { m.computeWorldMatrix(true); m.freezeWorldMatrix(); } else m.unfreezeWorldMatrix(); } };
   const quality = q => { sg.filteringQuality = q ? B.ShadowGenerator.QUALITY_LOW : B.ShadowGenerator.QUALITY_MEDIUM; sun.shadowEnabled = q < 2; };
   // les ombres ne sont recalculées que si quelque chose bouge
   let fige = 0; const ombrer = bouge => { fige = bouge ? 4 : fige - 1; const v = fige > 0 ? 1 : 0, m = sg.getShadowMap(); if (m.refreshRate !== v) m.refreshRate = v; };
   let autre = null, ret = false;
-  return { root, top, chaise, ech, meuble, pend, cafe, sonnette, bouton, floor, sun, sg, ombrer, etoiles, marques, nouvelle, jeter, preparer, choisir, jeu, medaillon, pendule, freeze, quality, lum, soft, radial, pbr, mats: { mPorc, mNoir, mBuis, mEbene, mAcajou, mLaiton }, bois: { acajou, erable, noyer }, tapis, tapisDoux: tapis.material, fixer: L => { fixes.push(...L); },
+  return { root, top, chaise, ech, meuble, pend, floor, sun, sg, ombrer, etoiles, marques, nouvelle, jeter, preparer, choisir, jeu, medaillon, pendule, freeze, quality, lum, soft, radial, pbr, mats: { mPorc, mNoir, mBuis, mEbene, mAcajou, mLaiton }, bois: { acajou, erable, noyer }, tapis, tapisDoux: tapis.material, fixer: L => { fixes.push(...L); },
     support: vrai => { meuble.setEnabled(!vrai); }, retourner: r => { if (r !== ret) { ret = r; mPlat.albedoTexture = (autre || tPlat)[r ? 1 : 0]; } },
     plateau: T => { autre = T; mPlat.albedoTexture = (autre || tPlat)[ret ? 1 : 0]; }, ajouter: (nom, L) => { jeux[nom] = L; for (const c of L) for (const m of c) if (m) { m.isVisible = false; m.isPickable = false; m.receiveShadows = true; } }, aJeu: nom => !!jeux[nom],
     lettres: () => { dessinePlateau(tPlat[0].getContext(), 2048, false, erable, noyer, acajou); dessinePlateau(tPlat[1].getContext(), 2048, true, erable, noyer, acajou); tPlat.forEach(t => t.update()); dessineCadran(tCad.getContext(), 512); tCad.update(); } };

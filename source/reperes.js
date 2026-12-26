@@ -11,7 +11,7 @@ const SYMBOLE = ['',
   rondS(18, 27, 5) + rondS(35, 17, 5) + rondS(50, 13, 5) + rondS(65, 17, 5) + rondS(82, 27, 5) + 'M20 35l12 21 4-33 14 27 14-27 4 33 12-21-9 42H29z' + PLINTHE,
   'M45 6h10v9h9v9h-9v9H45v-9h-9v-9h9zM50 39c10-9 32-7 32 9 0 12-11 18-13 29H31c-2-11-13-17-13-29 0-16 22-18 32-9z' + PLINTHE];
 const ROLE = ['', 'Pion', 'Cavalier', 'Fou', 'Tour', 'Dame', 'Roi'];
-const BETE = [['', 'hamster', 'border terrier', 'baleine', 'éléphant', 'girafe', 'capybara'], ['', 'lapin', 'chamois', 'marmotte', 'tour aux marmottes', 'chinchilla', 'ours']];
+const BETE = [['', 'hamster', 'border terrier', 'baleine', 'éléphant', 'girafe', 'capybara'], ['', 'lapin', 'chamois', 'pingouin', 'tour aux marmottes', 'chinchilla', 'ours']];
 const MARCHE = ['', 'Avance d’une case, ou deux au départ. Prend en diagonale.', 'Saute en L, par-dessus les autres pièces.', 'File en diagonale, aussi loin qu’il veut.', 'File tout droit, aussi loin qu’elle veut.', 'Va dans toutes les directions, aussi loin qu’elle veut.', 'Une seule case, dans toutes les directions.'];
 const icone = t => `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${SYMBOLE[t]}"/></svg>`;
 function tracer(g, t, x, y, taille, c) { g.save(); g.translate(x, y); g.scale(taille / 100, taille / 100); g.fillStyle = c; g.fill(new Path2D(SYMBOLE[t]), 'evenodd'); g.restore(); }

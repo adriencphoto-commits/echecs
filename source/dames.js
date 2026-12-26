@@ -33,7 +33,7 @@ function textureDame(scene, noir, dame, animaux) {
     return [mix(mix(k, T[1].map(q => q * 0.55), Math.max(g1, g2) * 0.75), filet, Math.max(a, b * 0.9)), -0.045 * Math.max(g1, g2) + 0.02 * b];
   };
   const bete = noir ? TERRIER : CAPY, petit = L => L.map(g => ({ ...g, x: g.x * 0.80, y: g.y * 0.80 - 0.13, rx: g.rx * 0.80, ry: g.ry * 0.80, h: (g.h || 0) * 0.8 }));
-  return peindre(scene, 'pion' + noir + dame + animaux, 384, fond, animaux ? dame ? [...petit(noir ? bete : bete.slice(0, -3)), ...laurier(0, 0.55, 0.38)] : bete : dame ? noir ? laurier(0, -0.03, 0.92) : laurier(0, -0.03, 0.92, '#8c2f16', '#4a160a') : [], 0.755);
+  return peindre(scene, 'pion' + noir + dame + animaux, 384, fond, animaux ? dame ? [...petit(bete), ...laurier(0, 0.55, 0.38)] : bete : dame ? noir ? laurier(0, -0.03, 0.92) : laurier(0, -0.03, 0.92, '#8c2f16', '#4a160a') : [], 0.755);
 }
 function meshPion(scene, etages) { // un disque à gorge, ou deux empilés
   const R = RD * 1000, e = ED * 1000, S = [[[0, 0], [R * 0.93, 0]]]; for (let k = 0; k < etages; k++) { const y = k * e; S.push([[R * 0.93, y], [R, y + 1.2], [R, y + 3.3]], [[R, y + 3.3], [R - 0.7, y + 4.1], [R - 0.7, y + 4.9], [R, y + 5.7]], [[R, y + 5.7], [R, y + e - 1.7], [R * 0.93, y + e]]); if (k + 1 < etages) S.push([[R * 0.93, y + e], [R * 0.90, y + e]]); }
@@ -135,7 +135,7 @@ const Da = {
   gant(m) {
     const v = vis.find(q => q.sq === m.de), H = HAUT[v.type] + 0.0015, n = m.pris ? m.pris.length : 0, pts = m.via || [m.vers], P = []; P.push({ x: v.x, y: v.y + H + 0.05, z: v.z, d: 0.42, arc: 0.03 }, { x: v.x, y: v.y + H, z: v.z, d: 0.15, fait: () => { if (partie.etat !== 'jeu') return gants.arreter(); v.a = null; v.tenu = 'gant'; snd.leve(monde(v)); if (n) cine.accompagner(v); } });
     pts.forEach((s, i) => { const [x, z] = lieu(s), [a, b] = i ? lieu(pts[i - 1]) : [v.x, v.z], L = Math.hypot(x - a, z - b); P.push({ x, y: EPA + H, z, d: (n ? 0.34 : 0.30) + L * 0.9, arc: n ? 0.05 : 0.014, suit: p => { if (v.tenu !== 'gant') return; v.x = p.x; v.y = Math.max(EPA, p.y - H); v.z = p.z; }, fait: () => { if (partie.etat !== 'jeu' || v.tenu !== 'gant') return; v.x = x; v.y = EPA; v.z = z; snd.pose(monde(v), 0.75); if (n) { const w = vis.find(q => q.sq === m.pris[i]); if (w) { w.vole = true; this.voler(w, 0.01); } } if (i === pts.length - 1) valider(m, v); } }); });
-    const [x, z] = lieu(m.vers); if (partie.base) { const q = V3.TransformCoordinates(new V3(0.044, 0.114, 0), table.pend.computeWorldMatrix(true)), i = V3.TransformCoordinates(q, table.top.getWorldMatrix().clone().invert()); P.push({ x: i.x, y: i.y + 0.035, z: i.z, d: 0.34, arc: 0.05 }, { x: i.x, y: i.y, z: i.z, d: 0.09, fait: () => snd.clac(V(i.x, i.y, i.z)) }); } else P.push({ x: x + 0.01, y: EPA + H + 0.05, z: z - 0.03, d: 0.14 }); P.push({ x: 0.10, y: 0.20, z: -0.62, d: 0.42 }); gants.geste(P);
+    const [x, z] = lieu(m.vers); if (table.pend.isEnabled(false)) { const q = V3.TransformCoordinates(new V3(0.044, 0.114, 0), table.pend.computeWorldMatrix(true)), i = V3.TransformCoordinates(q, table.top.getWorldMatrix().clone().invert()); P.push({ x: i.x, y: i.y + 0.035, z: i.z, d: 0.34, arc: 0.05 }, { x: i.x, y: i.y, z: i.z, d: 0.09, fait: () => snd.clac(V(i.x, i.y, i.z)) }); } else P.push({ x: x + 0.01, y: EPA + H + 0.05, z: z - 0.03, d: 0.14 }); P.push({ x: 0.10, y: 0.20, z: -0.62, d: 0.42 }); gants.geste(P);
   },
 };
 // couleurs des deux camps dans l'interface : bois, ou jaune et rouge pour les jetons et les animaux des dames

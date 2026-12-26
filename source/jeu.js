@@ -206,7 +206,7 @@ function valider(m, v) {
   if (!net.on && j.trait !== P.camp) penser();
 }
 /* ---------- le film d'une prise : la caméra plonge, le vainqueur bondit, le perdant décolle ---------- */
-const LE = [[['', 'le hamster', 'le border terrier', 'la baleine', 'l’éléphant', 'la girafe', 'le capybara'], ['', 'le lapin', 'le chamois', 'la marmotte', 'la tour aux marmottes', 'le chinchilla', 'l’ours']], ['', 'le pion', 'le cavalier', 'le fou', 'la tour', 'la dame', 'le roi']];
+const LE = [[['', 'le hamster', 'le border terrier', 'la baleine', 'l’éléphant', 'la girafe', 'le capybara'], ['', 'le lapin', 'le chamois', 'le pingouin', 'la tour aux marmottes', 'le chinchilla', 'l’ours']], ['', 'le pion', 'le cavalier', 'le fou', 'la tour', 'la dame', 'le roi']];
 const nomme = v => cfg.pieces === 'animaux' ? LE[0][v.noir][v.type] : LE[1][v.type], auHasard = l => l[Math.floor(Math.random() * l.length)];
 const cine = {
   on: false, t: 0, apres: null, ti: 0, tf: 0, choc: 0, p: new V3(), c: new V3(),
@@ -253,7 +253,7 @@ function jouerGant(m) {
   const v = vis.find(q => q.sq === de(m)), [x, z] = lieu(vers(m)), H = HAUT[v.type] - 0.010, h = gene(v, x, z) || partie.j.b[vers(m)] ? 0.12 : 0.045, L = Math.hypot(x - v.x, z - v.z), P = [];
   P.push({ x: v.x, y: v.y + H + 0.055, z: v.z, d: 0.42, arc: 0.03 }, { x: v.x, y: v.y + H, z: v.z, d: 0.15, fait: () => { if (partie.etat !== 'jeu') return gants.arreter(); v.a = null; v.tenu = 'gant'; snd.leve(monde(v)); } });
   P.push({ x, y: EPA + H, z, d: 0.36 + L * 1.1, arc: h, part: () => { if (partie.j.b[vers(m)] || drap(m) === 1) cine.approcher(x, z); }, suit: p => { if (v.tenu !== 'gant') return; v.x = p.x; v.y = Math.max(EPA, p.y - H); v.z = p.z; }, fait: () => { v.y = EPA; v.x = x; v.z = z; valider(m, v); } });
-  if (partie.base) { const q = V3.TransformCoordinates(new V3(0.044, 0.114, 0), table.pend.computeWorldMatrix(true)), i = V3.TransformCoordinates(q, table.top.getWorldMatrix().clone().invert()); P.push({ x: i.x, y: i.y + 0.035, z: i.z, d: 0.34, arc: 0.05 }, { x: i.x, y: i.y, z: i.z, d: 0.09, fait: () => snd.clac(V(i.x, i.y, i.z)) }); }
+  if (table.pend.isEnabled(false)) { const q = V3.TransformCoordinates(new V3(0.044, 0.114, 0), table.pend.computeWorldMatrix(true)), i = V3.TransformCoordinates(q, table.top.getWorldMatrix().clone().invert()); P.push({ x: i.x, y: i.y + 0.035, z: i.z, d: 0.34, arc: 0.05 }, { x: i.x, y: i.y, z: i.z, d: 0.09, fait: () => snd.clac(V(i.x, i.y, i.z)) }); }
   else P.push({ x: x + 0.01, y: EPA + H + 0.05, z: z - 0.03, d: 0.14 }); P.push({ x: 0.10, y: 0.20, z: -0.62, d: 0.42 }); gants.geste(P);
 }
 const RAISON = { bloque: 'plus aucun coup possible', vingtcinq: 'vingt-cinq coups de dames sans prise', finale: 'finale que personne ne peut gagner', aligne: 'quatre à la suite', plein: 'grille pleine', mat: 'échec et mat', pat: 'pat, plus aucun coup possible', materiel: 'plus assez de pièces pour mater', cinquante: 'cinquante coups sans prise ni pion', repetition: 'trois fois la même position', temps: 'temps écoulé', abandon: 'abandon', accord: 'd’un commun accord' };
@@ -372,8 +372,14 @@ function viser(o, d, ok) {
   const t = (EPA - o.y) / d.y, sol = d.y < -1e-3 && t > 0 ? [o.x + d.x * t, o.z + d.z * t] : null; if (!best && sol) { const s = caseDe(...sol); if (s >= 0) best = vis.find(v => v.sq === s && ok(v)) || null; } return { v: best, sol };
 }
 const mienne = v => v.noir === acteur();
-let cloche = 0;
-function sonner() { cloche = 0.25; snd.cloche(V(-0.415, 0.05, -0.03)); pulseAll(0.4, 40); pause(); }
+// pause en AR : le bouton au milieu du petit tableau, touché du doigt ou visé
+const PAUSE_Y = 196; let pauseVisee = false, viseeA = -1e9; const _po = new V3(), _pd = new V3();
+function viserPause(h) {
+  if (state !== 'jeu' || !board.m.isVisible || !h.ok) return false; const y = board.h * (0.5 - PAUSE_Y / board.ph); board.m.computeWorldMatrix(true).invertToRef(_inv);
+  V3.TransformCoordinatesToRef(h.bout, _inv, _po); const sur = Math.hypot(_po.x, _po.y - y) < 0.030 && Math.abs(_po.z) < 0.022; if (sur && !h.sonne) { h.sonne = true; snd.tick(false); pulse(h, 0.4, 30); pause(); return true; } if (!sur && Math.abs(_po.z) > 0.04) h.sonne = false;
+  if (!h.ray0) return false; V3.TransformCoordinatesToRef(h.ro, _inv, _po); V3.TransformNormalToRef(h.rd, _inv, _pd); const t = -_po.z / _pd.z; if (!(t > 0 && t < 4) || Math.hypot(_po.x + _pd.x * t, _po.y + _pd.y * t - y) > 0.042) return false;
+  h.near = null; viseeA = performance.now(); rayon(h, t); if (h.sqDown || h.trDown) { snd.tick(false); pulse(h, 0.4, 30); pause(); } return true;
+}
 function tenirAR(h, dt) {
   if (quatre()) return Qu.tenir(h, dt);
   const l = versPlateau(h.bout, h.l), moi = aMoi(); h.halo.isVisible = false;
@@ -387,14 +393,13 @@ function tenirAR(h, dt) {
     if (survoler(caseDe(v.x, v.z))) pulse(h, 0.18, 10);
     return;
   }
-  // sonnette : on la touche, ou on la vise
-  const bx = l.x + 0.415, bz = l.z + 0.03, sur = Math.hypot(bx, bz) < 0.03 && l.y > 0.0 && l.y < 0.055; if (sur && !h.sonne) { h.sonne = true; return sonner(); } if (!sur && Math.hypot(bx, l.y - 0.04, bz) > 0.07) h.sonne = false;
+  if (viserPause(h)) return;
   let best = null, bd = 0.042, loin = false; const pres = Math.abs(l.x) < 0.32 && Math.abs(l.z) < 0.33 && l.y < 0.24;
   if (moi && !hands.some(o => o.v)) {
     if (pres) { for (const v of vis) if (v.sq >= 0 && mienne(v) && l.y < EPA + HAUT[v.type] + 0.07) { const d = Math.hypot(l.x - v.x, l.z - v.z) + Math.max(0, l.y - EPA - HAUT[v.type]) * 0.5 - (h.near === v ? 0.006 : 0); if (d < bd) { bd = d; best = v; } } }
     else if (h.ray0) { versPlateau(h.ro, _o); versPlateau(h.rd, _d, true); best = viser(_o, _d, mienne).v; loin = !!best; }
   }
-  h.ray.isVisible = false; if (!pres && h.ray0 && (moi || state === 'jeu')) { versPlateau(h.ro, _o); versPlateau(h.rd, _d, true); const t = (EPA - _o.y) / _d.y; if (_d.y < 0 && t > 0 && t < 3 && Math.abs(_o.x + _d.x * t) < 0.55 && Math.abs(_o.z + _d.z * t) < 0.4) { rayon(h, best ? Math.max(0.05, Math.hypot(best.x - _o.x, EPA + HAUT[best.type] * 0.6 - _o.y, best.z - _o.z)) : t); if (h.sqDown && Math.hypot(_o.x + _d.x * t + 0.415, _o.z + _d.z * t + 0.03) < 0.05) return sonner(); } }
+  h.ray.isVisible = false; if (!pres && h.ray0 && (moi || state === 'jeu')) { versPlateau(h.ro, _o); versPlateau(h.rd, _d, true); const t = (EPA - _o.y) / _d.y; if (_d.y < 0 && t > 0 && t < 3 && Math.abs(_o.x + _d.x * t) < 0.55 && Math.abs(_o.z + _d.z * t) < 0.4) { rayon(h, best ? Math.max(0.05, Math.hypot(best.x - _o.x, EPA + HAUT[best.type] * 0.6 - _o.y, best.z - _o.z)) : t); } }
   if (best && best !== h.near) pulse(h, 0.10, 8); if (best !== h.near) { designee = best; boardDirty = true; } h.near = best; if (!best) return;
   h.halo.isVisible = true; h.halo.position.set(best.x, EPA + 0.0015, best.z); const e = PIED[best.type] * 2.25; h.halo.scaling.set(e, 0.02, e);
   if (h.sqDown && saisir(best, true)) { h.v = best; h.loin = loin; h.sx = best.x; h.sz = best.z; h.dx = best.x - l.x; h.dy = best.y - (l.y - HAUT[best.type] + 0.012); h.dz = best.z - l.z; h.halo.isVisible = false; pulse(h, 0.45, 18); }
@@ -459,7 +464,7 @@ function drawMenu() {
 function drawPlacement() {
   const P = panel, g = P.g, libre = cfg.support === 'table'; backdrop(P); text(g, 'Place le jeu', 60, 98, 74, 400, EMAIL.creme, 'left', AFFICHE);
   const bw = (P.pw - 134) / 2; button(P, 60, 160, bw, 118, 'Guéridon', !libre, () => setOpt('support', 'gueridon'), false, 'une table de bistrot apparaît'); button(P, 74 + bw, 160, bw, 118, 'Ma vraie table', libre, () => setOpt('support', 'table'), false, 'pose le jeu sur ta table');
-  const L = [['Gâchette ou pincement', libre ? 'déplace, et règle la hauteur' : 'le jeu suit ta main'], ['Stick gauche', 'avancer, reculer, décaler'], ['Stick droit', libre ? 'tourner, monter, descendre' : 'tourner'], ['Pause en jeu', 'touche la sonnette, ou B']]; L.forEach((l, i) => { const y = 350 + i * 84; text(g, l[0], 60, y, 38, 600); text(g, l[1], 540, y, 38, 400, EMAIL.doux); g.fillStyle = EMAIL.filet; g.fillRect(60, y + 40, P.pw - 120, 1.5); });
+  const L = [['Gâchette ou pincement', libre ? 'déplace, et règle la hauteur' : 'le jeu suit ta main'], ['Stick gauche', 'avancer, reculer, décaler'], ['Stick droit', libre ? 'tourner, monter, descendre' : 'tourner'], ['Pause en jeu', 'vise le bouton du tableau, ou B']]; L.forEach((l, i) => { const y = 350 + i * 84; text(g, l[0], 60, y, 38, 600); text(g, l[1], 540, y, 38, 400, EMAIL.doux); g.fillStyle = EMAIL.filet; g.fillRect(60, y + 40, P.pw - 120, 1.5); });
   button(P, 60, P.ph - 178, P.pw - 120, 118, 'C’est bien placé', false, placed, true); P.t.update();
 }
 function drawChoix() { const P = panel, g = P.g, c = choix; if (!c) return; backdrop(P); text(g, c.titre, P.pw / 2, 250, 90, 400, EMAIL.creme, 'center', AFFICHE); if (c.sous) text(g, c.sous, P.pw / 2, 350, 42, 400, EMAIL.doux, 'center'); const n = c.liste.length, w = (P.pw - 120 - (n - 1) * 16) / n; c.liste.forEach(([l, f], i) => button(P, 60 + i * (w + 16), 460, w, 190, l, false, () => repondreChoix(f), true)); P.t.update(); }
@@ -475,7 +480,7 @@ function drawBoard() {
   else {
     msg = null; if (designee && echecs() && cfg.pieces === 'animaux') { const v = designee; rr(g, 4, 4, P.pw - 8, H - 8, 26); g.fillStyle = EMAIL.vert; g.fill(); tracer(g, v.type, 44, 52, 210, COL.mint); text(g, ROLE[v.type], 290, 116, 118, 400, EMAIL.creme, 'left', AFFICHE); text(g, BETE[v.noir][v.type], 294, 226, 60, 400, EMAIL.doux, 'left', FONT, P.pw - 330); P.t.update(); return; }
     const [a, b] = camps(), c = partie.camp, n = partie.san, der = k => n.length ? (n[n.length - 1 - ((n.length - 1 - k) & 1)] || '').replace('colonne', 'col.') : '', val = k => partie.base ? heure(partie.t[k]) : der(k); rr(g, 4, 4, P.pw - 8, H - 8, 26); g.save(); g.clip(); g.fillStyle = a[0]; g.fillRect(0, 0, m, H); g.fillStyle = b[0]; g.fillRect(m, 0, m, H); const t = partie.j.trait === c ? 0 : 1; g.fillStyle = COL.mint; if (partie.etat === 'jeu') g.fillRect(t * m, H - 26, m, 26); g.restore();
-    text(g, 'Toi', 48, 78, 52, 400, a[1]); text(g, who(), m + 44, 78, 52, 400, b[1]); text(g, val(c), m / 2, 190, 128, 400, a[1], 'center', AFFICHE, m - 60); text(g, val(c ^ 1), m * 1.5, 190, 128, 400, b[1], 'center', AFFICHE, m - 60); if (partie.base) { text(g, der(c), m - 40, 78, 48, 400, a[1], 'right'); text(g, der(c ^ 1), P.pw - 44, 78, 48, 400, b[1], 'right'); }
+    text(g, 'Toi', 48, 78, 52, 400, a[1]); text(g, who(), m + 44, 78, 52, 400, b[1]); text(g, val(c), m / 2 - 16, 190, 128, 400, a[1], 'center', AFFICHE, m - 130); text(g, val(c ^ 1), m * 1.5 + 16, 190, 128, 400, b[1], 'center', AFFICHE, m - 130); g.beginPath(); g.arc(m, PAUSE_Y, 46, 0, 7); g.fillStyle = pauseVisee ? COL.mint : EMAIL.vert; g.fill(); g.lineWidth = 4; g.strokeStyle = EMAIL.creme; g.stroke(); g.fillStyle = pauseVisee ? EMAIL.vert : EMAIL.creme; g.fillRect(m - 16, PAUSE_Y - 20, 11, 40); g.fillRect(m + 5, PAUSE_Y - 20, 11, 40); if (partie.base) { text(g, der(c), m - 40, 78, 48, 400, a[1], 'right'); text(g, der(c ^ 1), P.pw - 44, 78, 48, 400, b[1], 'right'); }
   } P.t.update();
 }
 const _inv = new BABYLON.Matrix();
@@ -594,8 +599,7 @@ function update(now) {
     for (const h of hands) { const p = h.ok && !h.main && state === 'jeu' && !h.v; h.point.isVisible = p; if (p) h.point.position.copyFrom(h.bout); if (state !== 'jeu') h.halo.isVisible = false; }
   } else { flatUpdate(dt); if (state === 'accueil') demo(dt); }
   if (net.on) duo(dt); if (state === 'jeu') { repondre(); gants.update(dt); } if (net.on || !cine.on || cine.attend) pendule(dt); animer(cine.temps(dt)); ami.update(net.on && net.peerReady && !!net.pose, net.pose, dt, xrOn); if (net.on) ami.habit.vivre(net.autre || Id.inconnu(), voix.niveau(), dt, xrOn);
-  if (cloche > 0) { cloche -= dt; table.bouton.position.y = 0.0362 - 0.004 * Math.max(0, Math.sin(cloche / 0.25 * Math.PI)); }
-  if (xrOn) { board.m.isVisible = state === 'jeu' && !panel.m.isVisible; const x = net.on ? -0.40 : 0; board.m.position.x = x; board.m.rotation.y = -x * 0.9; if (msg && now > msg.until) boardDirty = true; hudT += dt; if (partie.base && partie.etat === 'jeu' && hudT > (Math.min(...partie.t) < 20 ? 0.1 : 0.5)) { hudT = 0; boardDirty = true; } if (boardDirty && board.m.isVisible) { boardDirty = false; drawBoard(); } }
+  if (xrOn) { board.m.isVisible = state === 'jeu' && !panel.m.isVisible; const x = net.on ? -0.40 : 0; board.m.position.x = x; board.m.rotation.y = -x * 0.9; if (msg && now > msg.until) boardDirty = true; if (pauseVisee !== performance.now() - viseeA < 90) { pauseVisee = !pauseVisee; boardDirty = true; } hudT += dt; if (partie.base && partie.etat === 'jeu' && hudT > (Math.min(...partie.t) < 20 ? 0.1 : 0.5)) { hudT = 0; boardDirty = true; } if (boardDirty && board.m.isVisible) { boardDirty = false; drawBoard(); } }
   else {
     const port = innerWidth < innerHeight; let k = 1 - Math.exp(-dt * 5); if (state === 'jeu' || state === 'menu' || state === 'revue') cadrer();
     if (state === 'accueil') { vueC.k = ''; orbite += dt; const a = 0.5 + Math.sin(orbite * 0.10) * 0.55, d = port ? 1.05 : 0.98, s = port ? 0 : 0.24; vueC.p.set(Math.sin(a) * d, H_TABLE + d * (port ? 0.62 : 0.55), Math.cos(a) * d); vueC.c.set(-Math.cos(a) * s, H_TABLE - (port ? 0.26 : 0.03), Math.sin(a) * s); if (quatre()) { const b = 0.16 + Math.sin(orbite * 0.10) * 0.42, D = port ? 1.36 : 0.98, S = port ? 0 : 0.21; vueC.p.set(Math.sin(b) * D, H_TABLE + (port ? 0.30 : 0.34), Math.cos(b) * D); vueC.c.set(-Math.cos(b) * S, H_TABLE + (port ? -0.10 : 0.14), Math.sin(b) * S); } }

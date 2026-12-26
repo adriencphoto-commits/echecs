@@ -31,7 +31,7 @@ class Son {
     if (!this.ok) return; const p = this.lieu(v), r = 0.94 + Math.random() * 0.12, T = (a, b, d, g, k, w) => this.tone(p, a * r, d, g, k || 'triangle', b * r, w || 0);
     if (t === 1) { T(1500, 2300, 0.07, 0.10, 'sine'); T(1900, 1500, 0.06, 0.07, 'sine', 0.08); }
     else if (t === 2 && !noir) { T(420, 230, 0.10, 0.22, 'sawtooth'); this.burst(p, 900, 0.8, 0.07, 0.30); } else if (t === 2) { T(620, 540, 0.05, 0.10, 'square'); T(640, 520, 0.05, 0.10, 'square', 0.08); T(600, 480, 0.09, 0.10, 'square', 0.16); }
-    else if (t === 3 && !noir) { T(260, 520, 0.32, 0.20, 'sine'); T(520, 330, 0.30, 0.16, 'sine', 0.28); } else if (t === 3) { T(2500, 2900, 0.13, 0.10, 'sine'); T(2500, 2900, 0.10, 0.08, 'sine', 0.2); }
+    else if (t === 3 && !noir) { T(260, 520, 0.32, 0.20, 'sine'); T(520, 330, 0.30, 0.16, 'sine', 0.28); } else if (t === 3) { T(410, 520, 0.11, 0.13, 'sawtooth'); T(560, 380, 0.22, 0.13, 'sawtooth', 0.13); }
     else if (t === 4 && !noir) { T(330, 620, 0.16, 0.13, 'sawtooth'); T(620, 560, 0.22, 0.12, 'sawtooth', 0.13); } else if (t === 4) { for (const k of [0, 0.09, 0.18]) T(2300 + k * 900, 2700, 0.06, 0.07, 'sine', k); }
     else if (t === 5) { T(noir ? 1250 : 520, noir ? 1700 : 640, 0.12, 0.10, 'sine'); T(noir ? 1500 : 640, noir ? 1100 : 480, 0.16, 0.09, 'sine', 0.12); }
     else { T(noir ? 170 : 240, noir ? 110 : 300, 0.30, 0.26, noir ? 'sawtooth' : 'triangle'); if (!noir) T(300, 210, 0.24, 0.2, 'triangle', 0.24); }
