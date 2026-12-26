@@ -4,7 +4,7 @@
    (tours, pendule, relecture, à deux) est celle de jeu.js.
    ============================================================ */
 const MD = MOTEURD(), { Dames } = MD, dames = () => cfg.jeu === 'dames', JEUX = ['echecs', 'dames', 'quatre'];
-const CD = 0.046, RD = 0.0190, ED = 0.0092, HAUTS = { echecs: HAUT.slice(), dames: [0, ED, ED * 2] }, PIEDS = { echecs: PIED.slice(), dames: [0, RD, RD] }; // case, rayon et épaisseur d'un pion
+const CD = 0.046, RD = 0.0190, ED = 0.0092, HAUTS = { echecs: HAUT.slice(), animaux: [0, 0.047, 0.067, 0.073, 0.080, 0.0815, 0.095], dames: [0, ED, ED * 2] }, PIEDS = { echecs: PIED.slice(), dames: [0, RD, RD] }; // case, rayon et épaisseur d'un pion
 const REPLIQUESD = {
   neutre: { prise: ['Merci bien', 'Je prends', 'Ça fera l’affaire'], perte: ['Ah, bien vu', 'Je l’avais oublié, celui-là'], gagne: ['Une autre ?'], perd: ['Belle partie, je t’offre un café'] },
   gege: { prise: ['Et hop !', 'Paf, dans la boîte', 'Allez, ça dégage'], perte: ['M’en fiche, j’attaque', 'Garde-le, je vise la dame'], gagne: ['Qui ne tente rien…'], perd: ['J’ai tout donné'] },

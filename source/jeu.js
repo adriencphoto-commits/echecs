@@ -86,7 +86,7 @@ function creer(type, noir, x, y, z) { const v = table.nouvelle(type, noir); Obje
 // change de jeu : chaque pièce garde sa place, son geste en cours et son identité
 function habiller() {
   if (quatre()) return Qu.habiller(); if (dames()) return Da.habiller();
-  const nom = cfg.pieces; table.preparer(nom).then(() => { if (!echecs() || nom !== cfg.pieces || !table.choisir(nom)) return; for (const v of vis) { const n = table.nouvelle(v.type, v.noir); table.jeter({ m: v.m, o: v.o }); v.m = n.m; v.o = n.o; v.b = n.b; v.ry = n.ry; orienter(v); montrer(v); } plaquer(); bouge = true; table.ombrer(true); }).catch(e => { console.error(e); cfg.pieces = 'staunton'; drawDom(); });
+  const nom = cfg.pieces; table.preparer(nom).then(() => { if (!echecs() || nom !== cfg.pieces || !table.choisir(nom)) return; tailler(); for (const v of vis) { const n = table.nouvelle(v.type, v.noir); table.jeter({ m: v.m, o: v.o }); v.m = n.m; v.o = n.o; v.b = n.b; v.ry = n.ry; orienter(v); montrer(v); } plaquer(); bouge = true; table.ombrer(true); }).catch(e => { console.error(e); cfg.pieces = 'staunton'; drawDom(); });
 }
 // symbole au pied de chaque animal
 function plaquer() { const on = cfg.reperes && cfg.pieces === 'animaux' && table.jeu() === 'animaux'; for (const v of vis) { if (on && !v.r) v.r = table.medaillon(v.type, v.noir); else if (!on && v.r) { v.r.dispose(); v.r = null; } montrer(v); } }
@@ -203,8 +203,8 @@ function valider(m, v) {
   if (!net.on && j.trait !== P.camp) penser();
 }
 /* ---------- le film d'une prise : la caméra plonge, le vainqueur bondit, le perdant décolle ---------- */
-const LE = [['', 'le hamster', 'le border terrier', 'le pingouin', 'l’éléphant', 'la girafe', 'le capybara'], ['', 'le pion', 'le cavalier', 'le fou', 'la tour', 'la dame', 'le roi']];
-const nomme = v => cfg.pieces === 'animaux' ? LE[0][v.type] + (v.type === 5 ? [' blanche', ' noire'] : [' blanc', ' noir'])[v.noir] : LE[1][v.type], auHasard = l => l[Math.floor(Math.random() * l.length)];
+const LE = [['', 'le hamster', 'le border terrier', 'le pingouin', 'la girafe', 'le chinchilla', 'le capybara'], ['', 'le pion', 'le cavalier', 'le fou', 'la tour', 'la dame', 'le roi']];
+const nomme = v => cfg.pieces === 'animaux' ? LE[0][v.type] + (v.type === 4 ? [' blanche', ' noire'] : [' blanc', ' noir'])[v.noir] : LE[1][v.type], auHasard = l => l[Math.floor(Math.random() * l.length)];
 const cine = {
   on: false, t: 0, apres: null, ti: 0, tf: 0, choc: 0, p: new V3(), c: new V3(),
   actif: () => cfg.cine && !CALME.matches,
