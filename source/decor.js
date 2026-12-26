@@ -203,7 +203,7 @@ function buildTable(scene) {
   // le jeu sculpté n'est fabriqué qu'à la première demande, une pièce à la fois pour ne pas figer l'image
   const enCours = {}; const preparer = nom => {
     if (jeux[nom]) return Promise.resolve(); if (enCours[nom]) return enCours[nom]; const L = [[], []], mats = [pbr('plaine', '#ffffff', 0, 0.46), pbr('montagne', '#ffffff', 0, 0.46)]; for (const m of mats) m.enableSpecularAntiAliasing = true;
-    return enCours[nom] = (async () => { for (let t = 1; t < 7; t++) for (const c of [0, 1]) { const m = L[c][t] = source((c ? fabriquerMontagne : fabriquerPlaine)(scene, t), mats[c]); if (m.extra) source(m.extra, mats[c]); await new Promise(ok => setTimeout(ok, 12)); } jeux[nom] = L; })();
+    return enCours[nom] = (async () => { for (let t = 1; t < 7; t++) for (const c of [0, 1]) { const m = L[c][t] = source(fabriquerAnimal(scene, t, c), mats[c]); if (m.extra) source(m.extra, mats[c]); await new Promise(ok => setTimeout(ok, 12)); } jeux[nom] = L; })();
   };
   let medaillons = null; const medaillon = (type, noir) => { medaillons = medaillons || fabriquerMedaillons(scene); const r = medaillons[noir][type].createInstance('med'); r.parent = top; r.isPickable = false; r.rotation.x = -1.02; return r; };
   const choisir = nom => { if (!jeux[nom] || sources === jeux[nom]) return false; sources = jeux[nom]; return true; }, jeu = () => Object.keys(jeux).find(k => jeux[k] === sources);

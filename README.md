@@ -1,4 +1,4 @@
-# Échecs AR
+# Le Guéridon AR
 
 Trois jeux de bistrot, les échecs, les dames et le quatre à la suite, posés sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
 

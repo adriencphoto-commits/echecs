@@ -1,6 +1,7 @@
 /* ============================================================
    SONS : tout est synthétisé, placé là où ça se passe.
    ============================================================ */
+const CRIS = ['', 'hamster', 'terrier', 'pingouin', 'elephant', 'girafe', 'capybara'];
 class Son {
   constructor() { this.on = true; }
   init() {
@@ -8,7 +9,7 @@ class Son {
     this.out = c.createDynamicsCompressor(); this.out.connect(c.destination); const n = c.sampleRate, b = this.noise = c.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   }
   /* sons enregistrés du dossier sons/ (créés avec ElevenLabs) ; si un fichier manque, le son synthétisé joue à sa place */
-  charger() { this.e = {}; for (const n of ['hamster', 'terrier', 'baleine', 'elephant', 'girafe', 'capybara', 'lapin', 'chamois', 'pingouin', 'marmotte', 'chinchilla', 'ours']) fetch('sons/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => b && this.ctx.decodeAudioData(b)).then(b => { if (b) { this.e[n] = b; if (this.charge) this.charge(n); } }).catch(() => { }); }
+  charger() { this.e = {}; for (const n of CRIS.slice(1)) fetch('sons/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => b && this.ctx.decodeAudioData(b)).then(b => { if (b) { this.e[n] = b; if (this.charge) this.charge(n); } }).catch(() => { }); }
   jouer(n, o, g = 1, r = 1) { const b = this.e[n], c = this.ctx; if (!b) return false; const s = c.createBufferSource(), a = c.createGain(); s.buffer = b; s.playbackRate.value = r; a.gain.value = g; s.connect(a).connect(o); s.start(); return true; }
   get ok() { return this.ctx && this.on; }
   lieu(v) { const p = this.ctx.createPanner(); p.panningModel = 'equalpower'; p.refDistance = 0.8; p.rolloffFactor = 0.7; if (p.positionX) { p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; } else p.setPosition(v.x, v.y, v.z); p.connect(this.out); setTimeout(() => p.disconnect(), 4000); return p; }
@@ -31,13 +32,13 @@ class Son {
   note(i) { if (this.ok) { const f = [523, 659, 784, 1047, 1175, 1319, 1568][i] || 1568; this.tone(this.out, f, 0.55, 0.12, 'triangle'); this.tone(this.out, f * 2, 0.3, 0.04, 'sine'); } }
   tick(hi) { if (this.ok) this.tone(this.out, hi ? 1180 : 820, 0.05, 0.06, 'triangle'); }
   cri(v, t, noir) { // petit cri de l'animal, tout doux
-    if (!this.ok) return; const p = this.lieu(v), r = 0.94 + Math.random() * 0.12; if (this.jouer([['', 'hamster', 'terrier', 'baleine', 'elephant', 'girafe', 'capybara'], ['', 'lapin', 'chamois', 'pingouin', 'marmotte', 'chinchilla', 'ours']][noir ? 1 : 0][t], p, 1, r)) return; const T = (a, b, d, g, k, w) => this.tone(p, a * r, d, g, k || 'triangle', b * r, w || 0);
+    if (!this.ok) return; const p = this.lieu(v), r = 0.94 + Math.random() * 0.12; if (this.jouer(CRIS[t], p, 1, r * (noir ? 0.90 : 1))) return; const T = (a, b, d, g, k, w) => this.tone(p, a * r, d, g, k || 'triangle', b * r, w || 0);
     if (t === 1) { T(1500, 2300, 0.07, 0.10, 'sine'); T(1900, 1500, 0.06, 0.07, 'sine', 0.08); }
-    else if (t === 2 && !noir) { T(420, 230, 0.10, 0.22, 'sawtooth'); this.burst(p, 900, 0.8, 0.07, 0.30); } else if (t === 2) { T(620, 540, 0.05, 0.10, 'square'); T(640, 520, 0.05, 0.10, 'square', 0.08); T(600, 480, 0.09, 0.10, 'square', 0.16); }
-    else if (t === 3 && !noir) { T(260, 520, 0.32, 0.20, 'sine'); T(520, 330, 0.30, 0.16, 'sine', 0.28); } else if (t === 3) { T(410, 520, 0.11, 0.13, 'sawtooth'); T(560, 380, 0.22, 0.13, 'sawtooth', 0.13); }
-    else if (t === 4 && !noir) { T(330, 620, 0.16, 0.13, 'sawtooth'); T(620, 560, 0.22, 0.12, 'sawtooth', 0.13); } else if (t === 4) { for (const k of [0, 0.09, 0.18]) T(2300 + k * 900, 2700, 0.06, 0.07, 'sine', k); }
-    else if (t === 5) { T(noir ? 1250 : 520, noir ? 1700 : 640, 0.12, 0.10, 'sine'); T(noir ? 1500 : 640, noir ? 1100 : 480, 0.16, 0.09, 'sine', 0.12); }
-    else { T(noir ? 170 : 240, noir ? 110 : 300, 0.30, 0.26, noir ? 'sawtooth' : 'triangle'); if (!noir) T(300, 210, 0.24, 0.2, 'triangle', 0.24); }
+    else if (t === 2) { T(420, 230, 0.10, 0.22, 'sawtooth'); this.burst(p, 900, 0.8, 0.07, 0.30); }
+    else if (t === 3) { T(410, 520, 0.11, 0.13, 'sawtooth'); T(560, 380, 0.22, 0.13, 'sawtooth', 0.13); }
+    else if (t === 4) { T(330, 620, 0.16, 0.13, 'sawtooth'); T(620, 560, 0.22, 0.12, 'sawtooth', 0.13); }
+    else if (t === 5) { T(520, 640, 0.12, 0.10, 'sine'); T(640, 480, 0.16, 0.09, 'sine', 0.12); }
+    else { T(240, 300, 0.30, 0.26, 'triangle'); T(300, 210, 0.24, 0.2, 'triangle', 0.24); }
   }
   boing(v) { if (this.ok) { const p = this.lieu(v); this.tone(p, 190, 0.16, 0.22, 'sine', 420); this.burst(p, 700, 0.8, 0.04, 0.35); } }
   final(q) { if (this.ok) (q === 0 ? [392, 494, 587, 784] : q === 1 ? [392, 349, 311, 262] : [392, 440, 392, 440]).forEach((f, i) => this.tone(this.out, f, 0.4, 0.13, 'triangle', 0, i * 0.14)); }
