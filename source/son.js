@@ -1,7 +1,7 @@
 /* ============================================================
    SONS : tout est synthétisé, placé là où ça se passe.
    ============================================================ */
-const CRIS = ['', 'hamster', 'terrier', 'pingouin', 'girafe', 'chinchilla', 'capybara'];
+const CRIS = ['', 'lapin', 'terrier', 'pingouin', 'girafe', 'elephant', 'capybara'];
 class Son {
   constructor() { this.on = true; }
   init() {
@@ -37,7 +37,7 @@ class Son {
     else if (t === 2) { T(420, 230, 0.10, 0.22, 'sawtooth'); this.burst(p, 900, 0.8, 0.07, 0.30); }
     else if (t === 3) { T(410, 520, 0.11, 0.13, 'sawtooth'); T(560, 380, 0.22, 0.13, 'sawtooth', 0.13); }
     else if (t === 4) { T(520, 640, 0.12, 0.10, 'sine'); T(640, 480, 0.16, 0.09, 'sine', 0.12); }
-    else if (t === 5) { T(1250, 1700, 0.12, 0.10, 'sine'); T(1500, 1100, 0.16, 0.09, 'sine', 0.12); }
+    else if (t === 5) { T(330, 620, 0.16, 0.13, 'sawtooth'); T(620, 560, 0.22, 0.12, 'sawtooth', 0.13); }
     else { T(240, 300, 0.30, 0.26, 'triangle'); T(300, 210, 0.24, 0.2, 'triangle', 0.24); }
   }
   boing(v) { if (this.ok) { const p = this.lieu(v); this.tone(p, 190, 0.16, 0.22, 'sine', 420); this.burst(p, 700, 0.8, 0.04, 0.35); } }

@@ -960,9 +960,9 @@ function buildGrille(scene, table) {
 
 /* ============================================================
    JEU « ANIMAUX » : un second jeu de pièces, sculpté.
-   Un animal par pièce, le même dans les deux camps : hamster (pion),
+   Un animal par pièce, le même dans les deux camps : lapin (pion),
    border terrier à cheval (cavalier), pingouin (fou), girafe portant une
-   tour (tour), chinchilla à collerette (dame), capybara au bain (roi).
+   tour (tour), éléphante en tutu (dame), capybara au bain (roi).
    Blancs : pelage clair, rouge et or. Noirs : pelage sombre, vert et prune.
    Mêmes hauteurs et mêmes pieds que les pièces classiques.
    Repère en millimètres : x côté, y haut, u vers l'avant.
@@ -996,8 +996,8 @@ function yeuxRonds(scene, L) {
   return out;
 }
 const assembler = (scene, n, S, m, yeux) => { const r = BABYLON.Mesh.MergeMeshes([tourner(scene, 't', S), m, ...(yeux ? yeuxRonds(scene, yeux) : [])], true, true); r.name = n; r.isPickable = false; return r; };
-const FAUNE = { sable: '#f0dfba', miel: '#e8a63c', ardoise: '#27313f', sapin: '#2f8560', glace: '#8fd0ee', plume: '#9db4cc', noir: '#15110f', rose: '#f29a9c', creme: '#fdf1da', or: '#efb136', rouge: '#d63a30', dore: '#eda24a', roux: '#b96d28', ble: '#d9a45e', brunf: '#5d3e29', museau: '#7c5236', barbe: '#efd3a0', eau: '#7cc9ee', bleu: '#3f97db', roi: '#2e5fc4', blanc: '#ffffff', gris: '#b4c6d8', girafe: '#f8cd72', tache: '#b9672c', capy: '#cb8f52', capym: '#ad7643', capyf: '#74492a', cheval: '#f1e2c6', chevalm: '#e3b9a0', crin: '#b9772f', coussin: '#c8343c', capyv: '#e0b06c', bec: '#c9402f', tourelle: '#fdf1da', cercle: '#efb136', bois: '#a9703c', orange: '#f98a22', feuille: '#5fae45', canard: '#ffd23c', lapin: '#8f735f', chamois: '#7d5233', masque: '#f7e6c4', marm: '#a87445', marmf: '#69452b', roche: '#7e8896', herbe: '#5da044', chin: '#c6d0dc', chinc: '#f6f8fa', prune: '#8a3468', ours: '#8a5836', oursc: '#d9a168', ecorce: '#8a5f3c', acier: '#c3ccd6' };
-const FAUNE_N = { ...FAUNE, sable: '#27313f', miel: '#2f8560', rouge: '#2f9e6c', roi: '#7a3a78', bleu: '#8a3f86', prune: '#2f8560', creme: '#d3c4ae', dore: '#69707f', roux: '#363c49', ble: '#565c6a', brunf: '#23252d', museau: '#8d5c36', barbe: '#cf9558', gris: '#5a6676', tourelle: '#8f9aa8', girafe: '#8a5f42', tache: '#38231a', capy: '#5c3f2f', capym: '#483023', capyf: '#22160f', cheval: '#6a4330', chevalm: '#a8806a', crin: '#1d1613', coussin: '#8a3f86', chin: '#5b677c', chinc: '#b4bfcd', capyv: '#8d6848', bois: '#56423a', cercle: '#a4afbb', plume: '#242b38', glace: '#4a86a8' };
+const FAUNE = { sable: '#f0dfba', miel: '#e8a63c', ardoise: '#27313f', sapin: '#2f8560', glace: '#8fd0ee', plume: '#9db4cc', noir: '#15110f', rose: '#f29a9c', creme: '#fdf1da', or: '#efb136', rouge: '#d63a30', dore: '#eda24a', roux: '#b96d28', ble: '#d9a45e', brunf: '#5d3e29', museau: '#7c5236', barbe: '#efd3a0', eau: '#7cc9ee', bleu: '#3f97db', roi: '#2e5fc4', blanc: '#ffffff', gris: '#b4c6d8', girafe: '#f8cd72', tache: '#b9672c', capy: '#cb8f52', capym: '#ad7643', capyf: '#74492a', cheval: '#f1e2c6', chevalm: '#e3b9a0', crin: '#b9772f', coussin: '#c8343c', capyv: '#e0b06c', bec: '#c9402f', tourelle: '#fdf1da', cercle: '#efb136', bois: '#a9703c', orange: '#f98a22', feuille: '#5fae45', canard: '#ffd23c', lapin: '#eadfce', tutu: '#f28fb4', voile: '#ffdfeb', chamois: '#7d5233', masque: '#f7e6c4', marm: '#a87445', marmf: '#69452b', roche: '#7e8896', herbe: '#5da044', chin: '#c6d0dc', chinc: '#f6f8fa', prune: '#8a3468', ours: '#8a5836', oursc: '#d9a168', ecorce: '#8a5f3c', acier: '#c3ccd6' };
+const FAUNE_N = { ...FAUNE, sable: '#27313f', miel: '#2f8560', rouge: '#2f9e6c', roi: '#7a3a78', bleu: '#8a3f86', prune: '#2f8560', creme: '#d3c4ae', dore: '#69707f', roux: '#363c49', ble: '#565c6a', brunf: '#23252d', museau: '#8d5c36', barbe: '#cf9558', gris: '#5a6676', tourelle: '#8f9aa8', girafe: '#8a5f42', tache: '#38231a', capy: '#5c3f2f', capym: '#483023', capyf: '#22160f', lapin: '#676474', tutu: '#8f4596', voile: '#c9a0d6', cheval: '#6a4330', chevalm: '#a8806a', crin: '#1d1613', coussin: '#8a3f86', chin: '#5b677c', chinc: '#b4bfcd', capyv: '#8d6848', bois: '#56423a', cercle: '#a4afbb', plume: '#242b38', glace: '#4a86a8' };
 const decale = (f, dx, dy, du) => (x, y, u) => f(x - dx, y - dy, u - du), monte = (P, dy) => P.map(([f, c, k, m]) => [(x, y, u) => f(x, y - dy, u, Math.abs(x)), c, k, m]);
 // même modèle, plus petit et ailleurs : échelle k, le point [y, u] d va en [y, u] v
 const replacer = (P, k, d, v) => P.map(([f, c, q, m]) => [(x, y, u) => { const X = x / k; return f(X, (y - v[0]) / k + d[0], (u - v[1]) / k + d[1], Math.abs(X)) * k; }, c, q, m]);
@@ -1008,10 +1008,10 @@ const joues = (x, y, u, r) => [paire(bulle([x, y, u], [r, r * 0.68, r * 0.5])), 
 
 function fabriquerAnimal(scene, t, noir) {
   const C = noir ? FAUNE_N : FAUNE, base = r => pied(r, C.sable, C.miel, C.sable), m = (P, A, Z, p) => modele(scene, 'm', P, A, Z, p);
-  if (t === 1) return assembler(scene, 'hamster', [...base(14.5), teint(C.sable, [[9.9, 12.4], [0, 13]])], m([
-    [bulle([0, 20.6, -0.6], [9.0, 8.8, 8.2]), C.dore, 1.5], [bulle([0, 19.8, 2.4], [6.8, 7.4, 6.6]), C.creme, 0.6], [bulle([0, 33.4, 0], [11.0, 9.4, 9.6]), C.dore, 1], [paire(bulle([5.3, 30.4, 4.6], [5.4, 4.8, 4.8])), C.creme, 1.2], [bulle([0, 31.6, 8.4], [3.0, 2.4, 1.9]), C.creme, 0.9], [bulle([0, 33.2, 10.2], [1.5, 1.1, 0.9]), C.rose, 0], joues(8.0, 31.2, 7.4, 1.7), [boite([0, 28.9, 9.4], [0.95, 1.2, 0.5], 0.3), C.blanc, 0],
-    [paire(bulle([8.0, 41.8, -0.8], [3.6, 3.8, 1.5])), C.dore, 0.5], [paire(bulle([8.1, 41.7, 0.4], [2.3, 2.5, 0.9])), C.rose, 0], [paire(chaine([[7.6, 22.4, 3], [5.0, 20.6, 7.8]], [2.4, 1.8])), C.dore, 0.6], [paire(bulle([4.2, 13.8, 6.4], [2.8, 1.8, 3.6])), C.rose, 0.3], [bulle([0, 16.6, -8.8], 2.0), C.creme, 0.4], ...echarpe(25.6, 7.0, 1.9, C.rouge), zone((x, y, u) => u < 3 && Math.abs(x) < 1.7 && y > 14 && y < 50, C.roux)],
-    [-13, 12, -13], [13, 46.4, 12.4], 0.95), [[4.5, 35.2, 7.9, 2.25]]);
+  if (t === 1) return assembler(scene, 'lapin', [...base(14.5), teint(C.sable, [[9.9, 12.4], [0, 13]])], m([
+    [bulle([0, 20, -0.6], [8.4, 8.4, 8.0]), C.lapin, 1.5], [bulle([0, 19.4, 2.4], [6.2, 6.8, 6.2]), C.creme, 0.6], [bulle([0, 31.0, 0.2], [10.0, 8.6, 9.0]), C.lapin, 1], [paire(bulle([2.9, 28.4, 7.4], [3.3, 2.8, 2.5])), C.creme, 0.8], [bulle([0, 30.6, 9.8], [1.5, 1.05, 0.9]), C.rose, 0], [boite([0, 25.8, 8.6], [1.4, 1.6, 0.6], 0.3), C.blanc, 0], joues(7.4, 28.8, 6.6, 1.6),
+    [chaine([[3.6, 37.4, -0.6], [5.0, 44.4, -1.4]], [3.0, 2.3]), C.lapin, 0.8], [chaine([[3.8, 38.4, 1.8], [5.0, 44.0, 0.6]], [1.7, 1.1]), C.rose, 0], [chaine([[-3.6, 37.4, -0.6], [-6.6, 43.2, -1.2], [-11.4, 41.6, -0.4]], [2.9, 2.6, 2.0]), C.lapin, 0.8], [chaine([[-3.9, 38.4, 1.8], [-6.6, 41.8, 1.2]], [1.6, 1.3]), C.rose, 0], [bulle([0, 17.4, -8.6], 4.0), C.blanc, 0.3], [paire(bulle([4.6, 14.0, 6.2], [3.0, 2.0, 5.0])), C.creme, 0.4],
+    [paire(chaine([[7, 22.6, 3], [3.6, 19.4, 8.6]], [2.2, 1.8])), C.lapin, 0.6], [chaine([[3.6, 21.4, 10.0], [-4.6, 17.4, 10.4]], [2.3, 0.6]), C.orange, 0], [(x, y, u) => Math.min(capsule(x, y, u, [4.4, 21.8, 10], [8.4, 24.6, 10], 1.0, 0.5), capsule(x, y, u, [4.4, 21.8, 10], [8.8, 22.0, 10.4], 1.0, 0.5)), C.feuille, 0.3], ...echarpe(24.4, 6.4, 1.7, C.rouge, -1).slice(0, 1), [chaine([[-1.4, 24.2, -7], [-5.6, 23.4, -10.4], [-9, 20.6, -10.8]], [1.7, 1.8, 1.2]), C.rouge, 0.6]], [-14, 12, -13.6], [12, 47.2, 13.6], 0.95), [[4.5, 32.8, 7.3, 2.15]]);
   if (t === 2) return assembler(scene, 'cavalier', [...base(17.2), teint(C.herbe, [[14.2, 12.4], [13.4, 13.4], [0, 13.6]])], m([ // border terrier à cheval, au galop, écharpe au vent
     [bulle([0, 27.4, -2.4], [7.6, 7.2, 11.8]), C.cheval, 1.5], [paire(chaine([[4.0, 25, 5.4], [4.6, 15.6, 7.0]], [3.0, 2.3])), C.cheval, 1.2], [paire(chaine([[4.4, 25, -9.6], [4.9, 15.6, -10.6]], [3.4, 2.3])), C.cheval, 1.2], [paire((x, y, u) => Math.min(etEntre(bulle([4.7, 14.8, 7.3], [2.9, 2.6, 3.2]), 12.8, 16.6)(x, y, u), etEntre(bulle([5.0, 14.8, -10.6], [2.9, 2.6, 3.1]), 12.8, 16.6)(x, y, u))), C.crin, 0],
     [chaine([[0, 29.4, 5.4], [0, 37.6, 10.4]], [5.8, 4.4]), C.cheval, 1.6], [chaine([[0, 40.0, 12.0], [0, 35.6, 18.4]], [4.9, 3.5]), C.cheval, 1.2], [bulle([0, 34.8, 19.6], [3.7, 3.2, 2.9]), C.chevalm, 0.6], [paire(bulle([1.5, 35.8, 22.1], [0.7, 0.7, 0.6])), C.noir, 0], [paire(chaine([[2.6, 43.6, 10.6], [3.4, 47.4, 10.2]], [1.5, 0.7])), C.cheval, 0.5],
@@ -1038,9 +1038,14 @@ function fabriquerAnimal(scene, t, noir) {
     [(x, y, u) => Math.max(oeuf(x, y, u, [0, 31, -3], [9.4, 9.0, 11]), 29.6 - y, Math.abs(u + 6.4) - 5.4), C.rouge, 0], zone((x, y, u) => y > 29 && y < 31.6 && Math.abs(u + 6.4) < 5.6 && Math.abs(x) > 7.4, C.or),
     [(x, y, u) => { const U = u + 7.4, l = Math.hypot(x, U), a = Math.atan2(x, U); return Math.max(l - 7.4 - lisse(50.4, 52, y) * 1.3, 37 - y, y - 58 + 3.8 * lisse(-0.15, 0.15, Math.cos(a * 6)), -Math.max(l - 5.0, 52 - y)); }, C.tourelle, 0], zone((x, y, u) => y > 49.2 && y < 51.0 && Math.hypot(x, u + 7.4) < 9.2, C.or), zone((x, y, u) => { const U = u + 7.4; return y > 40 && y < 45.6 && Math.hypot(x, U) < 9 && (Math.abs(x) < 1.7 && U < 0 || Math.abs(U) < 1.7); }, C.brunf)],
     [-14.4, 13, -18.4], [14.4, 80.4, 20.8], 1.06), [[5.5, 67.4, 11.6, 2.1]]);
-  if (t === 5) return assembler(scene, 'chinchilla', [...base(19.2), teint(C.sable, [[13.6, 12.4], [9.8, 19], [7.6, 26], [7.4, 31]]), teint(C.or, [[8.8, 31.4], [9.8, 32.6], [8.8, 33.8]]), teint(C.coussin, [[9.8, 34], [13.6, 36.6], [12.6, 40], [8, 41.2], [0, 41.4]])], m([
-    [bulle([0, 48.6, -0.6], [10.6, 9.6, 9.8]), C.chin, 1.5], [bulle([0, 47.8, 2.6], [7.6, 7.8, 7.6]), C.chinc, 0.6], [bulle([0, 61.4, 0.6], [10.0, 8.4, 9.2]), C.chin, 1.2], [paire(bulle([9.6, 69.4, -1.2], [5.8, 6.2, 1.6])), C.chin, 0.8], [paire(bulle([9.8, 69.4, 0.2], [4.2, 4.6, 0.95])), C.rose, 0], [paire(bulle([3.2, 58.4, 7.6], [3.7, 3.0, 2.8])), C.chinc, 0.8], [bulle([0, 60.8, 10.4], [1.5, 1.05, 0.9]), C.rose, 0], joues(7.4, 58.8, 7.4, 1.7), [paire(chaine([[7.4, 50.6, 4.4], [3.0, 49.6, 10]], [2.4, 1.8])), C.chin, 0.6], [paire(bulle([4.8, 41.4, 6.8], [3.0, 1.8, 4.4])), C.rose, 0.3],
-    [(x, y, u) => { const a = Math.atan2(x, u), l = Math.hypot(x, u - 0.4); return Math.hypot(l - 7.6, y - 54 + u * 0.16) - 1.35 + 0.5 * Math.abs(Math.sin(a * 9)); }, C.blanc, 0], [chaine([[0, 44.4, -9], [2, 45.6, -15.4], [6.4, 52, -16.4], [8, 60, -14], [5.6, 65, -12.6]], [3.4, 4.4, 4.6, 3.8, 2.0]), C.chinc, 1.2], [decale(couronne(70.4, 4.9, 5, 7.4, 1.9, 2.0), 0, 0, 0.2), C.or, 0]], [-16.6, 40, -22], [16.6, 81.4, 13.4], 1.06), [[4.9, 63.2, 7.6, 2.5, 1]]);
+  if (t === 5) return assembler(scene, 'elephante', [...base(19.2), teint(C.sable, [[13.6, 12.4], [11.6, 15.6], [11.0, 18.4]]), teint(C.or, [[12.0, 18.8], [12.8, 19.9], [12.0, 21.0]]), teint(C.coussin, [[12.6, 21.2], [15.0, 23.2], [14.0, 25.8], [9, 26.8], [0, 27]])], m([ // danseuse, trompe levée
+    [bulle([0, 45, -1.2], [10.0, 11.6, 9.2]), C.gris, 1.6], [paire(chaine([[4.6, 38, -0.4], [5.0, 30.6, 0.8]], [5.0, 4.4])), C.gris, 1.2], [paire(bulle([5.0, 28.4, 2.4], [4.6, 2.8, 5.4])), C.tutu, 0.2], [paire((x, y, u) => Math.hypot(Math.hypot(x - 5.0, u - 0.9) - 4.3, y - 32.6) - 0.75), C.tutu, 0],
+    [(x, y, u) => Math.max(oeuf(x, y, u, [0, 45, -1.2], [10.9, 12.5, 10.1]), 43 - y, y - 51.6 - Math.abs(x) * 0.12), C.tutu, 0.2],
+    [(x, y, u) => { const U = u + 0.8, l = Math.hypot(x, U), a = Math.atan2(x, U), v = Math.max(0, l - 8); return Math.max(Math.abs(y - 42.6 + v * 0.16 - Math.sin(a * 11) * v * 0.11) - 1.0, l - 18.2 - 0.6 * Math.cos(a * 22), 6 - l) * 0.72; }, C.tutu, 0], [(x, y, u) => { const U = u + 0.8, l = Math.hypot(x, U), a = Math.atan2(x, U), v = Math.max(0, l - 8); return Math.max(Math.abs(y - 45.2 + v * 0.10 - Math.sin(a * 9 + 1) * v * 0.12) - 1.0, l - 15.0 - 0.5 * Math.cos(a * 18), 6 - l) * 0.72; }, C.voile, 0], [(x, y, u) => Math.hypot(Math.hypot(x, (u + 1.2) * 1.08) - 10.6, y - 47.0) - 1.0, C.or, 0],
+    [paire(chaine([[8.6, 52.0, 0.6], [13.4, 50.4, 4.6], [15.0, 53.4, 7.8]], [3.9, 3.4, 3.1])), C.gris, 1.2], [bulle([0, 62.4, 2.6], [10.8, 9.6, 9.0]), C.gris, 1.6], [paire(bulle([15.0, 63.6, -1.4], [8.0, 9.6, 1.9])), C.gris, 1], [paire(bulle([15.4, 63.2, 0.1], [5.8, 7.3, 1.1])), C.rose, 0],
+    [chaine([[0, 60.4, 9.6], [0, 54.6, 14.0], [0.6, 54.4, 18.4], [1.6, 59.4, 20.2], [2.4, 64.4, 19.4]], [4.3, 3.4, 2.9, 2.5, 2.2]), C.gris, 1.2], [paire(chaine([[4.8, 57.6, 9.0], [5.8, 55.8, 12.6]], [1.5, 0.8])), C.blanc, 0], joues(7.8, 59.6, 8.6, 1.8), [chaine([[0, 41, -10], [1.6, 35, -13.4]], [1.2, 0.9]), C.gris, 0.6],
+    [paire(chaine([[1.0, 47.4, -11.8], [5.6, 50.0, -13.2], [5.8, 45.4, -13.2], [1.0, 47.0, -11.8]], [1.1, 1.9, 1.9, 1.1])), C.voile, 0.3], [decale(couronne(71.0, 5.2, 7, 6.2, 1.9, 1.9), 0, 0, 1.6), C.or, 0], [bulle([0, 71.4, 7.4], [1.7, 1.9, 1.1]), C.bec, 0]],
+    [-23.6, 25.4, -20.4], [23.6, 80.4, 23.4], 1.12), [[5.7, 65.2, 9.6, 2.25, 1]]);
   return assembler(scene, 'capybara', [...base(20), teint(C.bois, [[15.8, 12.4], [16.8, 16]]), teint(C.cercle, [[17.2, 16.2], [17.7, 17.8], [17.4, 19.4]]), teint(C.bois, [[17.1, 19.6], [17.9, 27.4]]), teint(C.cercle, [[18.3, 27.6], [18.8, 29.2], [18.5, 30.8]]), teint(C.bois, [[18.2, 31], [18.4, 34.4], [17.6, 35.6], [16.6, 34.8], [16.4, 32.4]]), teint(C.eau, [[16.4, 32.4], [8, 32.8], [0, 32.8]])], m([
     [bulle([0, 42.6, -1], [12.4, 15, 11]), C.capy, 2], [paire(chaine([[10.6, 45, 2.4], [11.4, 39.4, 8.6], [8.0, 37, 15.6]], [4.2, 3.8, 3.1])), C.capy, 1.2], [paire((x, y, u) => { let d = 9; for (const a of [6.2, 8.2, 10.2]) d = Math.min(d, Math.hypot(x - a, y - 36, u - 17.8) - 1.15); return d; }), C.capyf, 0],
     [boite([0, 64.8, 2.6], [10.6, 9.6, 12.0], 8), C.capy, 2.5], [boite([0, 62.2, 12.6], [7.4, 5.8, 4.2], 3.9), C.capym, 1.6], [bulle([0, 66.6, 16.0], [3.9, 2.0, 1.4]), C.capyf, 0.5], [paire(bulle([1.8, 66.8, 17.2], [0.75, 0.95, 0.5])), C.noir, 0], [(x, y, u) => u > 11 ? Math.max(Math.abs(y - 60 - Math.abs(x) * 0.30) - 0.5, Math.abs(x) - 4.6) : 9, C.noir, 0, 'peint'], [paire(chaine([[5.6, 73.0, 10.2], [9.4, 72.0, 7.6]], [1.2, 1.1])), C.capy, 0.5], [paire(bulle([7.4, 74.4, -4.2], [3.0, 3.0, 1.9])), C.capyf, 0.5], joues(8.8, 64.6, 10.4, 1.9),
@@ -1062,7 +1067,7 @@ const SYMBOLE = ['',
   rondS(18, 27, 5) + rondS(35, 17, 5) + rondS(50, 13, 5) + rondS(65, 17, 5) + rondS(82, 27, 5) + 'M20 35l12 21 4-33 14 27 14-27 4 33 12-21-9 42H29z' + PLINTHE,
   'M45 6h10v9h9v9h-9v9H45v-9h-9v-9h9zM50 39c10-9 32-7 32 9 0 12-11 18-13 29H31c-2-11-13-17-13-29 0-16 22-18 32-9z' + PLINTHE];
 const ROLE = ['', 'Pion', 'Cavalier', 'Fou', 'Tour', 'Dame', 'Roi'];
-const BETE = ['', 'hamster', 'border terrier à cheval', 'pingouin', 'girafe et sa tour', 'chinchilla', 'capybara'];
+const BETE = ['', 'lapin', 'border terrier à cheval', 'pingouin', 'girafe et sa tour', 'éléphante en tutu', 'capybara'];
 const MARCHE = ['', 'Avance d’une case, ou deux au départ. Prend en diagonale.', 'Saute en L, par-dessus les autres pièces.', 'File en diagonale, aussi loin qu’il veut.', 'File tout droit, aussi loin qu’elle veut.', 'Va dans toutes les directions, aussi loin qu’elle veut.', 'Une seule case, dans toutes les directions.'];
 const icone = t => `<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${SYMBOLE[t]}"/></svg>`;
 function tracer(g, t, x, y, taille, c) { g.save(); g.translate(x, y); g.scale(taille / 100, taille / 100); g.fillStyle = c; g.fill(new Path2D(SYMBOLE[t]), 'evenodd'); g.restore(); }
@@ -1199,7 +1204,7 @@ const num = (v, a, b) => Number.isFinite(v) ? clamp(v, a, b) : 0;
 /* ============================================================
    SONS : tout est synthétisé, placé là où ça se passe.
    ============================================================ */
-const CRIS = ['', 'hamster', 'terrier', 'pingouin', 'girafe', 'chinchilla', 'capybara'];
+const CRIS = ['', 'lapin', 'terrier', 'pingouin', 'girafe', 'elephant', 'capybara'];
 class Son {
   constructor() { this.on = true; }
   init() {
@@ -1235,7 +1240,7 @@ class Son {
     else if (t === 2) { T(420, 230, 0.10, 0.22, 'sawtooth'); this.burst(p, 900, 0.8, 0.07, 0.30); }
     else if (t === 3) { T(410, 520, 0.11, 0.13, 'sawtooth'); T(560, 380, 0.22, 0.13, 'sawtooth', 0.13); }
     else if (t === 4) { T(520, 640, 0.12, 0.10, 'sine'); T(640, 480, 0.16, 0.09, 'sine', 0.12); }
-    else if (t === 5) { T(1250, 1700, 0.12, 0.10, 'sine'); T(1500, 1100, 0.16, 0.09, 'sine', 0.12); }
+    else if (t === 5) { T(330, 620, 0.16, 0.13, 'sawtooth'); T(620, 560, 0.22, 0.12, 'sawtooth', 0.13); }
     else { T(240, 300, 0.30, 0.26, 'triangle'); T(300, 210, 0.24, 0.2, 'triangle', 0.24); }
   }
   boing(v) { if (this.ok) { const p = this.lieu(v); this.tone(p, 190, 0.16, 0.22, 'sine', 420); this.burst(p, 700, 0.8, 0.04, 0.35); } }
@@ -1249,7 +1254,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202612262129' || 1, KEEP = 180000;
+const VERSION = +'202612262137' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
@@ -2134,8 +2139,8 @@ function valider(m, v) {
   if (!net.on && j.trait !== P.camp) penser();
 }
 /* ---------- le film d'une prise : la caméra plonge, le vainqueur bondit, le perdant décolle ---------- */
-const LE = [['', 'le hamster', 'le border terrier', 'le pingouin', 'la girafe', 'le chinchilla', 'le capybara'], ['', 'le pion', 'le cavalier', 'le fou', 'la tour', 'la dame', 'le roi']];
-const nomme = v => cfg.pieces === 'animaux' ? LE[0][v.type] + (v.type === 4 ? [' blanche', ' noire'] : [' blanc', ' noir'])[v.noir] : LE[1][v.type], auHasard = l => l[Math.floor(Math.random() * l.length)];
+const LE = [['', 'le lapin', 'le border terrier', 'le pingouin', 'la girafe', 'l’éléphante', 'le capybara'], ['', 'le pion', 'le cavalier', 'le fou', 'la tour', 'la dame', 'le roi']];
+const nomme = v => cfg.pieces === 'animaux' ? LE[0][v.type] + (v.type === 4 || v.type === 5 ? [' blanche', ' noire'] : [' blanc', ' noir'])[v.noir] : LE[1][v.type], auHasard = l => l[Math.floor(Math.random() * l.length)];
 const cine = {
   on: false, t: 0, apres: null, ti: 0, tf: 0, choc: 0, p: new V3(), c: new V3(),
   actif: () => cfg.cine && !CALME.matches,
@@ -2411,6 +2416,8 @@ function drawBoard() {
     text(g, 'Toi', 48, 78, 52, 400, a[1]); text(g, who(), m + 44, 78, 52, 400, b[1]); text(g, val(c), m / 2 - 16, 190, 128, 400, a[1], 'center', AFFICHE, m - 130); text(g, val(c ^ 1), m * 1.5 + 16, 190, 128, 400, b[1], 'center', AFFICHE, m - 130); g.beginPath(); g.arc(m, PAUSE_Y, 46, 0, 7); g.fillStyle = pauseVisee ? COL.mint : EMAIL.vert; g.fill(); g.lineWidth = 4; g.strokeStyle = EMAIL.creme; g.stroke(); g.fillStyle = pauseVisee ? EMAIL.vert : EMAIL.creme; g.fillRect(m - 16, PAUSE_Y - 20, 11, 40); g.fillRect(m + 5, PAUSE_Y - 20, 11, 40); if (partie.base) { text(g, der(c), m - 40, 78, 48, 400, a[1], 'right'); text(g, der(c ^ 1), P.pw - 44, 78, 48, 400, b[1], 'right'); }
   } P.t.update();
 }
+// chaque jeu a son entrée dans la bibliothèque : …/echecs/#dames ouvre directement les dames, sans le choix du jeu
+const ENTREE = JEUX.includes(location.hash.slice(1)) ? location.hash.slice(1) : '';
 /* le menu du casque, commun aux jeux Ludaro : bouton « Menu », ou B ou Y */
 const enPartie = () => partie.etat === 'jeu' && state !== 'placement';
 const casque = MenuCasque({
@@ -2652,7 +2659,7 @@ const segment = o => `<fieldset><legend>${o.label}</legend><div>${o.v.map((v, i)
 function drawDom() {
   if (typeof arOk === 'undefined') return; const e = ecran(), menu = state === 'menu', opt = k => OPTIONS.find(o => o.k === k), vif = partie.etat === 'jeu', fini = partie.etat === 'fini'; document.body.dataset.etat = state; if (drawDom.v !== e + state) { drawDom.v = e + state; $('menu').scrollTop = 0; } $('menu').inert = !!choix; for (const q of document.querySelectorAll('#menu section')) q.hidden = !q.dataset.v.split(' ').includes(e);
   if (e === 'duo' && !fini) $('fin').hidden = true; $('bilan').hidden = !fini; $('stats').innerHTML = fini ? bilan().map(q => `<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('') : ''; $('revoir').hidden = !(fini && revue.data);
-  const loc = partie.local, fin = over !== null ? loc && over < 2 ? lesCamp(over) + ' gagnent' : ['Gagné !', 'Perdu', 'Partie nulle'][over] : ''; document.body.classList.toggle('local', !!loc); $('titre').textContent = e === 'reglages' ? 'Réglages' : e === 'meme' ? 'Même écran' : e === 'solo' ? 'Jouer seul' : e === 'duo' ? (net.on ? fin || (vif ? 'Pause' : 'Table ' + net.code) : 'Jouer à deux') : e === 'pause' ? fin || 'Pause' : e === 'accueil' ? 'Le Guéridon' : nomJeu(); $('jeux').hidden = !(e === 'accueil' || (e === 'duo' && net.on && net.host && !vif)); for (const [i, k] of JEUX.entries()) $('o-jeu-' + i).setAttribute('aria-pressed', cfg.jeu === k);
+  const loc = partie.local, fin = over !== null ? loc && over < 2 ? lesCamp(over) + ' gagnent' : ['Gagné !', 'Perdu', 'Partie nulle'][over] : ''; document.body.classList.toggle('local', !!loc); $('titre').textContent = e === 'reglages' ? 'Réglages' : e === 'meme' ? 'Même écran' : e === 'solo' ? 'Jouer seul' : e === 'duo' ? (net.on ? fin || (vif ? 'Pause' : 'Table ' + net.code) : 'Jouer à deux') : e === 'pause' ? fin || 'Pause' : e === 'accueil' && !ENTREE ? 'Le Guéridon' : nomJeu(); document.title = (ENTREE ? nomJeu() : 'Le Guéridon') + ' AR · sons elevenlabs.io'; $('jeux').hidden = !!ENTREE || !(e === 'accueil' || (e === 'duo' && net.on && net.host && !vif)); for (const [i, k] of JEUX.entries()) $('o-jeu-' + i).setAttribute('aria-pressed', cfg.jeu === k);
   const n = partie.san.length; $('sous').textContent = e === 'accueil' ? (arOk ? 'Assieds-toi, la table arrive devant toi.' : window.isSecureContext ? 'Pour jouer en AR, ouvre cette page dans un casque Quest.' : 'L’AR demande une adresse en https.') : e === 'duo' && !net.on && !net.status ? 'Côte à côte, ou chacun chez soi.' : e === 'meme' ? Loc.mot() : loc && e === 'pause' && vif ? `Au tour des ${nomCamp(partie.j.trait).toLowerCase()}.` + (n ? ` Dernier coup : ${partie.san[n - 1]}` : '') : e === 'pause' && vif ? (n ? `Contre ${who()}. Dernier coup : ${partie.san[n - 1]}` : `Contre ${who()}.`) : ''; $('sous').hidden = !$('sous').textContent;
   $('arriere').hidden = !(e === 'reglages' || (!net.on && !menu && (e === 'solo' || e === 'duo' || e === 'meme') && !['ouverture', 'attente', 'recherche'].includes(net.status))); const sv = e === 'accueil' && relis(CLE()); $('v-reprise').hidden = !sv; if (sv && sv.coups) $('v-reprise').textContent = `Reprendre contre ${(OPTIONS[1].v.find(v => v[0] === sv.style) || [0, 'Marcel'])[1]}`; $('v-solo').classList.toggle('fort', !sv); $('v-duo').classList.toggle('fort', !sv);
   $('habitues').innerHTML = opt('style').v.map((v, i) => `<button type="button" id="o-style-${i}" aria-pressed="${cfg.style === v[0]}"><b>${v[1]}</b><span>${v[2]}</span></button>`).join(''); $('v-reprisem').hidden = !(e === 'meme' && relis(Loc.cle())); $('o-meme').innerHTML = e === 'meme' ? ['place', 'pendule'].map(k => segment(opt(k))).join('') : ''; $('o-solo').innerHTML = net.on || e === 'meme' ? '' : ['level', 'camp', 'pendule'].map(k => segment(opt(k))).join(''); $('options').innerHTML = options().filter(o => !o.xr && !['level', 'style', 'camp', 'pendule'].includes(o.k)).map(segment).join(''); duoDom();
@@ -2667,6 +2674,7 @@ $('revoir').onclick = () => revue.ouvrir(0); $('r-av').onclick = () => revue.all
 addEventListener('keydown', e => { if (quatre() && !xrOn && Qu.touche(e)) { e.preventDefault(); return; } if (state === 'revue') { if (e.key === 'ArrowLeft') revue.aller(revue.i - 1); else if (e.key === 'ArrowRight') revue.aller(revue.i + 1); else if (e.key === 'Escape') revue.terminer(); } else if (e.key === 'Escape') { if (!$('guide').hidden) guide(false); else pause(); } });
 let portrait0 = enPortrait(); const recaser = () => { portrait0 = enPortrait(); ranger(true); }; addEventListener('resize', () => { engine.resize(); borner(); if (enPortrait() !== portrait0 && !vis.some(v => v.tenu)) recaser(); }); addEventListener('pagehide', () => { sauver(); });
 (async () => { let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-ar'); } catch (e) { } arOk = ok; drawDom(); })();
+if (ENTREE) { cfg.jeu = ENTREE; for (const a of document.querySelectorAll('a[href="credits.html"]')) a.href += '#' + ENTREE; }
 poserJeu(); montrerDemo(); if (cfg.pieces !== 'staunton' && echecs()) habiller(); drawDom(); table.freeze(true); startQuality(); engine.runRenderLoop(() => scene.render()); cerveau.lancer();
 if (document.fonts) Promise.all([document.fonts.load('40px "Abril Fatface"'), document.fonts.load('40px Jost'), document.fonts.load('600 40px Jost')]).then(() => { table.lettres(); if (Qu.G) Qu.G.lettres(); Da.lettres(); boardDirty = true; });
 $('charge').remove();
