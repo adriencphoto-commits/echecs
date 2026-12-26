@@ -143,6 +143,7 @@ const Qu = {
   camera(dt) { const f = this.film; f.t += dt; const a = f.a * (1 - 0.35 * f.t); f.p.set(f.c.x + Math.sin(a) * f.D, f.c.y + 0.05, Math.cos(a) * f.D); return f; },
   // décor selon l'endroit : tout le bistrot en AR, la grille seule sur un écran
   decor() {
+    if (table.chaise.isEnabled(false) === !!partie.local) table.chaise.setEnabled(!partie.local); // à deux sur le même écran, la chaise de l'un serait en face de l'autre
     const q = quatre(), port = innerWidth < innerHeight, key = [q, xrOn, port].join(); if (q && !xrOn && table.meuble.isEnabled()) this.dk = ''; if (key === this.dk) return; this.dk = key; const net = this.net = q && !xrOn; document.body.classList.toggle('net', net); if (!xrOn) { table.floor.setEnabled(!net); scene.clearColor = net ? new BABYLON.Color4(0, 0, 0, 0) : NUIT.clone(); } for (const n of [table.pend, table.cafe, table.sonnette]) n.setEnabled(!net); table.meuble.setEnabled(!net && !(xrOn && cfg.support === 'table'));
     if (!this.G) return; for (const n of this.G.rails) n.setEnabled(!net); for (const m of this.G.montants) m.setEnabled(!(net && port)); this.G.barre.setEnabled(!(net && port)); this.G.pied.setEnabled(net && port); for (const m of this.G.sols) m.setEnabled(!net); this.G.fume.alpha = net ? 0.97 : 0.80; for (const t of this.J) this.montrer(t); vueC.k = ''; table.ombrer(true);
   },

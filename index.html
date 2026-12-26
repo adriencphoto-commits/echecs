@@ -815,9 +815,10 @@ function buildTable(scene) {
     g.globalCompositeOperation = 'source-atop'; const o = g.createRadialGradient(w / 2, w / 2, 20, w / 2, w / 2, w * 0.5); o.addColorStop(0, 'rgba(70,46,24,.18)'); o.addColorStop(0.55, 'rgba(48,30,16,.38)'); o.addColorStop(1, 'rgba(24,14,8,.85)'); g.fillStyle = o; g.fillRect(0, 0, w, w);
     g.globalCompositeOperation = 'destination-in'; const q = g.createRadialGradient(w / 2, w / 2, w * 0.10, w / 2, w / 2, w * 0.5); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(0.7, 'rgba(0,0,0,.8)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); g.globalCompositeOperation = 'source-over'; });
   const floor = MB.CreateGround('carrelage', { width: 4.8, height: 4.8 }, scene); { const m = soft('carrelage', carT); m.emissiveTexture = carT; m.zOffset = 0; floor.material = m; } floor.parent = root; floor.isPickable = false;
-  // chaises de bistrot en rotin, hors AR seulement
+  // la chaise du joueur, en rotin, hors AR seulement ; rien en face, pour garder la vue dégagée
+  let chaise = null;
   { const tRot = texFrom(scene, 'rotin', 512, 512, (g, w) => { const n = 24, c = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = (i + j) % 2, q = (i + j) % 6 === 0 || (i - j + 60) % 6 === 0; g.fillStyle = q ? (v ? '#2f7453' : '#286347') : v ? '#f3e8cc' : '#e6d8b4'; g.fillRect(i * c, j * c, c, c); g.fillStyle = 'rgba(40,24,8,.28)'; v ? g.fillRect(i * c, j * c, c, 2.4) : g.fillRect(i * c, j * c, 2.4, c); } }), _w = (tRot.wrapU = tRot.wrapV = B.Texture.WRAP_ADDRESSMODE), mRot = pbr('rotin', '#ffffff', 0, 0.55, tRot), mBam = pbr('bambou', '#c98f4a', 0, 0.36); mRot.backFaceCulling = false;
-    for (const s of [-1, 1]) { const n = new B.TransformNode('chaise', scene); n.parent = floor; n.position.set(s * 0.05, 0, s * 0.70); n.rotation.y = s > 0 ? 0.10 : Math.PI - 0.12; const Y = 0.455, L = [];
+    for (const s of [1]) { const n = chaise = new B.TransformNode('chaise', scene); n.parent = floor; n.position.set(s * 0.05, 0, s * 0.70); n.rotation.y = s > 0 ? 0.10 : Math.PI - 0.12; const Y = 0.455, L = [];
       const cercle = []; for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.28318; cercle.push([Math.cos(a) * 0.205, Y, Math.sin(a) * 0.195, 0.0125]); } L.push(tige(scene, 'cercle', cercle, 8)); const c2 = cercle.map(q => [q[0] * 0.94, 0.17, q[2] * 0.94, 0.008]); L.push(tige(scene, 'barre', c2, 6));
       for (const x of [-1, 1]) { L.push(tige(scene, 'pied', [[x * 0.165, Y, -0.13, 0.0135], [x * 0.18, 0.22, -0.155, 0.0125], [x * 0.195, 0.004, -0.18, 0.012]], 8)); L.push(tige(scene, 'pied', [[x * 0.165, Y, 0.14, 0.0135], [x * 0.185, 0.22, 0.17, 0.0125], [x * 0.20, 0.004, 0.21, 0.012]], 8)); }
       L.push(tige(scene, 'dos', [[-0.17, Y, 0.145, 0.0135], [-0.205, Y + 0.20, 0.205, 0.0135], [-0.175, Y + 0.38, 0.245, 0.0135], [-0.08, Y + 0.455, 0.262, 0.0135], [0.08, Y + 0.455, 0.262, 0.0135], [0.175, Y + 0.38, 0.245, 0.0135], [0.205, Y + 0.20, 0.205, 0.0135], [0.17, Y, 0.145, 0.0135]], 8));
@@ -838,7 +839,7 @@ function buildTable(scene) {
   // les ombres ne sont recalculées que si quelque chose bouge
   let fige = 0; const ombrer = bouge => { fige = bouge ? 4 : fige - 1; const v = fige > 0 ? 1 : 0, m = sg.getShadowMap(); if (m.refreshRate !== v) m.refreshRate = v; };
   let autre = null, ret = false;
-  return { root, top, ech, meuble, pend, cafe, sonnette, bouton, floor, sun, sg, ombrer, etoiles, marques, nouvelle, jeter, preparer, choisir, jeu, medaillon, pendule, freeze, quality, lum, soft, radial, pbr, mats: { mPorc, mNoir, mBuis, mEbene, mAcajou, mLaiton }, bois: { acajou, erable, noyer }, tapis, tapisDoux: tapis.material, fixer: L => { fixes.push(...L); },
+  return { root, top, chaise, ech, meuble, pend, cafe, sonnette, bouton, floor, sun, sg, ombrer, etoiles, marques, nouvelle, jeter, preparer, choisir, jeu, medaillon, pendule, freeze, quality, lum, soft, radial, pbr, mats: { mPorc, mNoir, mBuis, mEbene, mAcajou, mLaiton }, bois: { acajou, erable, noyer }, tapis, tapisDoux: tapis.material, fixer: L => { fixes.push(...L); },
     support: vrai => { meuble.setEnabled(!vrai); }, retourner: r => { if (r !== ret) { ret = r; mPlat.albedoTexture = (autre || tPlat)[r ? 1 : 0]; } },
     plateau: T => { autre = T; mPlat.albedoTexture = (autre || tPlat)[ret ? 1 : 0]; }, ajouter: (nom, L) => { jeux[nom] = L; for (const c of L) for (const m of c) if (m) { m.isVisible = false; m.isPickable = false; m.receiveShadows = true; } }, aJeu: nom => !!jeux[nom],
     lettres: () => { dessinePlateau(tPlat[0].getContext(), 2048, false, erable, noyer, acajou); dessinePlateau(tPlat[1].getContext(), 2048, true, erable, noyer, acajou); tPlat.forEach(t => t.update()); dessineCadran(tCad.getContext(), 512); tCad.update(); } };
@@ -1218,7 +1219,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202612260648' || 1, KEEP = 180000;
+const VERSION = +'202612260651' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
@@ -1569,6 +1570,7 @@ const Qu = {
   camera(dt) { const f = this.film; f.t += dt; const a = f.a * (1 - 0.35 * f.t); f.p.set(f.c.x + Math.sin(a) * f.D, f.c.y + 0.05, Math.cos(a) * f.D); return f; },
   // décor selon l'endroit : tout le bistrot en AR, la grille seule sur un écran
   decor() {
+    if (table.chaise.isEnabled(false) === !!partie.local) table.chaise.setEnabled(!partie.local); // à deux sur le même écran, la chaise de l'un serait en face de l'autre
     const q = quatre(), port = innerWidth < innerHeight, key = [q, xrOn, port].join(); if (q && !xrOn && table.meuble.isEnabled()) this.dk = ''; if (key === this.dk) return; this.dk = key; const net = this.net = q && !xrOn; document.body.classList.toggle('net', net); if (!xrOn) { table.floor.setEnabled(!net); scene.clearColor = net ? new BABYLON.Color4(0, 0, 0, 0) : NUIT.clone(); } for (const n of [table.pend, table.cafe, table.sonnette]) n.setEnabled(!net); table.meuble.setEnabled(!net && !(xrOn && cfg.support === 'table'));
     if (!this.G) return; for (const n of this.G.rails) n.setEnabled(!net); for (const m of this.G.montants) m.setEnabled(!(net && port)); this.G.barre.setEnabled(!(net && port)); this.G.pied.setEnabled(net && port); for (const m of this.G.sols) m.setEnabled(!net); this.G.fume.alpha = net ? 0.97 : 0.80; for (const t of this.J) this.montrer(t); vueC.k = ''; table.ombrer(true);
   },
