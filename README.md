@@ -21,3 +21,7 @@ Quatre jeux de bistrot, les échecs, les dames, le quatre à la suite et la chic
 Polices Abril Fatface et Jost sous licence SIL OFL (textes dans `source/polices/`). Moteur 3D Babylon.js et liaison PeerJS chargés depuis jsDelivr.
 
 Sons du dossier `sons/` (cris des animaux) créés avec ElevenLabs (elevenlabs.io), offre gratuite, usage non commercial.
+
+## Interface commune
+
+Les menus suivent la même feuille de style dans tous les jeux Ludaro (source/interface.css). L'original est dans le dépôt `ludaro`, `commun/interface.css`. Ici, on ne règle que les couleurs, avec les variables `--ui-*`.
