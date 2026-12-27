@@ -17,7 +17,7 @@ const OPTIONS = [
   { k: 'gfx', label: 'Affichage', v: [['auto', 'Auto'], ['fluide', 'Fluide'], ['beau', 'Beau']] },
   { k: 'sound', label: 'Son', v: [[true, 'Oui'], [false, 'Non']] },
   { k: 'place', label: 'Disposition', v: [['face', 'Face à face'], ['passe', 'La vue tourne']] },
-  { k: 'jeu', label: 'Jeu', v: [['echecs', 'Échecs'], ['dames', 'Dames'], ['quatre', 'Quatre à la suite']] },
+  { k: 'jeu', label: 'Jeu', v: [['echecs', 'Échecs'], ['dames', 'Dames'], ['quatre', 'Quatre à la suite'], ['chicane', 'Chicane']] },
 ];
 const cfg = { jeu: 'echecs', level: 1, style: 'neutre', camp: 'blanc', pendule: 'libre', pieces: 'staunton', reperes: true, cine: true, aide: 2, support: 'gueridon', ecoute: true, gfx: 'auto', sound: true, place: matchMedia('(pointer:coarse)').matches ? 'face' : 'passe' };
 const garde = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, relis = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
@@ -41,18 +41,18 @@ const cerveau = {
   n: 0, att: new Map(), w: null,
   lancer() {
     if (this.w || this.mort) return; try {
-      const src = `const ME=(${MOTEUR})(),MQ=(${MOTEUR4})(),MD=(${MOTEURD})();onmessage=e=>{const{id,q,a,g}=e.data,M=[ME,MD,MQ][g];if(q==='bot')postMessage({id,r:M.coupBot(...a)});else if(q==='conseil')postMessage({id,r:M.conseil(...a)});else{M.relire(a[0],(i,s,c)=>postMessage({id,p:[i,s,c]}),a[1]);postMessage({id,r:true})}}`;
+      const src = `const ME=(${MOTEUR})(),MQ=(${MOTEUR4})(),MD=(${MOTEURD})(),MC=(${MOTEURC})();onmessage=e=>{const{id,q,a,g}=e.data,M=[ME,MD,MQ,MC][g];if(q==='bot')postMessage({id,r:M.coupBot(...a)});else if(q==='conseil')postMessage({id,r:M.conseil(...a)});else{M.relire(a[0],(i,s,c)=>postMessage({id,p:[i,s,c]}),a[1]);postMessage({id,r:true})}}`;
       this.w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); this.w.onmessage = e => { const x = this.att.get(e.data.id); if (!x) return; if (e.data.p) return x.suivi && x.suivi(...e.data.p); this.att.delete(e.data.id); x.ok(e.data.r); };
       this.w.onerror = () => { this.mort = true; this.w = null; for (const x of this.att.values()) x.ici(); };
     } catch (e) { this.mort = true; }
   },
-  demander(q, a, suivi) { this.lancer(); return new Promise(ok => { const id = ++this.n, g = JEUX.indexOf(cfg.jeu), E = [M, MD, M4][g], ici = () => setTimeout(() => { this.att.delete(id); if (q === 'relire') { E.relire(a[0], suivi, 40); ok(true); } else ok(q === 'bot' ? E.coupBot(...a) : E.conseil(a[0], 400)); }, 30); this.att.set(id, { ok, suivi, ici }); if (this.mort) ici(); else this.w.postMessage({ id, q, a, g }); }); },
+  demander(q, a, suivi) { this.lancer(); return new Promise(ok => { const id = ++this.n, g = JEUX.indexOf(cfg.jeu), E = [M, MD, M4, MC][g], ici = () => setTimeout(() => { this.att.delete(id); if (q === 'relire') { E.relire(a[0], suivi, 40); ok(true); } else ok(q === 'bot' ? E.coupBot(...a) : E.conseil(a[0], 400)); }, 30); this.att.set(id, { ok, suivi, ici }); if (this.mort) ici(); else this.w.postMessage({ id, q, a, g }); }); },
   annuler() { if (this.att.size) { this.att.clear(); if (this.w) { this.w.terminate(); this.w = null; } } },
 };
 
 /* ---------- réglages ---------- */
 function apply() { snd.on = cfg.sound; voix.setHear(cfg.ecoute); table.support(cfg.support === 'table' && xrOn); garde('echecs-ar', cfg); marquer(); }
-const options = () => OPTIONS.filter(o => o.k !== 'jeu' && (o.k !== 'place' || partie.local) && (o.k !== 'reperes' || cfg.pieces === 'animaux' && echecs()) && (!o.duo || net.on) && (!net.on || !['level', 'style', 'camp'].includes(o.k) && (net.host || o.k !== 'pendule')));
+const options = () => OPTIONS.filter(o => o.k !== 'jeu' && !(chicane() && ['pieces', 'cine'].includes(o.k)) && (o.k !== 'place' || partie.local) && (o.k !== 'reperes' || cfg.pieces === 'animaux' && echecs()) && (!o.duo || net.on) && (!net.on || !['level', 'style', 'camp'].includes(o.k) && (net.host || o.k !== 'pendule')));
 function setOpt(k, v) { if (k === 'jeu') return changerJeu(v); cfg[k] = v; apply(); if (k === 'pieces') habiller(); if (k === 'place') Loc.changer(v); if (k === 'reperes') plaquer(); if (k === 'gfx') { garde(KEY(), null); startQuality(); } if (k === 'support' && xrOn) { table.freeze(false); table.root.position.y = 0; table.freeze(true); } if (net.on && net.host && k === 'pendule') net.tell({ k: 'regles', pendule: v, jeu: cfg.jeu }); drawDom(); if (panel.kind) dessiner(); }
 
 /* ---------- messages ---------- */
@@ -65,7 +65,7 @@ const REPLIQUES = {
   mado: { prise: ['Je t’attendais là', 'La patience, mon petit'], perte: ['Tiens, un trou', 'Tu ne l’auras pas deux fois'], echec: ['Échec, doucement'], gagne: ['Rien ne presse, tu vois'], perd: ['Bien joué, petit'] },
   nino: { prise: ['Tu regardais où ?', 'C’était un piège'], perte: ['C’est ce que je voulais. Presque', 'Je note'], echec: ['Échec. Joli, non ?'], gagne: ['Tout en finesse'], perd: ['Pas mal du tout'] },
 };
-const replique = (k, p = 0.4) => { if (net.on || partie.local || Math.random() > p) return ''; const l = (quatre() ? REPLIQUES4 : dames() ? REPLIQUESD : REPLIQUES)[cfg.style][k]; return `« ${l[Math.floor(Math.random() * l.length)]} »`; };
+const replique = (k, p = 0.4) => { if (net.on || partie.local || Math.random() > p) return ''; const l = (quatre() ? REPLIQUES4 : chicane() ? REPLIQUESC : dames() ? REPLIQUESD : REPLIQUES)[cfg.style][k]; return !l ? '' : `« ${l[Math.floor(Math.random() * l.length)]} »`; };
 
 /* ============================================================
    LES PIÈCES SUR LA TABLE
@@ -85,7 +85,7 @@ const rangCote = v => {
 function creer(type, noir, x, y, z) { const v = table.nouvelle(type, noir); Object.assign(v, { sq: -1, bac: -1, x, y, z, a: null, tenu: '', px: 0, pz: 0, tombe: 0 }); vis.push(v); orienter(v); if (cfg.reperes && table.jeu() === 'animaux') v.r = table.medaillon(type, noir); montrer(v); return v; }
 // change de jeu : chaque pièce garde sa place, son geste en cours et son identité
 function habiller() {
-  if (quatre()) return Qu.habiller(); if (dames()) return Da.habiller();
+  if (chicane()) return; if (quatre()) return Qu.habiller(); if (dames()) return Da.habiller();
   const nom = cfg.pieces; table.preparer(nom).then(() => { if (!echecs() || nom !== cfg.pieces || !table.choisir(nom)) return; tailler(); for (const v of vis) { const n = table.nouvelle(v.type, v.noir); table.jeter({ m: v.m, o: v.o }); v.m = n.m; v.o = n.o; v.b = n.b; v.ry = n.ry; orienter(v); montrer(v); } plaquer(); bouge = true; table.ombrer(true); }).catch(e => { console.error(e); cfg.pieces = 'staunton'; drawDom(); });
 }
 // symbole au pied de chaque animal
@@ -99,7 +99,7 @@ function montrer(v) {
 const code = v => v.type | v.noir << 3;
 // remet chaque pièce physique à sa place d'après la position
 function ranger(direct) {
-  if (quatre()) return Qu.ranger(direct); if (dames()) return Da.ranger(direct);
+  if (aPart()) return JP().ranger(direct); if (dames()) return Da.ranger(direct);
   const b = partie.j.b, libres = [], pris = new Set(); for (const v of vis) { if (v.sq >= 0 && b[v.sq] === code(v) && !pris.has(v.sq)) pris.add(v.sq); else libres.push(v); }
   for (let s = 0; s < 120; s++) {
     if (s & 136 || !b[s] || pris.has(s)) continue; const [x, z] = lieu(s); let t = null, d = 1e9; for (const v of libres) if (code(v) === b[s]) { const q = Math.hypot(v.x - x, v.z - z) + (v.sq < 0 ? 5 : 0); if (q < d) { d = q; t = v; } }
@@ -117,7 +117,7 @@ function glisser(v, x, y, z, o = {}) { const L = Math.hypot(x - v.x, z - v.z); v
 function gene(v, x, z) { const dx = x - v.x, dz = z - v.z, l = dx * dx + dz * dz || 1; return vis.some(q => { if (q === v || q.sq < 0 && v.sq >= 0) return false; const t = ((q.x - v.x) * dx + (q.z - v.z) * dz) / l; return t > 0.02 && t < 0.98 && Math.hypot(q.x - v.x - dx * t, q.z - v.z - dz * t) < 0.036; }); }
 let bouge = false;
 function animer(dt) {
-  if (quatre()) { Qu.animer(dt); return Qu.etoiles(dt); }
+  if (aPart()) { JP().animer(dt); return Qu.etoiles(dt); }
   Loc.maj(dt); bouge = gants.occupe; for (const v of vis) {
     if (v.tombe) { bouge = true; v.tombe += dt; const k = Math.min(1, v.tombe / 0.42), a = k < 1 ? k * k * 1.53 : 1.53 + 0.10 * Math.exp(-(v.tombe - 0.42) * 9) * Math.abs(Math.sin((v.tombe - 0.42) * 17)) * -1; v.pz = a * v.cote; v.y = EPA + 0.0198 * Math.sin(Math.min(1.5708, a)); montrer(v); if (v.tombe > 1.3) { v.tombe = 0; v.couche = true; } continue; }
     if (v.tenu) { bouge = true; montrer(v); continue; }
@@ -159,7 +159,7 @@ function V(x, y, z) { return V3.TransformCoordinates(new V3(x, y, z), table.top.
 let prise = null, conseilCase = null, survol = -1; // prise : pièce choisie ou tenue
 const poserM = (m, s) => { const [x, z] = lieu(s); m.position.x = x; m.position.z = z; m.setEnabled(true); };
 function marquer() {
-  const K = table.marques; for (const k in K) K[k].forEach(m => m.setEnabled(false)); Qu.marquer(); if (quatre()) return; if (dames()) return ['jeu', 'revue', 'menu'].includes(state) ? Da.marquer(K) : undefined; if (state !== 'jeu' && state !== 'revue' && state !== 'menu') return; const j = partie.j, d = j.pile[j.pile.length - 1];
+  const K = table.marques; for (const k in K) K[k].forEach(m => m.setEnabled(false)); Qu.marquer(); Ch.marquer(); if (aPart()) return; if (dames()) return ['jeu', 'revue', 'menu'].includes(state) ? Da.marquer(K) : undefined; if (state !== 'jeu' && state !== 'revue' && state !== 'menu') return; const j = partie.j, d = j.pile[j.pile.length - 1];
   if (cfg.aide > 0 && d) { poserM(K.dernier[0], de(d.m)); poserM(K.dernier[1], vers(d.m)); }
   if (cfg.aide > 0 && j.echec()) poserM(K.echec[0], j.roi[j.trait]);
   if (prise && prise.legaux) { if (prise.v.sq >= 0) poserM(K.choix[0], prise.v.sq); const vu = new Set(); let a = 0, b = 0; if (cfg.aide > 1) for (const m of prise.legaux) { const s = vers(m); if (vu.has(s)) continue; vu.add(s); if (s === survol) continue; if (j.b[s] || drap(m) === 1) poserM(K.prise[a++], s); else poserM(K.point[b++], s); } if (survol >= 0 && survol !== prise.v.sq) poserM(K.choix[1], survol); }
@@ -169,23 +169,23 @@ function marquer() {
 /* ============================================================
    DÉROULÉ DE LA PARTIE
    ============================================================ */
-const aMoi = () => quatre() ? Qu.aMoi() : state === 'jeu' && partie.etat === 'jeu' && partie.j.trait === acteur() && !Loc.att && !Loc.vir && !gants.occupe && !choix && !(cine.on && !cine.attend) && !(dames() && Da.route) && (!net.on || net.live);
+const aMoi = () => aPart() ? JP().aMoi() : state === 'jeu' && partie.etat === 'jeu' && partie.j.trait === acteur() && !Loc.att && !Loc.vir && !gants.occupe && !choix && !(cine.on && !cine.attend) && !(dames() && Da.route) && (!net.on || net.live);
 function nouvelle(camp, base, inc) {
   cine.annuler(); cerveau.annuler(); gants.arreter(); lacherTout(); fermerChoix(); const P = partie, tourne = P.local && P.camp !== camp; Loc.arreter(); P.camp = camp; P.j = neuf(); P.coups = []; P.san = []; P.base = base; P.inc = inc; P.t = [base, base]; P.etat = 'jeu'; P.raison = ''; P.gagnant = -1; over = null; conseilCase = null; revue.data = null; carnet.aides = carnet.retours = 0;
   for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; } camper(); ranger(!!tourne); marquer(); boardDirty = true; sauver();
 }
 // oriente l'échiquier et les cavaliers selon mon camp
-function camper() { table.retourner(!!partie.camp); for (const v of vis) { orienter(v); montrer(v); } document.body.classList.toggle('noirs', !!partie.camp); }
+function camper() { table.retourner(!!partie.camp); Ch.orienter(); for (const v of vis) { orienter(v); montrer(v); } document.body.classList.toggle('noirs', !!partie.camp); }
 const CADENCE = { libre: [0, 0], 3: [180, 2], 10: [600, 5], 30: [1800, 0] };
 function sauver() { if (net.on) return net.save(); const P = partie; if (state === 'accueil') return; garde(CLE(), P.etat === 'jeu' && P.coups.length ? { coups: P.coups, t: P.t, camp: P.camp, base: P.base, inc: P.inc, style: cfg.style, level: cfg.level, local: P.local } : null); }
 function charger(q) { // reprend une partie enregistrée ; rend faux si elle est illisible
   if (q.jeu && q.jeu !== cfg.jeu && JEUX.includes(q.jeu)) { cfg.jeu = q.jeu; poserJeu(); if (echecs()) habiller(); } const camp0 = partie.camp; partie.camp = q.camp ? 1 : 0;
-  const j = neuf(), san = []; for (const c of q.coups || []) { const m = typeof c === 'string' && (quatre() ? /^[1-7]$/ : dames() ? /^\d{1,2}(-\d{1,2}|(x\d{1,2})+)$/ : /^[a-h][1-8][a-h][1-8][nbrq]?$/).test(c) ? j.lire(c) : null; if (!permis(m)) { partie.camp = camp0; return false; } san.push(j.noter(m)); j.jouer(m); }
+  const j = neuf(), san = []; for (const c of q.coups || []) { const m = typeof c === 'string' && (quatre() ? /^[1-7]$/ : chicane() ? /^[a-i][1-9][hv]?$/ : dames() ? /^\d{1,2}(-\d{1,2}|(x\d{1,2})+)$/ : /^[a-h][1-8][a-h][1-8][nbrq]?$/).test(c) ? j.lire(c) : null; if (!permis(m)) { partie.camp = camp0; return false; } san.push(j.noter(m)); j.jouer(m); }
   cine.annuler(); cerveau.annuler(); gants.arreter(); lacherTout(); fermerChoix(); const P = partie; Loc.arreter(); P.local = ['face', 'passe', 'cote'].includes(q.local) ? q.local : ''; P.j = j; P.coups = q.coups.slice(); P.san = san; P.t = [num(+q.t[0], -9, 1e6), num(+q.t[1], -9, 1e6)]; P.camp = q.camp ? 1 : 0; P.base = num(+q.base, 0, 1e5); P.inc = num(+q.inc, 0, 600); P.etat = 'jeu'; P.raison = ''; P.gagnant = -1; over = null; Loc.cote = j.trait; for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; } camper(); ranger(true); marquer(); boardDirty = true; return true;
 }
 /* Joue un coup légal déjà choisi. `v` est la pièce qui bouge si elle est déjà en main. */
 function valider(m, v) {
-  if (quatre()) return Qu.valider(m, v); if (dames()) return Da.valider(m, v);
+  if (aPart()) return JP().valider(m, v); if (dames()) return Da.valider(m, v);
   const P = partie, j = P.j, c = j.trait, mien = c === P.camp, uci = j.ecrire(m), san = j.noter(m), pris = j.b[vers(m)] || drap(m) === 1; if (!v) v = vis.find(q => q.sq === de(m)); const zp = drap(m) === 1 ? vers(m) + (c ? 16 : -16) : vers(m), victime = pris ? vis.find(q => q.sq === zp && q !== v) : null; const porte = v && v.tenu; if (v) { v.tenu = ''; v.sq = vers(m); }
   j.jouer(m); P.coups.push(uci); P.san.push(san); if (P.base) P.t[c] += P.inc; prise = null; survol = -1; conseilCase = null; ranger(false);
   const film = !!victime && !!victime.a && !!v && state === 'jeu' && cine.actif() && P.local !== 'face', plat = P.local === 'face' && cine.actif(); if (film) cine.lancer(v, victime, porte === 'gant');
@@ -246,22 +246,22 @@ function repondre() {
   const r = penser.pret, P = partie; if (!r || state !== 'jeu' || gants.occupe || cine.on || (dames() && Da.route)) return; penser.pret = null; if (r.n !== P.coups.length || P.etat !== 'jeu' || net.on || P.j.trait === P.camp) return; if (quatre() && Qu.vide > 0) { penser.pret = r; return; } const m = P.j.lire(r.c); if (permis(m)) jouerGant(m);
 }
 function jouerGant(m) {
-  if (quatre()) return Qu.gant(m); if (dames()) return Da.gant(m);
+  if (aPart()) return JP().gant(m); if (dames()) return Da.gant(m);
   const v = vis.find(q => q.sq === de(m)), [x, z] = lieu(vers(m)), H = HAUT[v.type] - 0.010, h = gene(v, x, z) || partie.j.b[vers(m)] ? 0.12 : 0.045, L = Math.hypot(x - v.x, z - v.z), P = [];
   P.push({ x: v.x, y: v.y + H + 0.055, z: v.z, d: 0.42, arc: 0.03 }, { x: v.x, y: v.y + H, z: v.z, d: 0.15, fait: () => { if (partie.etat !== 'jeu') return gants.arreter(); v.a = null; v.tenu = 'gant'; snd.leve(monde(v)); } });
   P.push({ x, y: EPA + H, z, d: 0.36 + L * 1.1, arc: h, part: () => { if (partie.j.b[vers(m)] || drap(m) === 1) cine.approcher(x, z); }, suit: p => { if (v.tenu !== 'gant') return; v.x = p.x; v.y = Math.max(EPA, p.y - H); v.z = p.z; }, fait: () => { v.y = EPA; v.x = x; v.z = z; valider(m, v); } });
   if (table.pend.isEnabled(false)) { const q = V3.TransformCoordinates(new V3(0.044, 0.114, 0), table.pend.computeWorldMatrix(true)), i = V3.TransformCoordinates(q, table.top.getWorldMatrix().clone().invert()); P.push({ x: i.x, y: i.y + 0.035, z: i.z, d: 0.34, arc: 0.05 }, { x: i.x, y: i.y, z: i.z, d: 0.09, fait: () => snd.clac(V(i.x, i.y, i.z)) }); }
   else P.push({ x: x + 0.01, y: EPA + H + 0.05, z: z - 0.03, d: 0.14 }); P.push({ x: 0.10, y: 0.20, z: -0.62, d: 0.42 }); gants.geste(P);
 }
-const RAISON = { bloque: 'plus aucun coup possible', vingtcinq: 'vingt-cinq coups de dames sans prise', finale: 'finale que personne ne peut gagner', aligne: 'quatre à la suite', plein: 'grille pleine', mat: 'échec et mat', pat: 'pat, plus aucun coup possible', materiel: 'plus assez de pièces pour mater', cinquante: 'cinquante coups sans prise ni pion', repetition: 'trois fois la même position', temps: 'temps écoulé', abandon: 'abandon', accord: 'd’un commun accord' };
+const RAISON = { arrive: 'pion arrivé au bout', coince: 'plus aucun coup possible', bloque: 'plus aucun coup possible', vingtcinq: 'vingt-cinq coups de dames sans prise', finale: 'finale que personne ne peut gagner', aligne: 'quatre à la suite', plein: 'grille pleine', mat: 'échec et mat', pat: 'pat, plus aucun coup possible', materiel: 'plus assez de pièces pour mater', cinquante: 'cinquante coups sans prise ni pion', repetition: 'trois fois la même position', temps: 'temps écoulé', abandon: 'abandon', accord: 'd’un commun accord' };
 // sans score, la longueur de la partie donne le ton
-const genreFin = f => { const n = partie.coups.length, [c, l] = quatre() ? [15, 34] : dames() ? [50, 110] : [40, 100]; return !gagnee(f) ? 'normal' : n <= c ? 'large' : n >= l ? 'longue' : 'normal'; };
+const genreFin = f => { const n = partie.coups.length, [c, l] = quatre() ? [15, 34] : chicane() ? [26, 70] : dames() ? [50, 110] : [40, 100]; return !gagnee(f) ? 'normal' : n <= c ? 'large' : n >= l ? 'longue' : 'normal'; };
 const QUATRE = [['Quatre, gagné !', 'Quatre à la suite !', 'Et de quatre !', 'Bien alignés !'], ['Quatre, perdu', 'Quatre pour l’autre', 'Tu ne l’as pas vu']];
 function finir(raison, gagnant) {
-  const P = partie; if (P.etat !== 'jeu') return; P.etat = 'fini'; P.raison = raison; P.gagnant = gagnant; over = gagnant < 0 ? 2 : P.local ? gagnant : gagnant === P.camp ? 0 : 1; cerveau.annuler(); penser.pret = null; lacherTout(); fermerChoix(); for (const v of vis) if (v.tenu) { v.tenu = ''; gants.arreter(); if (v.sq >= 0) reposer(v); } garde(CLE(), null); if (quatre()) Qu.finir(raison); const id = P.local ? 'meme' + cfg.jeu : net.on ? 'duo' + net.code : cfg.style + cfg.level + cfg.jeu; if (carnet.table !== id) { carnet.table = id; carnet.manches = [0, 0]; } if (over < 2) carnet.manches[over]++; else { carnet.manches[0] += 0.5; carnet.manches[1] += 0.5; }
+  const P = partie; if (P.etat !== 'jeu') return; P.etat = 'fini'; P.raison = raison; P.gagnant = gagnant; over = gagnant < 0 ? 2 : P.local ? gagnant : gagnant === P.camp ? 0 : 1; cerveau.annuler(); penser.pret = null; lacherTout(); fermerChoix(); for (const v of vis) if (v.tenu) { v.tenu = ''; gants.arreter(); if (v.sq >= 0) reposer(v); } garde(CLE(), null); if (aPart()) JP().finir(raison); const id = P.local ? 'meme' + cfg.jeu : net.on ? 'duo' + net.code : cfg.style + cfg.level + cfg.jeu; if (carnet.table !== id) { carnet.table = id; carnet.manches = [0, 0]; } if (over < 2) carnet.manches[over]++; else { carnet.manches[0] += 0.5; carnet.manches[1] += 0.5; }
   if (over < 2) { const r = vis.find(v => v.type === 6 && v.noir === (gagnant ^ 1)); if (r) setTimeout(() => { if (P.etat === 'fini' && r.sq >= 0) { r.a = null; r.tombe = 1e-3; r.cote = Math.random() < 0.5 ? -1 : 1; setTimeout(() => snd.roi(monde(r)), 330); } }, 650); }
-  Verdict.raz(); if (over < 2) { Verdict.rendre({ d: P.local ? 0 : over, genre: genreFin(raison), style: cfg.style, sansDit: net.on || P.local, nom: who(), mots: raison === 'aligne' ? QUATRE[over] : null }); setTimeout(() => { if (snd.ok) Verdict.salle(Verdict.par(snd, () => snd.out, 0.5)); }, 900); }
-  if (P.local) { say(raison === 'mat' ? 'Échec et mat' : over === 2 ? 'Partie nulle' : raison === 'aligne' ? 'Quatre !' : 'C’est fini', over === 2 ? RAISON[raison] : lesCamp(gagnant) + ' gagnent' + (raison === 'mat' || raison === 'aligne' ? '' : ', ' + RAISON[raison]), 3); }
+  Verdict.raz(); if (over < 2) { Verdict.rendre({ d: P.local ? 0 : over, genre: genreFin(raison), style: cfg.style, sansDit: net.on || P.local, nom: who(), mots: raison === 'aligne' ? QUATRE[over] : raison === 'arrive' ? ARRIVE[over] : null }); setTimeout(() => { if (snd.ok) Verdict.salle(Verdict.par(snd, () => snd.out, 0.5)); }, 900); }
+  if (P.local) { say(raison === 'mat' ? 'Échec et mat' : over === 2 ? 'Partie nulle' : raison === 'aligne' ? 'Quatre !' : raison === 'arrive' ? 'Arrivé !' : 'C’est fini', over === 2 ? RAISON[raison] : lesCamp(gagnant) + ' gagnent' + (raison === 'mat' || raison === 'aligne' || raison === 'arrive' ? '' : ', ' + RAISON[raison]), 3); }
   else say(raison === 'mat' ? 'Échec et mat' : over === 2 ? 'Partie nulle' : Verdict.r.mot, over === 2 || !gagnee(raison) ? RAISON[raison] : Verdict.r.cite, 3, over === 1 ? COL.rose : COL.mint); snd.final(P.local && over < 2 ? 0 : over); pulseAll(0.6, 150); marquer(); drawDom(); if (net.on) net.save();
   if (over < 2) setTimeout(() => { if (P.etat === 'fini') feter(gagnant); }, 900); revue.analyser(); clearTimeout(finir.h); finir.h = setTimeout(() => { Qu.finFilm(); if (state === 'jeu' && P.etat === 'fini') toMenu(); }, raison === 'aligne' ? 4600 : 3200);
 }
@@ -269,7 +269,7 @@ function defaire() { // solo : revient à mon dernier choix
   const P = partie; if (net.on || !P.coups.length || (P.etat !== 'jeu' && P.etat !== 'fini') || P.coups.length < (P.camp && !P.local ? 2 : 1)) return; Loc.arreter(); cine.annuler(); cerveau.annuler(); penser.pret = null; gants.arreter(); lacherTout(); fermerChoix(); clearTimeout(finir.h); for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; }
   let n = P.j.trait === P.camp && !P.local ? 2 : 1; while (n-- && P.coups.length) { P.j.annuler(); P.coups.pop(); P.san.pop(); } if (P.etat === 'fini') { const i = over < 2 ? over : -1; if (i >= 0) carnet.manches[i]--; else { carnet.manches[0] -= 0.5; carnet.manches[1] -= 0.5; } } Qu.finFilm(); P.etat = 'jeu'; over = null; carnet.retours++; conseilCase = null; taire(); ranger(false); marquer(); sauver(); drawDom(); boardDirty = true; if (quatre() && P.local === 'face') Loc.rouler(450); else if (P.local === 'passe') { if (P.j.trait !== P.camp) Loc.passer(520); } else if (P.j.trait !== P.camp) penser();
 }
-function souffler() { if (net.on || partie.local || !aMoi() || souffler.en) return; souffler.en = true; const n = partie.coups.length; say('Hmm…', '', 1.2, EMAIL.creme); cerveau.demander('conseil', [partie.coups, 900]).then(r => { souffler.en = false; if (!r || n !== partie.coups.length || state !== 'jeu') return; carnet.aides++; const m = partie.j.lire(r.c), n4 = partie.j.noter(m); conseilCase = quatre() ? [m] : [de(m), vers(m)]; say(n4[0].toUpperCase() === n4[0] || !quatre() ? n4 : 'C' + n4.slice(1), 'le patron te souffle à l’oreille', 2.4, '#7fd6a2'); snd.tick(true); marquer(); }); setTimeout(() => { souffler.en = false; }, 4000); }
+function souffler() { if (net.on || partie.local || !aMoi() || souffler.en) return; souffler.en = true; const n = partie.coups.length; say('Hmm…', '', 1.2, EMAIL.creme); cerveau.demander('conseil', [partie.coups, 900]).then(r => { souffler.en = false; if (!r || n !== partie.coups.length || state !== 'jeu') return; carnet.aides++; const m = partie.j.lire(r.c), n4 = partie.j.noter(m); conseilCase = aPart() ? [m] : [de(m), vers(m)]; say(quatre() || chicane() ? n4[0].toUpperCase() + n4.slice(1) : n4, 'le patron te souffle à l’oreille', 2.4, '#7fd6a2'); snd.tick(true); marquer(); }); setTimeout(() => { souffler.en = false; }, 4000); }
 function abandonner() { if (partie.etat !== 'jeu') return; const perd = acteur(); demander('Abandonner ?', partie.local ? `C’est au tour des ${nomCamp(perd).toLowerCase()}. ${lesCamp(perd ^ 1)} gagnent.` : net.on ? nomAmi() + ' gagne la partie.' : who() + ' gagne la partie.', [['Oui, j’abandonne', () => { if (state === 'menu') { state = 'jeu'; hidePanel(); } if (net.on) net.tell({ k: 'abandon' }); finir('abandon', perd ^ 1); drawDom(); }], ['Non', () => { if (state === 'menu') { drawDom(); if (xrOn) showPanel('menu'); } }]]); }
 
 /* ---------- question posée au joueur : promotion, nulle, abandon ---------- */
@@ -290,12 +290,12 @@ function tenter(s) {
   v.tenu = ''; if (L.length > 1) { const [x, z] = lieu(s); glisser(v, x, EPA, z); prise = null; marquer(); demander('Promotion', 'Que devient ton pion ?', PROMO.map(([n, t]) => [n, () => valider(L.find(m => promo(m) === t), v)])); return true; }
   valider(L[0], v); return true;
 }
-function lacherTout() { if (prise && prise.v.tenu === 'moi') { prise.v.tenu = ''; if (prise.v.sq >= 0) reposer(prise.v); } prise = null; survol = -1; if (Qu.G) Qu.lacher(); for (const h of hands) h.v = null; flat.id = null; flat.cible = -1; ficher(null); marquer(); }
+function lacherTout() { if (prise && prise.v.tenu === 'moi') { prise.v.tenu = ''; if (prise.v.sq >= 0) reposer(prise.v); } prise = null; survol = -1; if (Qu.G) Qu.lacher(); if (Ch.root) Ch.lacher(); for (const h of hands) h.v = null; flat.id = null; flat.cible = -1; ficher(null); marquer(); }
 
 /* ---------- vie de la partie ---------- */
 const DEMO = 'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'.split(' '); // Morphy à l'Opéra de Paris, 1858
 let demoT = 0, demoN = 0;
-function demo(dt) { const D = quatre() ? DEMO4 : dames() ? DEMOD : DEMO; demoT += dt; if (demoN < D.length ? demoT < 1.5 : demoT < 6) return; demoT = 0; if (demoN >= D.length) { demoN = 0; partie.j.raz(); partie.coups = []; partie.san = []; ranger(false); return; } const m = partie.j.lire(D[demoN++]); if (permis(m)) valider(m); }
+function demo(dt) { const D = quatre() ? DEMO4 : chicane() ? DEMOC : dames() ? DEMOD : DEMO; demoT += dt; if (demoN < D.length ? demoT < 1.5 : demoT < 6) return; demoT = 0; if (demoN >= D.length) { demoN = 0; partie.j.raz(); partie.coups = []; partie.san = []; ranger(false); return; } const m = partie.j.lire(D[demoN++]); if (permis(m)) valider(m); }
 function montrerDemo(glisse) { cine.annuler(); cerveau.annuler(); gants.arreter(); lacherTout(); fermerChoix(); const P = partie; Qu.finFilm(); Loc.arreter(); P.local = ''; P.camp = 0; P.j = neuf(); P.coups = []; P.san = []; P.etat = 'demo'; P.base = 0; P.t = [600, 600]; over = null; demoT = 0; demoN = 0; for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; } camper(); ranger(glisse !== true); marquer(); }
 function toMenu() { if (state !== 'jeu') return; if (cine.attend) cine.annuler(); cine.fin(); if (state !== 'jeu') return; if (vue === 'reglages') vue = avant; state = 'menu'; lacherTout(); drawDom(); if (xrOn) showPanel('menu'); }
 const tuCommences = () => quatre() ? 'tu commences' : dames() && cfg.pieces === 'animaux' ? 'tu as les capybaras' : 'tu as les blancs';
@@ -304,8 +304,9 @@ function play(resume) {
   snd.init(); apply(); taire(); hidePanel(); revue.fermer(); eveil(true);
   if (net.on) { state = 'jeu'; if (partie.etat !== 'jeu') demarre = true; if (!net.peerReady) say('En attente de ton ami', 'il doit s’installer aussi', 600); drawDom(); boardDirty = true; return; }
   state = 'jeu'; if (!resume || partie.etat !== 'jeu') { const c = partie.local ? 0 : cfg.camp === 'sort' ? Math.random() < 0.5 ? 0 : 1 : cfg.camp === 'noir' ? 1 : 0; nouvelle(c, ...CADENCE[cfg.pendule]); if (partie.local) { partie.camp && camper(); say(lesCamp(0) + ' commencent', partie.local === 'face' ? quatre() ? 'la grille se tournera vers toi' : 'le téléphone à plat, entre vous' : partie.local === 'passe' ? 'la vue tournera après chaque coup' : 'chacun son tour', 2.2); }
-    else say(c ? tuAs() : 'À toi de jouer', c ? who() + ' commence' : xrOn ? quatre() ? 'prends un jeton, lâche-le au-dessus d’une colonne' : dames() ? 'prends un pion' : 'prends une pièce blanche' : '', 1.8); }
+    else say(c ? tuAs() : 'À toi de jouer', c ? who() + ' commence' : xrOn ? quatre() ? 'prends un jeton, lâche-le au-dessus d’une colonne' : chicane() ? 'avance ton pion, ou pose une barrière' : dames() ? 'prends un pion' : 'prends une pièce blanche' : '', 1.8); }
   if (!xrOn && quatre() && !relis('quatre-astuce2')) { garde('quatre-astuce2', 1); setTimeout(() => state === 'jeu' && astuce(matchMedia('(pointer:coarse)').matches ? 'Glisse le doigt jusqu’à ta colonne, puis lâche. Écarte deux doigts pour zoomer.' : 'Clique au-dessus d’une colonne pour lâcher ton jeton.'), partie.local ? 3400 : 1900); }
+  if (chicane() && !relis('chicane-astuce')) { garde('chicane-astuce', 1); setTimeout(() => { if (state !== 'jeu') return; if (xrOn) say('Atteins le bord d’en face', 'tourne le poignet pour tourner une barrière', 4); else astuce(matchMedia('(pointer:coarse)').matches ? 'Atteins le bord d’en face avant l’autre. Touche une case pour avancer, ou fais glisser une barrière dans une rainure.' : 'Atteins le bord d’en face avant l’autre. Clique une case pour avancer, ou une rainure pour poser une barrière.', 8000); }, partie.local ? 3400 : 1900); }
   if (dames() && !relis('dames-astuce')) { garde('dames-astuce', 1); setTimeout(() => state === 'jeu' && !xrOn && astuce('Prendre est obligatoire : les pions qui le peuvent s’éclairent. Touche la case d’arrivée, la rafle se fait toute seule.'), partie.local ? 3400 : 1900); }
   if (!xrOn && echecs() && matchMedia('(pointer:coarse)').matches && !relis('echecs-zoom')) { garde('echecs-zoom', 1); setTimeout(() => state === 'jeu' && astuce('Écarte deux doigts pour zoomer. Glisse à côté des pièces pour te déplacer.'), partie.local ? 3400 : 1900); }
   { const f = partie.etat === 'jeu' && !cine.on && partie.j.fin(); if (f) return finir(f, gagnee(f) ? partie.j.trait ^ 1 : -1); }
@@ -322,7 +323,7 @@ const revue = {
   perte(k) { const d = this.data, a = d.e[k], b = d.e[k + 1]; if (a === undefined || b === undefined) return 0; const q = v => clamp(v, -900, 900), s = k % 2 ? -1 : 1; return Math.max(0, (q(a) - q(b)) * s); },
   bilan() { const d = this.data; d.moi = [0, 0]; d.tous = [[0, 0], [0, 0]]; let m = 90; d.tournant = -1; d.C.forEach((_, k) => { const p = this.perte(k); if (p >= 110) d.tous[k % 2][p >= 250 ? 0 : 1]++; if (k % 2 === partie.camp) { if (p >= 250) d.moi[0]++; else if (p >= 110) d.moi[1]++; } if (p > m) { m = p; d.tournant = k; } }); },
   ouvrir(k) { if (!this.data) return; state = 'revue'; clearTimeout(finir.h); taire(); lacherTout(); for (const v of vis) { v.couche = false; v.tombe = 0; } this.fin = partie.etat; $('revue').hidden = false; this.aller(k === undefined ? 0 : k); drawDom(); if (xrOn) showPanel('revue'); },
-  aller(i) { const d = this.data, P = partie; this.i = i = clamp(i, 0, d.C.length); const j = neuf(d.C.slice(0, i)), avance = i - P.j.pile.length; P.j = j; for (const v of vis) { v.couche = false; v.px = v.pz = 0; } ranger(false); if (!quatre()) snd.pose(V(0, EPA, 0), 1, 0.7, 0.2); conseilCase = null; const k = i - 1; if (k >= 0 && this.perte(k) >= 60 && d.best[k] && d.best[k] !== d.C[k]) { const m = d.best[k]; conseilCase = quatre() ? [+m - 1] : dames() ? (L => [L[0], L[L.length - 1]])(Da.cases(m)) : [M.laCase(m), M.laCase(m.slice(2))]; } marquer(); this.maj(); },
+  aller(i) { const d = this.data, P = partie; this.i = i = clamp(i, 0, d.C.length); const j = neuf(d.C.slice(0, i)), avance = i - P.j.pile.length; P.j = j; for (const v of vis) { v.couche = false; v.px = v.pz = 0; } ranger(false); if (!aPart()) snd.pose(V(0, EPA, 0), 1, 0.7, 0.2); conseilCase = null; const k = i - 1; if (k >= 0 && this.perte(k) >= 60 && d.best[k] && d.best[k] !== d.C[k]) { const m = d.best[k]; conseilCase = quatre() ? [+m - 1] : chicane() ? [neuf(d.C.slice(0, k)).lire(m)] : dames() ? (L => [L[0], L[L.length - 1]])(Da.cases(m)) : [M.laCase(m), M.laCase(m.slice(2))]; } marquer(); this.maj(); },
   texte() {
     const d = this.data, k = this.i - 1; if (k < 0) return ['Position de départ', d.fini ? 'Avance coup par coup, ou va droit au tournant.' : 'Le patron relit la partie…']; const qui = partie.local ? nomCamp(k % 2) : k % 2 === partie.camp ? 'Toi' : who(), t = quatre() ? `${k + 1}. ${partie.san[k]}` : `${(k >> 1) + 1}${k % 2 ? '… ' : '. '}${partie.san[k]}`; if (d.e[k + 1] === undefined) return [t, qui + '. Le patron relit la partie…']; const p = this.perte(k), b = d.best[k]; let s = '';
     if (p >= 60 && b && b !== d.C[k]) { const j = neuf(d.C.slice(0, k)); s = `${p >= 250 ? 'Grosse erreur' : p >= 110 ? 'Erreur' : 'Imprécision'}. Mieux : ${j.noter(j.lire(b))}, en vert.`; } else s = b === d.C[k] ? 'Le meilleur coup.' : 'Bon coup.'; return [t, `${qui}. ${s}`];
@@ -382,7 +383,7 @@ function viserPause(h) {
   h.near = null; viseeA = performance.now(); rayon(h, t); if (h.sqDown || h.trDown) { snd.tick(false); pulse(h, 0.4, 30); pause(); } return true;
 }
 function tenirAR(h, dt) {
-  if (quatre()) return Qu.tenir(h, dt);
+  if (aPart()) return JP().tenir(h, dt);
   const l = versPlateau(h.bout, h.l), moi = aMoi(); h.halo.isVisible = false;
   if (h.v) { // pièce en main
     const v = h.v; if (v.tenu !== 'moi') { h.v = null; return; }
@@ -450,7 +451,7 @@ function drawMenu() {
   const row = (o, y, h = 68) => { text(g, o.label, Mg, y + h / 2, 32, 400, EMAIL.doux, 'left', FONT, page === 'reglages' ? 390 : 310); const x0 = page === 'reglages' ? 470 : 380, ww = P.pw - Mg - x0, n = o.v.length, bw = (ww - (n - 1) * 10) / n; o.v.forEach((v, i) => button(P, x0 + i * (bw + 10), y, bw, h, v[1], cfg[o.k] === v[0], () => setOpt(o.k, v[0]))); };
   if (page === 'reglages') { text(g, 'Réglages', Mg, 92, 66, 400, EMAIL.creme, 'left', AFFICHE); button(P, P.pw - Mg - 210, 52, 210, 76, 'Retour', false, () => { page = 'menu'; dessiner(); }); { const L = options().filter(o => !['level', 'style', 'camp', 'pendule'].includes(o.k)), p = Math.min(92, 600 / L.length); let y = 172; for (const o of L) { row(o, y, Math.min(68, p - 10)); y += p; } } if (cfg.pieces === 'animaux' && echecs()) button(P, P.pw - Mg - 330, P.ph - 150, 330, 92, 'Qui est qui ?', false, () => { page = 'qui'; dessiner(); }); if (perf.fps) text(g, `${perf.fps} images/s`, Mg, P.ph - 66, 28, 400, EMAIL.doux); P.t.update(); return; }
   if (page === 'qui') { text(g, 'Qui est qui ?', Mg, 92, 66, 400, EMAIL.creme, 'left', AFFICHE); button(P, P.pw - Mg - 210, 52, 210, 76, 'Retour', false, () => { page = 'reglages'; dessiner(); }); text(g, 'Clairs pour les blancs, sombres pour les noirs', Mg, 176, 34, 400, EMAIL.doux); [6, 5, 4, 3, 2, 1].forEach((t, i) => { const y = 252 + i * 112; g.fillStyle = EMAIL.filet; g.fillRect(Mg, y - 50, W, 1.5); tracer(g, t, Mg, y - 36, 76, COL.mint); text(g, ROLE[t], Mg + 100, y + 4, 44, 600); text(g, BETE[t], 470, y + 4, 44); }); P.t.update(); return; }
-  { const onglets = !vif && (!net.on || net.host); text(g, over !== null ? ['Gagné !', 'Perdu', 'Partie nulle'][over] : vif ? 'Pause' : net.on ? 'Table ' + net.code : quatre() ? 'Quatre' : nomJeu(), Mg, 98, 78, 400, EMAIL.creme, 'left', AFFICHE, onglets ? 370 : 1000); if (onglets) opt('jeu').v.forEach((v, i) => button(P, [452, 642, 832][i], 56, [180, 180, 308][i], 80, v[1], cfg.jeu === v[0], () => setOpt('jeu', v[0]))); } let y = 178; const [cA, cB] = camps(), go = P.ph - 160;
+  { const onglets = !vif && (!net.on || net.host); text(g, over !== null ? ['Gagné !', 'Perdu', 'Partie nulle'][over] : vif ? 'Pause' : net.on ? 'Table ' + net.code : quatre() ? 'Quatre' : nomJeu(), Mg, 98, 78, 400, EMAIL.creme, 'left', AFFICHE, onglets ? 370 : 1000); if (onglets) opt('jeu').v.forEach((v, i) => button(P, 452 + i * 175, 56, 163, 80, v[0] === 'quatre' ? 'Quatre' : v[1], cfg.jeu === v[0], () => setOpt('jeu', v[0]))); } let y = 178; const [cA, cB] = camps(), go = P.ph - 160;
   if (net.on || vif || fini) {
     const w = (W - 14) / 2, h = net.on ? 200 : 150; [[cA, 'Toi', vif && partie.base ? heure(partie.t[partie.camp]) : fini ? carnet.manches[0] : '', 'Installe-toi'], [cB, who(), vif && partie.base ? heure(partie.t[partie.camp ^ 1]) : fini ? carnet.manches[1] : '', net.cut ? 'Liaison coupée' : net.peerReady ? 'Prêt, il t’attend' : 'S’installe']].forEach((t, i) => { const x = Mg + i * (w + 14), mid = y + h / 2; rr(g, x, y, w, h, 12); g.fillStyle = t[0][0]; g.fill(); text(g, t[1], x + 32, net.on ? mid - 30 : mid, 60, 400, t[0][1], 'left', AFFICHE); if (net.on) text(g, t[3], x + 32, mid + 46, 34, 400, t[0][1]); text(g, `${t[2]}`.replace('.5', '½'), x + w - 32, mid + 4, 84, 400, t[0][1], 'right', AFFICHE); }); y += h + 28;
   }
@@ -480,7 +481,7 @@ function drawBoard() {
   if (msg && performance.now() < msg.until) { rr(g, 4, 4, P.pw - 8, H - 8, 26); g.fillStyle = EMAIL.vert; g.fill(); rr(g, 18, 18, P.pw - 36, H - 36, 16); g.lineWidth = 3; g.strokeStyle = EMAIL.filet; g.stroke(); text(g, msg.t, m, msg.sub ? 122 : 158, 112, 400, msg.c, 'center', AFFICHE, P.pw - 90); if (msg.sub) text(g, msg.sub, m, 234, 50, 400, EMAIL.creme, 'center', FONT, P.pw - 80); }
   else {
     msg = null; if (designee && echecs() && cfg.pieces === 'animaux') { const v = designee; rr(g, 4, 4, P.pw - 8, H - 8, 26); g.fillStyle = EMAIL.vert; g.fill(); tracer(g, v.type, 44, 52, 210, COL.mint); text(g, ROLE[v.type], 290, 116, 118, 400, EMAIL.creme, 'left', AFFICHE); text(g, BETE[v.type], 294, 226, 60, 400, EMAIL.doux, 'left', FONT, P.pw - 330); P.t.update(); return; }
-    const [a, b] = camps(), c = partie.camp, n = partie.san, der = k => n.length ? (n[n.length - 1 - ((n.length - 1 - k) & 1)] || '').replace('colonne', 'col.') : '', val = k => partie.base ? heure(partie.t[k]) : der(k); rr(g, 4, 4, P.pw - 8, H - 8, 26); g.save(); g.clip(); g.fillStyle = a[0]; g.fillRect(0, 0, m, H); g.fillStyle = b[0]; g.fillRect(m, 0, m, H); const t = partie.j.trait === c ? 0 : 1; g.fillStyle = COL.mint; if (partie.etat === 'jeu') g.fillRect(t * m, H - 26, m, 26); g.restore();
+    const [a, b] = camps(), c = partie.camp, n = partie.san, der = k => n.length ? (n[n.length - 1 - ((n.length - 1 - k) & 1)] || '').replace('colonne', 'col.').replace('barrière', 'barr.') : '', val = k => partie.base ? heure(partie.t[k]) : der(k); rr(g, 4, 4, P.pw - 8, H - 8, 26); g.save(); g.clip(); g.fillStyle = a[0]; g.fillRect(0, 0, m, H); g.fillStyle = b[0]; g.fillRect(m, 0, m, H); const t = partie.j.trait === c ? 0 : 1; g.fillStyle = COL.mint; if (partie.etat === 'jeu') g.fillRect(t * m, H - 26, m, 26); g.restore();
     text(g, 'Toi', 48, 78, 52, 400, a[1]); text(g, who(), m + 44, 78, 52, 400, b[1]); text(g, val(c), m / 2 - 16, 190, 128, 400, a[1], 'center', AFFICHE, m - 130); text(g, val(c ^ 1), m * 1.5 + 16, 190, 128, 400, b[1], 'center', AFFICHE, m - 130); g.beginPath(); g.arc(m, PAUSE_Y, 46, 0, 7); g.fillStyle = pauseVisee ? COL.mint : EMAIL.vert; g.fill(); g.lineWidth = 4; g.strokeStyle = EMAIL.creme; g.stroke(); g.fillStyle = pauseVisee ? EMAIL.vert : EMAIL.creme; g.fillRect(m - 16, PAUSE_Y - 20, 11, 40); g.fillRect(m + 5, PAUSE_Y - 20, 11, 40); if (partie.base) { text(g, der(c), m - 40, 78, 48, 400, a[1], 'right'); text(g, der(c ^ 1), P.pw - 44, 78, 48, 400, b[1], 'right'); }
   } P.t.update();
 }
@@ -539,7 +540,7 @@ const milieu = () => { const [a, b] = [...doigts.values()]; return { x: (a.x + b
 const zoomable = () => !xrOn && !choix && (state === 'jeu' || state === 'revue');
 function lacherDoigt() { if (flat.id !== null && prise) { if (flat.bouge) reposer(prise.v); prise = null; survol = -1; marquer(); } flat.id = null; flat.cible = -1; balade = null; }
 canvas.addEventListener('pointerdown', e => {
-  if (quatre()) return Qu.doigt(e, 'bas');
+  if (aPart()) return JP().doigt(e, 'bas');
   if (!zoomable()) return; if (cine.on && !cine.attend) { cine.passer(); return; } doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
   if (doigts.size === 2) { lacherDoigt(); poserCam(); const m = milieu(); pince = { d: m.d, z: zoom.z, G: solSous(m.x, m.y) }; ficher(null); return; } if (doigts.size > 2) return;
   flat.x = e.clientX; flat.y = e.clientY; flat.bouge = false; flat.cible = -1; const promener = () => { balade = zoom.z > 1.03 ? { id: e.pointerId, G: solSous(e.clientX, e.clientY) } : null; }; if (state !== 'jeu') return promener();
@@ -549,16 +550,16 @@ canvas.addEventListener('pointerdown', e => {
   const deja = prise && prise.v === q.v; if (q.v && saisir(q.v, false)) { flat.id = e.pointerId; flat.deja = deja; flat.doigt = e.pointerType === 'touch'; vibre(8); } else { if (prise) { prise = null; marquer(); } promener(); }
 });
 function suivre(x, y) { const [o, d] = rayEcran(x, y - (flat.doigt ? aPlat() && acteur() ? -46 : 46 : 0)), { sol } = viser(o, d, () => false); if (!sol) return; flat.sx = clamp(sol[0], -0.42, 0.42); flat.sz = clamp(sol[1], -0.3, 0.3); if (survoler(caseDe(flat.sx, flat.sz))) vibre(6); }
-canvas.addEventListener('pointerleave', e => { if (quatre()) Qu.doigt(e, 'sort'); });
+canvas.addEventListener('pointerleave', e => { if (aPart()) JP().doigt(e, 'sort'); });
 canvas.addEventListener('pointermove', e => {
-  if (quatre()) return Qu.doigt(e, 'bouge');
+  if (aPart()) return JP().doigt(e, 'bouge');
   const w = doigts.get(e.pointerId); if (!w) return; w.x = e.clientX; w.y = e.clientY;
   if (pince) { if (doigts.size === 2) { const m = milieu(); zoomer(m.x, m.y, pince.z * m.d / pince.d, pince.G); } return; }
   const loin = Math.hypot(e.clientX - flat.x, e.clientY - flat.y); if (balade && balade.id === e.pointerId) { if (loin > 8) flat.cible = -1; if (loin > 8 || balade.on) { balade.on = true; accrocher(e.clientX, e.clientY, balade.G); } return; } if (flat.cible >= 0 && loin > 14) flat.cible = -1;
   if (e.pointerId !== flat.id || !prise) return; if (!flat.bouge && loin < 7) return; const v = prise.v; if (!flat.bouge) { flat.bouge = true; v.a = null; v.tenu = 'moi'; snd.leve(monde(v)); } suivre(e.clientX, e.clientY);
 });
 for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, e => {
-  if (quatre()) return Qu.doigt(e, n === 'pointerup' ? 'haut' : 'annule');
+  if (aPart()) return JP().doigt(e, n === 'pointerup' ? 'haut' : 'annule');
   if (!doigts.delete(e.pointerId)) return; if (pince) { if (!doigts.size) pince = null; return; } if (balade && balade.id === e.pointerId) { const b = balade.on; balade = null; if (b) return; }
   if (flat.cible >= 0 && flat.idc === e.pointerId) { const c = flat.cible; flat.cible = -1; if (n === 'pointerup') { ficher(null); tenter(c); } return; }
   if (e.pointerId !== flat.id) return; flat.id = null; if (!prise) return; if (flat.bouge) { const s = caseDe(flat.sx, flat.sz); ficher(null); if (!tenter(n === 'pointerup' ? s : -1)) { prise = null; marquer(); } } else if (flat.deja) { prise = null; ficher(null); marquer(); }
@@ -571,7 +572,7 @@ let designee = null;
 function ficher(v) { // fiche de la pièce touchée, avec les animaux
   designee = v; clearTimeout(ficher.h); const f = $('fiche'), on = v && echecs() && cfg.pieces === 'animaux'; boardDirty = true; f.hidden = !on; f.className = on && aPlat() && acteur() === 1 ? 'envers' : ''; if (!on) return; const n = BETE[v.type]; f.innerHTML = `${icone(v.type)}<div><b>${ROLE[v.type]}</b>${aPlat() ? '' : ', ' + n}<span>${MARCHE[v.type]}</span></div>`; ficher.h = setTimeout(() => ficher(null), 6000);
 }
-function astuce(t) { const f = $('fiche'); f.className = 'mot'; f.textContent = t; f.hidden = false; clearTimeout(ficher.h); ficher.h = setTimeout(() => ficher(null), 5000); }
+function astuce(t, d = 5000) { const f = $('fiche'); f.className = 'mot'; f.textContent = t; f.hidden = false; clearTimeout(ficher.h); ficher.h = setTimeout(() => ficher(null), d); }
 $('g-liste').innerHTML = [6, 5, 4, 3, 2, 1].map(t => `<tr><td>${icone(t)}${ROLE[t]}</td><td>${BETE[t]}</td></tr>`).join('');
 const guide = on => { $('guide').hidden = !on; document.body.classList.toggle('guide', on); if (on) $('g-ok').focus(); }; $('qui').onclick = () => guide(true); $('g-ok').onclick = () => guide(false);
 
@@ -587,7 +588,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) sauve
 const vueC = { p: new V3(), c: new V3(), k: '' };
 function cadrer() {
   if (quatre()) return Qu.cadrer(); if (aPlat()) return Loc.cadrer();
-  const w = innerWidth, h = innerHeight, port = w < h, rev = state === 'revue', key = w + 'x' + h + rev + dames(); if (vueC.k === key) return; vueC.k = key; const bas = rev && w < 900 ? 215 : 72, haut = port ? 74 : 20, asp = w / h, tan = Math.tan(cam.fov / 2), pitch = dames() ? port ? 1.27 : 1.14 : port ? 1.02 : h < 480 ? 1.05 : 0.97, X = port ? 0.262 : 0.30, pts = []; for (const x of [-X, X]) for (const [y, z] of [[0, 0.26], [EPA + (dames() ? 0.01 : 0.05), 0.26], [EPA, -0.26], [EPA + (dames() ? 0.01 : 0.09), -0.21]]) pts.push([x, y, z]); if (port) for (const x of [-0.25, 0.25]) pts.push([x, 0, 0.322], [x, 0.076, -0.291]); // les rangées de pièces prises
+  const w = innerWidth, h = innerHeight, port = w < h, rev = state === 'revue', ch = chicane(), key = w + 'x' + h + rev + cfg.jeu; if (vueC.k === key) return; vueC.k = key; const bas = rev && w < 900 ? 215 : 72, haut = port ? 74 : 20, asp = w / h, tan = Math.tan(cam.fov / 2), pitch = ch ? port ? 1.17 : 1.04 : dames() ? port ? 1.27 : 1.14 : port ? 1.02 : h < 480 ? 1.05 : 0.97, X = port ? 0.262 : 0.30, pts = []; for (const x of [-X, X]) for (const [y, z] of [[0, 0.26], [EPA + (dames() ? 0.01 : 0.05), 0.26], [EPA, -0.26], [EPA + (dames() ? 0.01 : 0.09), -0.21]]) pts.push([x, y, z]); if (ch) for (const x of [-0.25, 0.25]) pts.push([x, 0, 0.300], [x, 0.031, -0.296]); else if (port) for (const x of [-0.25, 0.25]) pts.push([x, 0, 0.322], [x, 0.076, -0.291]); // les rangées de pièces prises
   const cp = Math.cos(pitch), sp = Math.sin(pitch), t = [2 * haut / h - 1, 1 - 2 * bas / h].map(v => v); let D = 1, off = 0; const lim = [-1 + 2 * bas / h, 1 - 2 * haut / h], mx = 1 - 16 / w; // bornes verticales en NDC
   for (let k = 0; k < 40; k++) { let lo = 9, hi = -9, xm = 0; for (const [x, y, z] of pts) { const dy = y - D * sp, dz = z - off - D * cp, f = -(dy * sp + dz * cp), u = dy * cp - dz * sp, v = u / (f * tan); lo = Math.min(lo, v); hi = Math.max(hi, v); xm = Math.max(xm, Math.abs(x / (f * tan * asp))); } const s = Math.max(xm / mx, (hi - lo) / (lim[1] - lim[0])); D *= 1 + (s - 1) * 0.6; off += ((lim[0] + lim[1]) / 2 - (hi + lo) / 2) * D * tan * 0.5 / sp; }
   vueC.p.set(0, H_TABLE + D * sp, off + D * cp); vueC.c.set(0, H_TABLE, off);
@@ -631,7 +632,7 @@ function update(now) {
   if (snd.ctx) { const c = scene.activeCamera; snd.listener(c.globalPosition, c.getForwardRay(1).direction, V3.UpReadOnly); }
 }
 function hud() {
-  const P = partie, c = P.camp, m = P.j.materiel() * (c ? -1 : 1), d = [heure(P.t[c]), heure(P.t[c ^ 1]), m, P.j.trait, P.etat, who(), P.coups.length, net.on, cfg.pieces, cfg.jeu, P.local].join('|'); if (d === shown) return; shown = d; const sans = quatre() && !P.base, tr = P.etat === 'jeu' ? P.j.trait : -1; $('tm').textContent = sans ? tr === c ? 'à jouer' : '' : heure(P.t[c]); $('tb').textContent = sans ? tr === (c ^ 1) ? P.local ? 'à jouer' : net.on ? 'joue' : 'réfléchit' : '' : heure(P.t[c ^ 1]); $('am').textContent = m > 0 ? '+' + m : ''; $('ab').textContent = m < 0 ? '+' + -m : ''; $('nb').textContent = who(); $('nm').textContent = P.local ? nomCamp(c) : 'Toi';
+  const P = partie, c = P.camp, ch = chicane(), m = ch ? 0 : P.j.materiel() * (c ? -1 : 1), nm = k => `${P.j.r[k]} barrière${P.j.r[k] > 1 ? 's' : ''}`, d = [ch && nm(0) + nm(1), heure(P.t[c]), heure(P.t[c ^ 1]), m, P.j.trait, P.etat, who(), P.coups.length, net.on, cfg.pieces, cfg.jeu, P.local].join('|'); if (d === shown) return; shown = d; const sans = aPart() && !P.base, tr = P.etat === 'jeu' ? P.j.trait : -1; $('tm').textContent = sans ? tr === c ? 'à jouer' : '' : heure(P.t[c]); $('tb').textContent = sans ? tr === (c ^ 1) ? P.local ? 'à jouer' : net.on ? 'joue' : 'réfléchit' : '' : heure(P.t[c ^ 1]); $('am').textContent = ch ? nm(c) : m > 0 ? '+' + m : ''; $('ab').textContent = ch ? nm(c ^ 1) : m < 0 ? '+' + -m : ''; $('nb').textContent = who(); $('nm').textContent = P.local ? nomCamp(c) : 'Toi';
   $('tm').classList.toggle('vite', !!P.base && P.t[c] < 20); $('tb').classList.toggle('vite', !!P.base && P.t[c ^ 1] < 20); const t = P.etat === 'jeu'; document.querySelector('.eq.moi').classList.toggle('trait', t && P.j.trait === c); document.querySelector('.eq.lui').classList.toggle('trait', t && P.j.trait !== c); $('qui').hidden = !echecs() || cfg.pieces !== 'animaux'; $('souffler').hidden = net.on || !!P.local; $('defaire').hidden = net.on; $('defaire').disabled = P.coups.length < (c && !P.local ? 2 : 1); $('souffler').disabled = P.j.trait !== c || !t;
 }
 scene.onBeforeRenderObservable.add(() => update(performance.now()));
@@ -643,9 +644,9 @@ let demarre = false, amiPret = false;
 function local(p, q, o) { const r = table.root, a = r.rotation.y; versPlateau(p, _o); const e = new Q4(0, Math.sin(-a / 2), 0, Math.cos(-a / 2)).multiply(q); return [_o.x, _o.y, _o.z, e.x, e.y, e.z, e.w]; }
 function duo(dt) {
   net.setReady(state === 'jeu'); const P = partie; if (net.live && net.host && demarre && P.etat !== 'jeu') debut();
-  const q4 = quatre(), v = q4 ? Qu.main && Qu.main.tenu === 'moi' ? Qu.main : null : prise && prise.v.tenu === 'moi' ? prise.v : null, haut = v ? q4 ? RJ : dames() ? HAUT[v.type] + 0.0015 : HAUT[v.type] - 0.01 : 0, t = q4 ? v ? [0, v.x, v.y, v.z] : null : v ? [v.sq, v.x, v.y, v.z] : null; let h = null, m = [null, null];
+  const q4 = aPart(), Q = JP(), v = q4 ? Q.main && Q.main.tenu === 'moi' ? Q.main : null : prise && prise.v.tenu === 'moi' ? prise.v : null, haut = v ? chicane() ? (v.type === 'mur' ? HMUR : HPION) - 0.008 : q4 ? RJ : dames() ? HAUT[v.type] + 0.0015 : HAUT[v.type] - 0.01 : 0, t = chicane() ? Ch.tenue() : q4 ? v ? [0, v.x, v.y, v.z] : null : v ? [v.sq, v.x, v.y, v.z] : null; let h = null, m = [null, null];
   if (xrOn) { const c = xr.baseExperience.camera; h = local(c.position, c.rotationQuaternion); m = hands.map(q => q.ok ? q.v ? [q.v.x, q.v.y + haut, q.v.z] : local(q.bout, q.rq) : null); } else if (v) m[1] = [v.x, v.y + haut, v.z];
-  net.send(h, m, t); if (q4) return Qu.ami(net.pose && net.pose.t, dt);
+  net.send(h, m, t); if (q4) return Q.ami(net.pose && net.pose.t, dt);
   // la pièce que mon ami tient se soulève chez moi
   const q = net.pose && net.pose.t, w = q && P.etat === 'jeu' && P.j.trait !== P.camp ? vis.find(x => x.sq === q[0] && !mienne(x)) : null; for (const x of vis) if (x.tenu === 'ami' && x !== w) { x.tenu = ''; reposer(x); }
   if (w) { w.a = null; w.tenu = 'ami'; const k = 1 - Math.exp(-dt * 22); w.x += (-num(q[1], -1, 1) - w.x) * k; w.y += (num(q[2], -0.5, 1) - w.y) * k; w.z += (-num(q[3], -1, 1) - w.z) * k; }
@@ -655,7 +656,7 @@ net.onMessage = m => {
   const P = partie, j = P.j;
   if (m.k === 'mic' || m.k === 'rtc') return voix.signal(m);
   if (m.k === 'moi') { net.autre = Id.propre(m); habit(); drawDom(); boardDirty = true; if (panel.kind === 'menu') dessiner(); return; }
-  if (m.k === 'coup') { if (P.etat !== 'jeu') return; if (m.n === P.coups.length + 1 && j.trait !== P.camp && typeof m.c === 'string') { const x = quatre() && j.fin() ? null : j.lire(m.c); if (permis(x)) { if (P.base) P.t[P.camp ^ 1] = num(+m.t, 0, 1e5) - P.inc; const v = quatre() ? Qu.J.find(t => t.tenu === 'ami') : vis.find(q => q.sq === de(x)); valider(x, v); return; } } if (m.n > P.coups.length) net.tell({ k: 'redis' }); }
+  if (m.k === 'coup') { if (P.etat !== 'jeu') return; if (m.n === P.coups.length + 1 && j.trait !== P.camp && typeof m.c === 'string') { const x = quatre() && j.fin() ? null : j.lire(m.c); if (permis(x)) { if (P.base) P.t[P.camp ^ 1] = num(+m.t, 0, 1e5) - P.inc; const v = quatre() ? Qu.J.find(t => t.tenu === 'ami') : chicane() ? x < 100 ? Ch.P[P.camp ^ 1] : Ch.B.find(t => t.tenu === 'ami') : vis.find(q => q.sq === de(x)); valider(x, v); return; } } if (m.n > P.coups.length) net.tell({ k: 'redis' }); }
   else if (m.k === 'redis') net.tell({ k: 'etat', p: net.etat() });
   else if (m.k === 'etat' && m.p) recoller(m.p);
   else if (m.k === 'debut' && !net.host) { suivreJeu(m.jeu); nouvelle(m.camp ? 1 : 0, num(+m.base, 0, 1e5), num(+m.inc, 0, 600)); demarre = false; say(P.camp ? tuAs() : 'À toi de jouer', P.camp ? nomAmi(1) + ' commence' : tuCommences(), 2); snd.tick(true); drawDom(); }
@@ -744,6 +745,6 @@ let portrait0 = enPortrait(); const recaser = () => { portrait0 = enPortrait(); 
 (async () => { let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-ar'); } catch (e) { } arOk = ok; drawDom(); })();
 if (ENTREE) { cfg.jeu = ENTREE; for (const a of document.querySelectorAll('a[href="credits.html"]')) a.href += '#' + ENTREE; }
 poserJeu(); montrerDemo(); if (cfg.pieces !== 'staunton' && echecs()) habiller(); drawDom(); table.freeze(true); startQuality(); engine.runRenderLoop(() => scene.render()); cerveau.lancer();
-if (document.fonts) Promise.all([document.fonts.load('40px "Abril Fatface"'), document.fonts.load('40px Jost'), document.fonts.load('600 40px Jost')]).then(() => { table.lettres(); if (Qu.G) Qu.G.lettres(); Da.lettres(); boardDirty = true; });
+if (document.fonts) Promise.all([document.fonts.load('40px "Abril Fatface"'), document.fonts.load('40px Jost'), document.fonts.load('600 40px Jost')]).then(() => { table.lettres(); if (Qu.G) Qu.G.lettres(); Da.lettres(); Ch.lettres(); boardDirty = true; });
 $('charge').remove();
 { const m = /^#(\d{6})$/.exec(location.hash); if (!cadre && net.restore()) { } else if (m && !cadre) { vue = 'duo'; $('code').value = m[1]; setTimeout(() => net.join(m[1]), 400); } }

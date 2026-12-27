@@ -1,6 +1,6 @@
 # Le Guéridon AR
 
-Trois jeux de bistrot, les échecs, les dames et le quatre à la suite, posés sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
+Quatre jeux de bistrot, les échecs, les dames, le quatre à la suite et la chicane, posés sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
 
 **Jouer : https://adriencphoto-commits.github.io/echecs/**
 
@@ -8,6 +8,7 @@ Trois jeux de bistrot, les échecs, les dames et le quatre à la suite, posés s
 - À deux en ligne avec un code de six chiffres et la voix
 - À deux sur le même écran, téléphone à plat ou vue qui tourne
 - Dames aux règles françaises : 100 cases, prise obligatoire, la plus grosse rafle d'abord, dames volantes
+- Chicane : plateau de 9 cases sur 9, un pion et dix barrières chacun, le premier au bord d'en face gagne
 - Pièces, pions et jetons classiques, ou animaux
 
 ## Fichiers

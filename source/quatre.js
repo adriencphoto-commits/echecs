@@ -3,9 +3,9 @@
    la vue. La partie elle-même (tours, pendule, relecture, à deux)
    est celle de jeu.js, partagée avec les échecs.
    ============================================================ */
-const M4 = MOTEUR4(), { Quatre } = M4, quatre = () => cfg.jeu === 'quatre', echecs = () => cfg.jeu === 'echecs', nomJeu = () => ({ echecs: 'Échecs', dames: 'Dames', quatre: 'Quatre à la suite' })[cfg.jeu];
-const neuf = coups => quatre() ? new Quatre(coups, partie.camp) : dames() ? new Dames(coups) : new Jeu(coups), CLE = () => partie.local ? Loc.cle() : cfg.jeu + '-partie';
-const permis = m => quatre() ? m !== null && m !== undefined : !!m, gagnee = f => f === 'mat' || f === 'aligne' || f === 'bloque'; // colonne 0 est un vrai coup
+const M4 = MOTEUR4(), { Quatre } = M4, quatre = () => cfg.jeu === 'quatre', echecs = () => cfg.jeu === 'echecs', nomJeu = () => ({ echecs: 'Échecs', dames: 'Dames', quatre: 'Quatre à la suite', chicane: 'Chicane' })[cfg.jeu];
+const neuf = coups => quatre() ? new Quatre(coups, partie.camp) : chicane() ? new Chicane(coups) : dames() ? new Dames(coups) : new Jeu(coups), CLE = () => partie.local ? Loc.cle() : cfg.jeu + '-partie';
+const permis = m => quatre() ? m !== null && m !== undefined : !!m, gagnee = f => f === 'mat' || f === 'aligne' || f === 'bloque' || f === 'arrive'; // colonne 0 est un vrai coup
 const YHAUT = HAUT4 + RJ + 0.013; // jeton suspendu au-dessus de la fente
 const REPLIQUES4 = {
   neutre: { bloque: ['Bouché, désolé', 'Je t’ai vu venir'], perce: ['Ah, tu m’as bouché', 'Bien vu'], gagne: ['Une autre ?'], perd: ['Belle partie, je t’offre un café'] },
@@ -157,17 +157,17 @@ const Qu = {
 };
 /* ---------- passer d'un jeu à l'autre ---------- */
 const ETIQ = { // les réglages communs changent de mots selon le jeu
-  camp: [['Tu joues', ['Les blancs', 'Les noirs', 'Au hasard']], ['Tu commences', ['Oui', 'Non', 'Au hasard']], ['Tu commences', ['Oui', 'Non', 'Au hasard']]], pieces: [['Pièces', ['Classiques', 'Animaux']], ['Pions', ['Classiques', 'Animaux']], ['Jetons', ['Classiques', 'Animaux']]],
-  aide: [['Aide sur l’échiquier', ['Coups possibles', 'Dernier coup', 'Aucune']], ['Aide sur le damier', ['Coups possibles', 'Dernier coup', 'Aucune']], ['Aide sur la grille', ['Où ça tombe', 'Dernier coup', 'Aucune']]], place: [['Disposition', ['Face à face', 'La vue tourne']], ['Disposition', ['Face à face', 'La vue tourne']], ['Disposition', ['Face à face', 'Côte à côte']]], cine: [['Zoom et animation des prises', ['Oui', 'Non']], ['Zoom et animation des prises', ['Oui', 'Non']], ['Zoom sur les quatre alignés', ['Oui', 'Non']]],
+  camp: [['Tu joues', ['Les blancs', 'Les noirs', 'Au hasard']], ['Tu commences', ['Oui', 'Non', 'Au hasard']], ['Tu commences', ['Oui', 'Non', 'Au hasard']], ['Tu commences', ['Oui', 'Non', 'Au hasard']]], pieces: [['Pièces', ['Classiques', 'Animaux']], ['Pions', ['Classiques', 'Animaux']], ['Jetons', ['Classiques', 'Animaux']], ['Pions', ['Classiques', 'Animaux']]],
+  aide: [['Aide sur l’échiquier', ['Coups possibles', 'Dernier coup', 'Aucune']], ['Aide sur le damier', ['Coups possibles', 'Dernier coup', 'Aucune']], ['Aide sur la grille', ['Où ça tombe', 'Dernier coup', 'Aucune']], ['Aide sur le plateau', ['Coups possibles', 'Dernier coup', 'Aucune']]], place: [['Disposition', ['Face à face', 'La vue tourne']], ['Disposition', ['Face à face', 'La vue tourne']], ['Disposition', ['Face à face', 'Côte à côte']], ['Disposition', ['Face à face', 'La vue tourne']]], cine: [['Zoom et animation des prises', ['Oui', 'Non']], ['Zoom et animation des prises', ['Oui', 'Non']], ['Zoom sur les quatre alignés', ['Oui', 'Non']], ['Zoom', ['Oui', 'Non']]],
 };
 const TEINTES = [['#e9cf9c', '#2a1812'], ['#fbd366', '#bf2c26']];
 const tailler = () => Object.assign(HAUT, HAUTS[dames() ? 'dames' : table.jeu() === 'animaux' ? 'animaux' : 'echecs']); // la girafe est plus haute qu'une tour classique
 function poserJeu(anime) {
-  const q = quatre(), k = JEUX.indexOf(cfg.jeu), D = dames(), jeter = () => { for (const v of vis) { table.jeter(v); if (v.r) v.r.dispose(); if (v.f) v.f.dispose(); } vis.length = 0; ficher(null); }; if (q) Qu.bati(); Qu.finFilm(); table.ech.setEnabled(!q); table.tapis.setEnabled(!q); if (Qu.G) { Qu.G.root.setEnabled(q); Qu.lacher(); Qu.fete = null; Qu.eteindre(); }
-  if (poserJeu.der !== cfg.jeu) { poserJeu.der = cfg.jeu; jeter(); Object.assign(PIED, PIEDS[D ? 'dames' : 'echecs']); for (const n in table.marques) for (const m of table.marques[n]) m.scaling.setAll(D ? CD / CASE * (n === 'prise' ? 1.16 : n === 'point' ? 1.15 : 1) : 1); }
-  if (D) { Da.bati(); table.plateau(Da.T); } else { table.plateau(null); if (!q && !table.choisir(cfg.pieces) && table.jeu() !== cfg.pieces) table.choisir('staunton'); } tailler();
+  const q = quatre(), k = JEUX.indexOf(cfg.jeu), D = dames(), jeter = () => { for (const v of vis) { table.jeter(v); if (v.r) v.r.dispose(); if (v.f) v.f.dispose(); } vis.length = 0; ficher(null); }; if (q) Qu.bati(); Qu.finFilm(); if (chicane()) Ch.bati(); Ch.visible(chicane()); if (Ch.root) Ch.lacher(); table.ech.setEnabled(!q); table.tapis.setEnabled(!q); if (Qu.G) { Qu.G.root.setEnabled(q); Qu.lacher(); Qu.fete = null; Qu.eteindre(); }
+  if (poserJeu.der !== cfg.jeu) { poserJeu.der = cfg.jeu; jeter(); Object.assign(PIED, PIEDS[D ? 'dames' : 'echecs']); for (const n in table.marques) for (const m of table.marques[n]) m.scaling.setAll(D ? CD / CASE * (n === 'prise' ? 1.16 : n === 'point' ? 1.15 : 1) : chicane() ? CC / CASE * (n === 'point' ? 1.2 : 0.98) : 1); }
+  if (D) { Da.bati(); table.plateau(Da.T); } else { table.plateau(null); if (!q && !chicane() && !table.choisir(cfg.pieces) && table.jeu() !== cfg.pieces) table.choisir('staunton'); } tailler();
   if (q) { Qu.habiller(); if (anime && !CALME.matches) { table.freeze(false); Qu.entree = { t: 0 }; } }
-  for (const o of OPTIONS) if (ETIQ[o.k]) { const [l, L] = ETIQ[o.k][k]; o.label = l; o.v.forEach((v, i) => { v[1] = L[i]; }); } teinter(); document.body.classList.toggle('quatre', q); canvas.setAttribute('aria-label', ['Échiquier en 3D', 'Damier en 3D', 'Grille de quatre à la suite en 3D'][k]);
+  for (const o of OPTIONS) if (ETIQ[o.k]) { const [l, L] = ETIQ[o.k][k]; o.label = l; o.v.forEach((v, i) => { v[1] = L[i]; }); } teinter(); document.body.classList.toggle('quatre', q); canvas.setAttribute('aria-label', ['Échiquier en 3D', 'Damier en 3D', 'Grille de quatre à la suite en 3D', 'Plateau de chicane en 3D'][k]);
   panel.m.position.set(0, q ? 0.67 : 0.50, q ? -0.30 : -0.36); panel.m.rotation.x = q ? -0.05 : -0.14; board.m.position.y = q ? 0.475 : 0.235; board.m.position.z = q ? -0.24 : -0.44; board.m.rotation.x = q ? -0.12 : -0.30; vueC.k = ''; dezoomer(); shown = '';
 }
 function changerJeu(k) {

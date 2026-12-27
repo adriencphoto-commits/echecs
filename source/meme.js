@@ -31,7 +31,7 @@ const Loc = {
     const c = this.plat && prise ? prise.v : null; if (c !== this.vu) { for (const v of [this.vu, c]) if (v && vis.includes(v)) montrer(v); this.vu = c; }
   },
   cadrer() {
-    const w = innerWidth, h = innerHeight, key = 'plat' + w + 'x' + h; if (vueC.k === key) return; vueC.k = key; const port = w < h, asp = w / h, tan = Math.tan(cam.fov / 2), X = port ? 0.262 : 0.46, Z = port ? 0.318 : 0.262, mx = 1 - 12 / w, my = 1 - 2 * (port ? 66 : 8) / h, D = Math.max(X / (tan * asp * mx), Z / (tan * my)) + 0.04;
+    const w = innerWidth, h = innerHeight, key = 'plat' + w + 'x' + h + chicane(); if (vueC.k === key) return; vueC.k = key; const port = w < h, asp = w / h, tan = Math.tan(cam.fov / 2), X = port ? 0.262 : 0.46, Z = port ? 0.318 : chicane() ? 0.305 : 0.262, mx = 1 - 12 / w, my = 1 - 2 * (port ? 66 : 8) / h, D = Math.max(X / (tan * asp * mx), Z / (tan * my)) + 0.04;
     vueC.p.set(0, H_TABLE + D, D * 0.012); vueC.c.set(0, H_TABLE, 0);
   },
   // prise à plat : la vue plonge un instant sur la case
@@ -50,5 +50,5 @@ const Loc = {
   arreter() { this.cote = 0; this.n++; this.att = false; this.vir = this.plonge = null; },
   changer(v) { const P = partie; if (!P.local) return; this.arreter(); if (quatre()) { P.local = v === 'face' ? 'face' : 'cote'; this.cote = P.j.trait; shown = ''; return sauver(); } P.local = v; P.camp = v === 'passe' ? P.j.trait : 0; camper(); ranger(true); marquer(); shown = ''; vueC.k = ''; sauver(); },
   cle: () => cfg.jeu + '-partie-meme',
-  mot: () => quatre() ? cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. La grille se tourne vers celui qui joue.' : 'Assis du même côté, vous voyez la grille dans le même sens.' : cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. ' + (dames() ? 'Le damier est vu du dessus.' : 'Les pièces sont dessinées à plat, tournées vers leur joueur.') : 'Après chaque coup, la table tourne vers celui qui doit jouer.',
+  mot: () => quatre() ? cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. La grille se tourne vers celui qui joue.' : 'Assis du même côté, vous voyez la grille dans le même sens.' : cfg.place === 'face' ? 'Posez le téléphone à plat entre vous. ' + (dames() ? 'Le damier est vu du dessus.' : chicane() ? 'Le plateau est vu du dessus, chacun a ses barrières devant lui.' : 'Les pièces sont dessinées à plat, tournées vers leur joueur.') : 'Après chaque coup, la table tourne vers celui qui doit jouer.',
 };
