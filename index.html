@@ -1212,7 +1212,7 @@ class Son {
     this.out = c.createDynamicsCompressor(); this.out.connect(c.destination); const n = c.sampleRate, b = this.noise = c.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
   }
   /* sons enregistrés du dossier sons/ (créés avec ElevenLabs) ; si un fichier manque, le son synthétisé joue à sa place */
-  charger() { this.e = {}; for (const n of [...CRIS.slice(1), 'gagne', 'perdu']) fetch('sons/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => b && this.ctx.decodeAudioData(b)).then(b => { if (b) { this.e[n] = b; if (this.charge) this.charge(n); } }).catch(() => { }); }
+  charger() { this.e = {}; for (const n of [...CRIS.slice(1), 'gagne', 'perdu', 'salle-bravo', 'salle-explose', 'salle-oh', 'salle-rires', 'joie', 'contre']) fetch('sons/' + n + '.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => b && this.ctx.decodeAudioData(b)).then(b => { if (b) { this.e[n] = b; if (this.charge) this.charge(n); } }).catch(() => { }); }
   jouer(n, o, g = 1, r = 1) { const b = this.e[n], c = this.ctx; if (!b) return false; const s = c.createBufferSource(), a = c.createGain(); s.buffer = b; s.playbackRate.value = r; a.gain.value = g; s.connect(a).connect(o); s.start(); return true; }
   get ok() { return this.ctx && this.on; }
   lieu(v) { const p = this.ctx.createPanner(); p.panningModel = 'equalpower'; p.refDistance = 0.8; p.rolloffFactor = 0.7; if (p.positionX) { p.positionX.value = v.x; p.positionY.value = v.y; p.positionZ.value = v.z; } else p.setPosition(v.x, v.y, v.z); p.connect(this.out); setTimeout(() => p.disconnect(), 4000); return p; }
@@ -1220,17 +1220,18 @@ class Son {
   tone(dst, f, dur, g, type = 'sine', f1, delay = 0) { const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), a = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur); a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + 0.002); a.gain.exponentialRampToValueAtTime(1e-4, t + dur); o.connect(a).connect(dst); o.start(t); o.stop(t + dur + 0.02); }
   burst(dst, f, q, dur, g, delay = 0) { const c = this.ctx, t = c.currentTime + delay, s = c.createBufferSource(), b = c.createBiquadFilter(), a = c.createGain(); s.buffer = this.noise; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + 0.0015); a.gain.exponentialRampToValueAtTime(1e-4, t + dur); s.connect(b).connect(a).connect(dst); s.start(t, Math.random() * 0.8); s.stop(t + dur + 0.02); }
   pose(v, poids = 1, fort = 1, delay = 0) { // feutre et bois plein : un « toc » mat, plus grave pour les grosses pièces
-    if (!this.ok) return; const p = this.lieu(v), r = (0.95 + Math.random() * 0.1) / (0.8 + poids * 0.25); this.tone(p, 330 * r, 0.075, 0.55 * fort, 'triangle', 185 * r, delay); this.tone(p, 790 * r, 0.03, 0.16 * fort, 'sine', 560, delay); this.burst(p, 1350 * r, 0.8, 0.028, 0.75 * fort, delay); this.burst(p, 300, 0.7, 0.07, 0.4 * fort, delay);
+    if (!this.ok) return; if (this.e.pose) { setTimeout(() => this.jouer('pose', this.lieu(v), fort, (0.95 + Math.random() * 0.1) * 1.2 / (0.95 + poids * 0.25)), delay * 1000); return; } const p = this.lieu(v), r = (0.95 + Math.random() * 0.1) / (0.8 + poids * 0.25); this.tone(p, 330 * r, 0.075, 0.55 * fort, 'triangle', 185 * r, delay); this.tone(p, 790 * r, 0.03, 0.16 * fort, 'sine', 560, delay); this.burst(p, 1350 * r, 0.8, 0.028, 0.75 * fort, delay); this.burst(p, 300, 0.7, 0.07, 0.4 * fort, delay);
   }
-  prise(v, w) { this.pose(v, 1.2, 1.15); this.pose(w || v, 0.8, 0.5, 0.42); }
+  prise(v, w) { if (!this.ok || !this.jouer('prise', this.lieu(v), 1, 0.95 + Math.random() * 0.1)) this.pose(v, 1.2, 1.15); this.pose(w || v, 0.8, 0.5, 0.42); }
   leve(v) { if (this.ok) this.burst(this.lieu(v), 2400, 0.7, 0.05, 0.10); }
+  vidage(v) { if (this.ok && !this.jouer('vidage', this.lieu(v), 1)) this.clac(v); }
   clac(v) { if (!this.ok) return; const p = this.lieu(v); this.burst(p, 2900, 1.4, 0.02, 0.6); this.tone(p, 1250, 0.03, 0.18, 'triangle', 800); this.burst(p, 1500, 1, 0.03, 0.4, 0.045); }
   tac(v, haut) { if (this.ok) this.burst(this.lieu(v), haut ? 3900 : 3300, 6, 0.018, 0.10); }
   cloche(v) { if (!this.ok) return; const p = this.lieu(v); this.burst(p, 3000, 1, 0.012, 0.4); for (const [f, a, d] of [[2093, 0.22, 1.9], [2101, 0.14, 1.7], [4310, 0.10, 1.1], [6580, 0.06, 0.6], [1046, 0.05, 0.9]]) this.tone(p, f, d, a); }
   echec(v) { if (!this.ok) return; const p = this.lieu(v); this.tone(p, 587, 0.22, 0.13, 'triangle'); this.tone(p, 698, 0.32, 0.13, 'triangle', 0, 0.11); }
   roi(v) { if (!this.ok) return; const p = this.lieu(v); for (const [d, g] of [[0, 1], [0.13, 0.45], [0.21, 0.22], [0.27, 0.1]]) { this.tone(p, 260, 0.09, 0.6 * g, 'triangle', 150, d); this.burst(p, 1100, 0.7, 0.04, 0.8 * g, d); } }
   jeton(v, fort = 1, h = 0) { // bakélite sur laiton, plus clair quand la colonne est haute
-    if (!this.ok) return; const p = this.lieu(v), r = (0.96 + Math.random() * 0.08) * (1 + h * 0.05); this.burst(p, 3100 * r, 1.6, 0.018, 0.55 * fort); this.tone(p, 1480 * r, 0.05, 0.20 * fort, 'triangle', 1120 * r); this.tone(p, 2750 * r, 0.09, 0.05 * fort, 'sine'); this.burst(p, 420, 0.8, 0.06, 0.45 * fort);
+    if (!this.ok) return; const p = this.lieu(v), r = (0.96 + Math.random() * 0.08) * (1 + h * 0.05); if (this.jouer('jeton', p, fort, r)) return; this.burst(p, 3100 * r, 1.6, 0.018, 0.55 * fort); this.tone(p, 1480 * r, 0.05, 0.20 * fort, 'triangle', 1120 * r); this.tone(p, 2750 * r, 0.09, 0.05 * fort, 'sine'); this.burst(p, 420, 0.8, 0.06, 0.45 * fort);
   }
   note(i) { if (this.ok) { const f = [523, 659, 784, 1047, 1175, 1319, 1568][i] || 1568; this.tone(this.out, f, 0.55, 0.12, 'triangle'); this.tone(this.out, f * 2, 0.3, 0.04, 'sine'); } }
   tick(hi) { if (this.ok) this.tone(this.out, hi ? 1180 : 820, 0.05, 0.06, 'triangle'); }
@@ -1254,7 +1255,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202612270622' || 1, KEEP = 180000;
+const VERSION = +'202612271005' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
@@ -1509,7 +1510,7 @@ const Qu = {
   // on tire la barre : tout tombe sur le socle, roule, et retourne au porte-jetons
   vider(L) {
     this.vide = 1.9; for (const t of L) { const s = t.camp === partie.camp ? 1 : -1, r = this.rail(t), k = 0.18 + (t.y - GY) * 0.35 + Math.random() * 0.05; t.sortie = false; t.tenu = ''; t.vr = (Math.random() - 0.5) * 9; const y = 0.0155 + RJ * 0.5; t.q = [{ x: t.x, y: t.y, z: 0, ry: 0, d: 0.01, delai: k }, { chute: true, x: t.x, y, sourd: true, fuite: s }, { ...r, d: 0.34 + Math.random() * 0.12, h: 0.045 + Math.random() * 0.04, delai: Math.random() * 0.25, fin: () => { if (Math.random() < 0.5) snd.jeton(this.monde(t), 0.3); } }]; }
-    if (state !== 'accueil') snd.clac(V(GL / 2, GY, 0));
+    if (state !== 'accueil') snd.vidage(V(GL / 2, GY, 0));
   },
 
   /* ---------- jouer ---------- */
@@ -1935,6 +1936,70 @@ function MenuCasque(o) {
 }
 
 /* ============================================================
+   VERDICT : la fin de partie change selon le match (serré, large,
+   remontée, record…). Le même mot ne revient pas tout de suite,
+   même d'un jeu à l'autre.
+   ============================================================ */
+const Verdict = {
+  r: null, pire: [0, 0],
+  MOTS: [
+    { // gagné
+      normal: ['Gagné !', 'Victoire !', 'Belle partie !', 'C’est dans la poche !', 'Et voilà !'],
+      serre: ['Sur le fil !', 'Gagné d’un souffle !', 'Quel suspense !', 'De justesse !'],
+      large: ['Sans discussion !', 'Quelle leçon !', 'Haut la main !', 'Intouchable !'],
+      remonte: ['Quelle remontée !', 'Renversant !', 'Revenu de loin !'],
+      longue: ['Quelle bataille !', 'De haute lutte !', 'Gagné à l’usure !'],
+      record: ['Nouveau record !', 'Record battu !', 'Du jamais vu !'],
+    },
+    { // perdu
+      normal: ['Perdu', 'Pas cette fois', 'Raté pour cette fois', 'Partie perdue'],
+      serre: ['Perdu d’un souffle', 'Si près du but', 'À un rien près', 'Ça se joue à rien'],
+      large: ['Rude leçon', 'Sévère', 'Journée sans', 'On oublie vite'],
+      remonte: ['Rattrapé', 'Ça t’a échappé', 'Tu la tenais'],
+      longue: ['Perdu à l’usure', 'Belle résistance', 'Tu as tout tenté'],
+    },
+  ],
+  // ce que dit l'adversaire : [il a perdu, il a gagné]
+  DITS: {
+    neutre: [{ normal: ['Belle partie, je t’offre un café', 'Bien joué', 'Tu m’as eu'], serre: ['À un rien près', 'J’y ai cru jusqu’au bout'], large: ['Je n’ai rien vu passer', 'Tu joues tous les jours ?'], remonte: ['Je pensais avoir gagné, moi', 'Je me suis endormi'] }, { normal: ['Une autre ?', 'Bonne partie', 'On remet ça ?'], serre: ['J’ai eu chaud', 'Tu méritais mieux'], large: ['Tu t’échauffais, non ?', 'La prochaine sera la bonne'], remonte: ['Il ne faut jamais me laisser revenir', 'J’ai eu de la chance'] }],
+    gege: [{ normal: ['J’ai tout donné', 'Allez, revanche', 'Mouais, un coup de bol'], serre: ['Oh, si près !', 'C’est la table qui penche'], large: ['Fallait que je m’échauffe', 'Bon, on dit que ça comptait pas'], remonte: ['Je t’ai laissé revenir, par politesse', 'J’ai fêté ça trop tôt'] }, { normal: ['Qui ne tente rien…', 'Et paf !', 'C’est ma tournée !'], serre: ['Ouh, j’ai transpiré', 'Au culot, toujours au culot'], large: ['T’as rien vu, hein ?', 'Je joue de l’autre main, la prochaine ?'], remonte: ['Jamais enterré, le Gégé !', 'Tu fêtais déjà, avoue'] }],
+    mado: [{ normal: ['Bien joué, petit', 'Tu as bien appris', 'Je te la laisse'], serre: ['Un cheveu, mon petit', 'Tu m’as fait peur'], large: ['Eh bien, tu as mangé quoi ?', 'Je vais nettoyer mes lunettes'], remonte: ['Tu ne lâches rien, c’est bien', 'J’ai compté trop vite'] }, { normal: ['Rien ne presse, tu vois', 'La patience, mon petit', 'Encore une ?'], serre: ['C’était moins une', 'Tu te rapproches, petit'], large: ['Va boire un peu d’eau', 'Je t’attendais là'], remonte: ['Le match dure jusqu’à la fin', 'Tu vois, rien n’est joué'] }],
+    nino: [{ normal: ['Pas mal du tout', 'Je note', 'La prochaine est pour moi'], serre: ['Un détail, ça se joue à un détail', 'J’avais tout calculé. Presque'], large: ['Je faisais un test', 'On ne le raconte à personne'], remonte: ['Je t’ai cru fini', 'Joli retour, je dois dire'] }, { normal: ['Tout en finesse', 'Joli, non ?', 'Comme prévu'], serre: ['Je voulais du suspense', 'J’ai tremblé, un peu'], large: ['Tu regardais où ?', 'Je peux jouer les yeux fermés'], remonte: ['C’était un piège', 'Je te laissais prendre confiance'] }],
+    lulu: [{ normal: ['Profite, c’est offert', 'Oh, on se réveille', 'Bon, celle-là est pour toi'], serre: ['Ça, je le mets sur ta note', 'À un verre près'], large: ['Et moi qui te croyais client', 'Je retourne à mon comptoir'], remonte: ['J’ai eu le dos tourné une minute', 'Je servais, ça compte pas'] }, { normal: ['C’est ma table, chéri', 'Je te la mets sur ta note ?', 'Suivant !'], serre: ['T’as failli boire gratis', 'J’ai failli lâcher mon torchon'], large: ['Va t’asseoir, je t’apporte un verre', 'Je ferme, là, non ?'], remonte: ['Le dernier service, c’est moi', 'On ne vend pas la peau de Lulu'] }],
+    adrien: [{ normal: ['J’ai pas bu mon café, ça compte pas', 'On se cale un call après la réu ?', 'Je prends l’action de m’entraîner'], serre: ['À un pixel près', 'C’est la latence'], large: ['Je vais couper ma caméra', 'On va dire que c’était une bêta'], remonte: ['J’avais déjà écrit le compte rendu', 'Régression en production'] }, { normal: ['Formé à la Villette', 'Je m’entraîne en VR, moi', 'À date, je domine'], serre: ['Livré juste avant la deadline', 'C’était dans le planning'], large: ['Je t’envoie le replay ?', 'Un café, et je recommence'], remonte: ['J’ai corrigé le bug à la mi-temps', 'Version deux, tout de suite mieux'] }],
+    andrea: [{ normal: ['Digne d’un bon nanar', 'Attends, je finis mon café', 'Mal écrit, cette fin'], serre: ['Quel scénario, quand même', 'Coupé au montage'], large: ['Je demande un remake', 'Plus long que le Seigneur des Anneaux, ce match'], remonte: ['Le méchant revient toujours', 'Je ne l’avais pas vu venir, ce rebondissement'] }, { normal: ['Mieux écrit qu’un nanar', 'La Villette, école de la vie', 'Générique !'], serre: ['Du grand cinéma', 'J’ai gardé le suspense'], large: ['Un court métrage, ce match', 'Tu étais figurant ?'], remonte: ['Le retour du héros', 'Tout est dans le dernier acte'] }],
+  },
+  // la réaction autour de la table : [son, volume, vitesse], plusieurs possibles
+  SALLE: [
+    { normal: [[['joie', 1], ['salle-bravo', 0.7]], [['salle-bravo', 1]], [['joie', 0.9, 1.05], ['joie', 0.7, 0.92]]], serre: [[['salle-explose', 1.1]], [['salle-explose', 1], ['salle-bravo', 0.7]]], large: [[['salle-bravo', 1], ['salle-rires', 0.7]], [['joie', 1], ['salle-rires', 0.7]]] },
+    { normal: [[['contre', 0.8]], [['salle-bravo', 0.55, 0.96]]], serre: [[['salle-oh', 1]], [['salle-oh', 0.9, 0.95], ['salle-bravo', 0.5]]], large: [[['salle-rires', 0.9]], [['contre', 0.8], ['salle-rires', 0.6]]] },
+  ],
+  raz() { this.pire = [0, 0]; this.r = null; },
+  suivre(moi, lui) { if (!moi && !lui) return; this.pire = [Math.max(this.pire[0], lui - moi), Math.max(this.pire[1], moi - lui)]; }, // plus gros retard de chacun
+  // au hasard, sans reprendre les derniers tirages
+  tirer(k, L) {
+    if (!L || !L.length) return ''; let m = this.m; if (!m) { try { m = JSON.parse(localStorage.getItem('ludaro-verdicts')); } catch (e) { } m = this.m = m && typeof m === 'object' ? m : {}; }
+    const vus = (Array.isArray(m[k]) ? m[k] : []).slice(-Math.min(3, L.length - 1) || L.length), pris = L.length > 1 ? L.map((_, i) => i).filter(i => !vus.includes(i)) : [0], i = pris[Math.floor(Math.random() * pris.length)];
+    m[k] = [...vus, i].slice(-3); try { localStorage.setItem('ludaro-verdicts', JSON.stringify(m)); } catch (e) { } return L[i];
+  },
+  // d : 0 gagné, 1 perdu ; moi, lui : le score ; genre : imposé quand il n'y a pas de score
+  rendre({ d, moi, lui, genre, style, dits, mots, sansDit, nom }) {
+    const score = Number.isFinite(moi) && Number.isFinite(lui), a = Math.max(moi, lui), b = Math.min(moi, lui), p = this.pire[d]; // p : le retard qu'avait le vainqueur
+    const g = genre || (!score || a <= b ? 'normal' : p >= Math.max(2, a * 0.3) ? 'remonte' : a - b <= Math.max(1, a * 0.12) ? 'serre' : b <= a * 0.35 ? 'large' : 'normal');
+    const D = dits || (this.DITS[style] || [])[d], pers = D && !sansDit ? this.tirer('d' + d + g + (style || ''), D[g] || D[g === 'longue' ? 'serre' : 'normal'] || D.normal) : '';
+    const phrase = !score || genre ? '' : g === 'remonte' ? d ? `Tu menais de ${p}, et puis plus rien.` : `Mené de ${p}, tu as tout repris.` : g === 'serre' ? d ? `${moi} à ${lui}, il a manqué si peu.` : `${moi} à ${lui}, il ne fallait pas trembler.` : g === 'large' ? d ? `${moi} à ${lui}, la revanche s’impose.` : `${moi} à ${lui}, sans trembler.` : '';
+    return this.r = { d, g, mot: this.tirer('m' + d + g, mots || this.MOTS[d][g] || this.MOTS[d].normal), dit: pers, cite: pers ? `« ${pers} »` : '', phrase, sous: phrase && (!pers || Math.random() < 0.4) ? phrase : pers ? (nom ? nom + ' : ' : '') + `« ${pers} »` : '' };
+  },
+  // f prêt à l'emploi pour un son { e, ctx, jouer }
+  par(snd, sortie, k = 1) { return (n, v, x, d) => { if (!snd.e || !snd.e[n]) return false; setTimeout(() => snd.jouer(n, sortie(), v * k, x), d * 1000); return true; }; },
+  // joue la réaction ; f(son, volume, vitesse, délai) rend false si le fichier manque
+  salle(f, table) {
+    const r = this.r; if (!r) return false; const S = (table || this.SALLE)[r.d], g = { remonte: 'serre', longue: 'serre', record: 'serre' }[r.g] || r.g; let ok = false;
+    this.tirer('s' + r.d + g, S[g] || S.normal).forEach(([n, v, x = 1], i) => { if (f(n, v, x * (0.97 + Math.random() * 0.06), i * 0.55)) ok = true; }); return ok;
+  },
+};
+
+/* ============================================================
    JEU : réglages, partie, pièces, menus, manettes et mains en AR,
    souris et doigt sans casque.
    ============================================================ */
@@ -2190,11 +2255,15 @@ function jouerGant(m) {
   else P.push({ x: x + 0.01, y: EPA + H + 0.05, z: z - 0.03, d: 0.14 }); P.push({ x: 0.10, y: 0.20, z: -0.62, d: 0.42 }); gants.geste(P);
 }
 const RAISON = { bloque: 'plus aucun coup possible', vingtcinq: 'vingt-cinq coups de dames sans prise', finale: 'finale que personne ne peut gagner', aligne: 'quatre à la suite', plein: 'grille pleine', mat: 'échec et mat', pat: 'pat, plus aucun coup possible', materiel: 'plus assez de pièces pour mater', cinquante: 'cinquante coups sans prise ni pion', repetition: 'trois fois la même position', temps: 'temps écoulé', abandon: 'abandon', accord: 'd’un commun accord' };
+// sans score, la longueur de la partie donne le ton
+const genreFin = f => { const n = partie.coups.length, [c, l] = quatre() ? [15, 34] : dames() ? [50, 110] : [40, 100]; return !gagnee(f) ? 'normal' : n <= c ? 'large' : n >= l ? 'longue' : 'normal'; };
+const QUATRE = [['Quatre, gagné !', 'Quatre à la suite !', 'Et de quatre !', 'Bien alignés !'], ['Quatre, perdu', 'Quatre pour l’autre', 'Tu ne l’as pas vu']];
 function finir(raison, gagnant) {
   const P = partie; if (P.etat !== 'jeu') return; P.etat = 'fini'; P.raison = raison; P.gagnant = gagnant; over = gagnant < 0 ? 2 : P.local ? gagnant : gagnant === P.camp ? 0 : 1; cerveau.annuler(); penser.pret = null; lacherTout(); fermerChoix(); for (const v of vis) if (v.tenu) { v.tenu = ''; gants.arreter(); if (v.sq >= 0) reposer(v); } garde(CLE(), null); if (quatre()) Qu.finir(raison); const id = P.local ? 'meme' + cfg.jeu : net.on ? 'duo' + net.code : cfg.style + cfg.level + cfg.jeu; if (carnet.table !== id) { carnet.table = id; carnet.manches = [0, 0]; } if (over < 2) carnet.manches[over]++; else { carnet.manches[0] += 0.5; carnet.manches[1] += 0.5; }
   if (over < 2) { const r = vis.find(v => v.type === 6 && v.noir === (gagnant ^ 1)); if (r) setTimeout(() => { if (P.etat === 'fini' && r.sq >= 0) { r.a = null; r.tombe = 1e-3; r.cote = Math.random() < 0.5 ? -1 : 1; setTimeout(() => snd.roi(monde(r)), 330); } }, 650); }
+  Verdict.raz(); if (over < 2) { Verdict.rendre({ d: P.local ? 0 : over, genre: genreFin(raison), style: cfg.style, sansDit: net.on || P.local, nom: who(), mots: raison === 'aligne' ? QUATRE[over] : null }); setTimeout(() => { if (snd.ok) Verdict.salle(Verdict.par(snd, () => snd.out, 0.5)); }, 900); }
   if (P.local) { say(raison === 'mat' ? 'Échec et mat' : over === 2 ? 'Partie nulle' : raison === 'aligne' ? 'Quatre !' : 'C’est fini', over === 2 ? RAISON[raison] : lesCamp(gagnant) + ' gagnent' + (raison === 'mat' || raison === 'aligne' ? '' : ', ' + RAISON[raison]), 3); }
-  else say(raison === 'mat' ? 'Échec et mat' : raison === 'aligne' ? over === 0 ? 'Quatre, gagné !' : 'Quatre, perdu' : over === 2 ? 'Partie nulle' : over === 0 ? 'Gagné !' : 'Perdu', over === 2 || !gagnee(raison) ? RAISON[raison] : replique(over === 0 ? 'perd' : 'gagne', 1), 3, over === 1 ? COL.rose : COL.mint); snd.final(P.local && over < 2 ? 0 : over); pulseAll(0.6, 150); marquer(); drawDom(); if (net.on) net.save();
+  else say(raison === 'mat' ? 'Échec et mat' : over === 2 ? 'Partie nulle' : Verdict.r.mot, over === 2 || !gagnee(raison) ? RAISON[raison] : Verdict.r.cite, 3, over === 1 ? COL.rose : COL.mint); snd.final(P.local && over < 2 ? 0 : over); pulseAll(0.6, 150); marquer(); drawDom(); if (net.on) net.save();
   if (over < 2) setTimeout(() => { if (P.etat === 'fini') feter(gagnant); }, 900); revue.analyser(); clearTimeout(finir.h); finir.h = setTimeout(() => { Qu.finFilm(); if (state === 'jeu' && P.etat === 'fini') toMenu(); }, raison === 'aligne' ? 4600 : 3200);
 }
 function defaire() { // solo : revient à mon dernier choix
@@ -2659,8 +2728,8 @@ const segment = o => `<fieldset><legend>${o.label}</legend><div>${o.v.map((v, i)
 function drawDom() {
   if (typeof arOk === 'undefined') return; const e = ecran(), menu = state === 'menu', opt = k => OPTIONS.find(o => o.k === k), vif = partie.etat === 'jeu', fini = partie.etat === 'fini'; document.body.dataset.etat = state; if (drawDom.v !== e + state) { drawDom.v = e + state; $('menu').scrollTop = 0; } $('menu').inert = !!choix; for (const q of document.querySelectorAll('#menu section')) q.hidden = !q.dataset.v.split(' ').includes(e);
   if (e === 'duo' && !fini) $('fin').hidden = true; $('bilan').hidden = !fini; $('stats').innerHTML = fini ? bilan().map(q => `<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('') : ''; $('revoir').hidden = !(fini && revue.data);
-  const loc = partie.local, fin = over !== null ? loc && over < 2 ? lesCamp(over) + ' gagnent' : ['Gagné !', 'Perdu', 'Partie nulle'][over] : ''; document.body.classList.toggle('local', !!loc); $('titre').textContent = e === 'reglages' ? 'Réglages' : e === 'meme' ? 'Même écran' : e === 'solo' ? 'Jouer seul' : e === 'duo' ? (net.on ? fin || (vif ? 'Pause' : 'Table ' + net.code) : 'Jouer à deux') : e === 'pause' ? fin || 'Pause' : e === 'accueil' && !ENTREE ? 'Le Guéridon' : nomJeu(); document.title = (ENTREE ? nomJeu() : 'Le Guéridon') + ' AR · sons elevenlabs.io'; $('jeux').hidden = !!ENTREE || !(e === 'accueil' || (e === 'duo' && net.on && net.host && !vif)); for (const [i, k] of JEUX.entries()) $('o-jeu-' + i).setAttribute('aria-pressed', cfg.jeu === k);
-  const n = partie.san.length; $('sous').textContent = e === 'accueil' ? (arOk ? 'Assieds-toi, la table arrive devant toi.' : window.isSecureContext ? 'Pour jouer en AR, ouvre cette page dans un casque Quest.' : 'L’AR demande une adresse en https.') : e === 'duo' && !net.on && !net.status ? 'Côte à côte, ou chacun chez soi.' : e === 'meme' ? Loc.mot() : loc && e === 'pause' && vif ? `Au tour des ${nomCamp(partie.j.trait).toLowerCase()}.` + (n ? ` Dernier coup : ${partie.san[n - 1]}` : '') : e === 'pause' && vif ? (n ? `Contre ${who()}. Dernier coup : ${partie.san[n - 1]}` : `Contre ${who()}.`) : ''; $('sous').hidden = !$('sous').textContent;
+  const loc = partie.local, fin = over !== null ? loc && over < 2 ? lesCamp(over) + ' gagnent' : over < 2 && Verdict.r ? Verdict.r.mot : ['Gagné !', 'Perdu', 'Partie nulle'][over] : ''; document.body.classList.toggle('local', !!loc); $('titre').textContent = e === 'reglages' ? 'Réglages' : e === 'meme' ? 'Même écran' : e === 'solo' ? 'Jouer seul' : e === 'duo' ? (net.on ? fin || (vif ? 'Pause' : 'Table ' + net.code) : 'Jouer à deux') : e === 'pause' ? fin || 'Pause' : e === 'accueil' && !ENTREE ? 'Le Guéridon' : nomJeu(); document.title = (ENTREE ? nomJeu() : 'Le Guéridon') + ' AR · sons elevenlabs.io'; $('jeux').hidden = !!ENTREE || !(e === 'accueil' || (e === 'duo' && net.on && net.host && !vif)); for (const [i, k] of JEUX.entries()) $('o-jeu-' + i).setAttribute('aria-pressed', cfg.jeu === k);
+  const n = partie.san.length; $('sous').textContent = e === 'accueil' ? (arOk ? 'Assieds-toi, la table arrive devant toi.' : window.isSecureContext ? 'Pour jouer en AR, ouvre cette page dans un casque Quest.' : 'L’AR demande une adresse en https.') : e === 'duo' && !net.on && !net.status ? 'Côte à côte, ou chacun chez soi.' : e === 'meme' ? Loc.mot() : loc && e === 'pause' && vif ? `Au tour des ${nomCamp(partie.j.trait).toLowerCase()}.` + (n ? ` Dernier coup : ${partie.san[n - 1]}` : '') : e === 'pause' && vif ? (n ? `Contre ${who()}. Dernier coup : ${partie.san[n - 1]}` : `Contre ${who()}.`) : fin && !loc && Verdict.r && (e === 'pause' || e === 'duo') ? Verdict.r.sous : ''; $('sous').hidden = !$('sous').textContent;
   $('arriere').hidden = !(e === 'reglages' || (!net.on && !menu && (e === 'solo' || e === 'duo' || e === 'meme') && !['ouverture', 'attente', 'recherche'].includes(net.status))); const sv = e === 'accueil' && relis(CLE()); $('v-reprise').hidden = !sv; if (sv && sv.coups) $('v-reprise').textContent = `Reprendre contre ${(OPTIONS[1].v.find(v => v[0] === sv.style) || [0, 'Marcel'])[1]}`; $('v-solo').classList.toggle('fort', !sv); $('v-duo').classList.toggle('fort', !sv);
   $('habitues').innerHTML = opt('style').v.map((v, i) => `<button type="button" id="o-style-${i}" aria-pressed="${cfg.style === v[0]}"><b>${v[1]}</b><span>${v[2]}</span></button>`).join(''); $('v-reprisem').hidden = !(e === 'meme' && relis(Loc.cle())); $('o-meme').innerHTML = e === 'meme' ? ['place', 'pendule'].map(k => segment(opt(k))).join('') : ''; $('o-solo').innerHTML = net.on || e === 'meme' ? '' : ['level', 'camp', 'pendule'].map(k => segment(opt(k))).join(''); $('options').innerHTML = options().filter(o => !o.xr && !['level', 'style', 'camp', 'pendule'].includes(o.k)).map(segment).join(''); duoDom();
   for (const o of OPTIONS) o.v.forEach((v, i) => { const id = `o-${o.k}-${i}`; for (const b of document.querySelectorAll('#' + id)) b.onclick = () => { setOpt(o.k, v[0]); const q = $(id); q && q.focus(); }; });

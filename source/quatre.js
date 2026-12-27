@@ -45,7 +45,7 @@ const Qu = {
   // on tire la barre : tout tombe sur le socle, roule, et retourne au porte-jetons
   vider(L) {
     this.vide = 1.9; for (const t of L) { const s = t.camp === partie.camp ? 1 : -1, r = this.rail(t), k = 0.18 + (t.y - GY) * 0.35 + Math.random() * 0.05; t.sortie = false; t.tenu = ''; t.vr = (Math.random() - 0.5) * 9; const y = 0.0155 + RJ * 0.5; t.q = [{ x: t.x, y: t.y, z: 0, ry: 0, d: 0.01, delai: k }, { chute: true, x: t.x, y, sourd: true, fuite: s }, { ...r, d: 0.34 + Math.random() * 0.12, h: 0.045 + Math.random() * 0.04, delai: Math.random() * 0.25, fin: () => { if (Math.random() < 0.5) snd.jeton(this.monde(t), 0.3); } }]; }
-    if (state !== 'accueil') snd.clac(V(GL / 2, GY, 0));
+    if (state !== 'accueil') snd.vidage(V(GL / 2, GY, 0));
   },
 
   /* ---------- jouer ---------- */
