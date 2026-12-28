@@ -1,5 +1,5 @@
 /* ============================================================
-   À DISTANCE, UN COUP PAR JOUR
+   CHACUN SON TOUR, UN COUP PAR JOUR
    Pas de serveur : toute la partie tient dans un lien envoyé par
    message. Chaque téléphone garde sa copie dans `gueridon-loin`.
    Une partie : { id, jeu, camp, coups, delai (jours), fin (heure
@@ -38,7 +38,7 @@ const Lien = (() => {
 const JOUR = 864e5, NOMS_JEUX = { echecs: 'Échecs', dames: 'Dames', quatre: 'Quatre à la suite', chicane: 'Chicane' }, AUX_JEUX = { echecs: 'aux échecs', dames: 'aux dames', quatre: 'au quatre à la suite', chicane: 'à la chicane' };
 const casqueSeul = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent); // ce mode est fait pour le téléphone
 const Loin = {
-  CLE: 'gueridon-loin', t: 0, montre: false,
+  CLE: 'gueridon-loin', t: 0, montre: false, form: false,
   /* ---------- les parties gardées sur ce téléphone ---------- */
   tout() { const L = relis(this.CLE), now = Date.now(); return (Array.isArray(L) ? L : []).filter(r => r && r.id && NOMS_JEUX[r.jeu] && Array.isArray(r.coups) && !(r.end && r.envoye && now - r.date > 7 * JOUR)); },
   lire(id) { return this.tout().find(r => r.id === id) || null; },
@@ -55,7 +55,7 @@ const Loin = {
     if (!R.envoye) return R.coups.length ? 'Ton coup est à envoyer' : 'Invitation à envoyer';
     if (R.end) return R.end[1] < 0 ? 'Partie nulle' : R.end[1] === R.camp ? 'Gagné' : 'Perdu';
     if (this.aMoi(R)) return !R.fin ? 'À toi de commencer' : this.tard(R) ? 'À toi, délai dépassé' : 'À toi, encore ' + this.duree(R.fin - Date.now());
-    return this.tard(R) ? 'Délai dépassé, à toi de choisir' : 'En attente, encore ' + this.duree(R.fin - Date.now());
+    return this.tard(R) ? 'Délai dépassé, à toi de choisir' : `${this.nom(R)} doit jouer, encore ` + this.duree(R.fin - Date.now());
   },
   temps(c) { const R = this.R; if (!R || partie.etat !== 'jeu' || partie.j.trait !== c) return ''; if (c !== R.camp && !R.envoye) return 'à envoyer'; return R.fin ? this.duree(R.fin - Date.now()) : 'à jouer'; },
   /* ---------- ouvrir, jouer, finir ---------- */
@@ -88,7 +88,7 @@ const Loin = {
   /* ---------- le lien ---------- */
   adresse(R) { return location.href.split(/[?#]/)[0] + '#loin=' + Lien.ecrire(R, Id.moi.nom); },
   async envoyer() {
-    const R = this.R; if (!R) return; const premier = !R.envoye; if (premier && !R.end) R.fin = Date.now() + R.delai * JOUR; const url = this.adresse(R), nj = NOMS_JEUX[R.jeu], text = R.end ? `${nj} : la partie est finie, regarde.` : !R.coups.length ? `${nj} : une partie à distance ? À toi de commencer.` : R.coups.length === 1 ? `${nj} : une partie à distance ? J’ai joué, à toi.` : `${nj} : j’ai joué, à toi. Tu as ${this.duree(R.fin - Date.now())}.`;
+    const R = this.R; if (!R) return; const premier = !R.envoye; if (premier && !R.end) R.fin = Date.now() + R.delai * JOUR; const url = this.adresse(R), nj = NOMS_JEUX[R.jeu], text = R.end ? `${nj} : la partie est finie, regarde.` : !R.coups.length ? `${nj} : une partie, un coup quand tu peux ? À toi de commencer.` : R.coups.length === 1 ? `${nj} : une partie, un coup quand tu peux ? J’ai joué, à toi.` : `${nj} : j’ai joué, à toi. Tu as ${this.duree(R.fin - Date.now())}.`;
     let ok = false, copie = false; if (navigator.share) try { await navigator.share({ text, url }); ok = true; } catch (e) { if (e.name === 'AbortError') { drawDom(); if (premier) this.reveil(); return; } }
     if (!ok) try { await navigator.clipboard.writeText(text + ' ' + url); ok = copie = true; } catch (e) { }
     if (ok) { const Q = this.lire(R.id); if (Q && Q.coups.length === R.coups.length) { Q.fin = R.fin; Q.envoye = true; this.ecrire(Q); } this.montre = true; drawDom(); demander(copie ? 'Lien copié' : 'C’est parti', copie ? 'Colle-le dans un message à ' + this.nom(R, 1) + '.' : R.end ? 'Ton ami verra la fin de la partie.' : `Le lien de réponse arrivera dans vos messages.`, [['Mes parties', () => { vue = 'loin'; home(); }], ['Rester ici', () => drawDom()]]); return; }
@@ -113,10 +113,12 @@ const Loin = {
   /* ---------- le menu ---------- */
   dom(e) {
     document.body.classList.toggle('loin', !!partie.loin);
-    const T = this.tout(), n = T.filter(r => this.aMoi(r) || !r.envoye).length; $('v-loin').hidden = casqueSeul || cadre; $('m-loin').textContent = T.length ? n ? `${n} partie${n > 1 ? 's' : ''} où c’est à toi` : `${T.length} partie${T.length > 1 ? 's' : ''} en cours` : 'un coup par jour, par message'; if (T.length && !n && T.every(r => r.end)) $('m-loin').textContent = 'un coup par jour, par message';
+    const T = this.tout(), n = T.filter(r => this.aMoi(r) || !r.envoye).length; $('v-loin').hidden = casqueSeul || cadre; $('m-loin').textContent = T.length ? n ? `${n} partie${n > 1 ? 's' : ''} où c’est à toi` : `${T.length} partie${T.length > 1 ? 's' : ''} en cours` : 'un coup quand tu peux, par message'; if (T.length && !n && T.every(r => r.end)) $('m-loin').textContent = 'un coup quand tu peux, par message';
+    $('v-loin').classList.toggle('premier', n > 0);
     if (e === 'loin') {
+      const vives = T.some(r => !r.end || !r.envoye); $('l-neuve').hidden = !vives || this.form; $('l-form').hidden = vives && !this.form;
       $('identite-loin').append($('identite')); $('o-loin').innerHTML = ['camp', 'delai'].map(k => segment(OPTIONS.find(o => o.k === k))).join(''); $('l-titre').textContent = 'Nouvelle partie ' + AUX_JEUX[cfg.jeu];
-      const rang = r => r.end ? r.envoye ? 3 : 0 : !r.envoye ? 0 : this.aMoi(r) || this.tard(r) ? 1 : 2; $('l-liste').replaceChildren(...T.sort((a, b) => rang(a) - rang(b) || a.fin - b.fin).map(r => { const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; b.dataset.id = r.id; if (rang(r) < 2) b.className = 'premier'; t.textContent = NOMS_JEUX[r.jeu]; s.textContent = (r.nom ? `Contre ${r.nom}. ` : '') + this.etat(r); b.append(t, s); b.onclick = () => { snd.init(); this.ouvrir(r.id); }; return b; })); $('l-liste').hidden = !T.length;
+      const rang = r => r.end ? r.envoye ? 3 : 0 : !r.envoye ? 0 : this.aMoi(r) || this.tard(r) ? 1 : 2; $('l-liste').replaceChildren(...T.sort((a, b) => rang(a) - rang(b) || a.fin - b.fin).map(r => { const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; b.dataset.id = r.id; if (rang(r) < 2) b.className = 'premier'; t.textContent = NOMS_JEUX[r.jeu]; s.textContent = (r.nom && (this.aMoi(r) || r.end || !r.envoye || this.tard(r)) ? `Contre ${r.nom}. ` : '') + this.etat(r); b.append(t, s); b.onclick = () => { snd.init(); this.ouvrir(r.id); }; return b; })); $('l-liste').hidden = !T.length;
     } else if (e === 'duo') $('identite-duo').append($('identite'));
     const R = this.R, pause = !!R && e === 'pause'; $('l-envoi').hidden = !pause || this.aMoi(R) && !R.end; $('l-oter').hidden = !pause; if (R) { $('l-envoi').textContent = R.envoye ? 'Renvoyer le lien' : !R.coups.length ? 'Envoyer l’invitation' : 'Envoyer mon coup'; if (R.end && !R.envoye) $('l-envoi').textContent = 'Envoyer la fin de partie'; $('l-envoi').classList.toggle('fort', !R.envoye); }
     return pause && !R.envoye;

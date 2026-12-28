@@ -5,9 +5,9 @@ Quatre jeux de bistrot, les échecs, les dames, le quatre à la suite et la chic
 **Jouer : https://adriencphoto-commits.github.io/echecs/**
 
 - Seul contre Marcel, Gégé, Mado ou Nino, sur quatre niveaux
-- À deux en ligne avec un code de six chiffres et la voix
+- En direct à deux, avec un code de six chiffres et la voix
 - À deux sur le même écran, téléphone à plat ou vue qui tourne
-- À distance sur téléphone, 24 h ou 3 jours par coup : toute la partie tient dans un lien envoyé par message, sans serveur (`source/loin.js`)
+- Chacun son tour sur téléphone, 24 h ou 3 jours par coup : toute la partie tient dans un lien envoyé par message, sans serveur (`source/loin.js`)
 - Dames aux règles françaises : 100 cases, prise obligatoire, la plus grosse rafle d'abord, dames volantes
 - Chicane : plateau de 9 cases sur 9, un pion et dix barrières chacun, le premier au bord d'en face gagne
 - Pièces, pions et jetons classiques, ou animaux
