@@ -15,7 +15,7 @@ Quatre jeux de bistrot, les échecs, les dames, le quatre à la suite et la chic
 ## Fichiers
 
 - `index.html` : le jeu complet, en une seule page (c'est elle qui est en ligne)
-- `manifest.webmanifest` et `icones/` : pour installer le jeu sur l'écran d'accueil (pas de mode hors connexion)
+- L'installation sur l'écran d'accueil passe par l'appli Ludaro (dépôt `ludaro`)
 - `version.json` : numéro de version, pour proposer la mise à jour aux joueurs
 - `source/` : le code d'origine, rangé par parties
 - `construire.py` : fabrique `index.html` et `version.json` à partir de `source/` (`python3 construire.py`)
