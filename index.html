@@ -1409,7 +1409,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202612282330' || 1, KEEP = 180000;
+const VERSION = +'202612282338' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
@@ -3220,7 +3220,7 @@ $('ar').onclick = enterAR; $('essai').onclick = () => { if (partie.loin) { const
 $('revoir').onclick = () => revue.ouvrir(0); $('r-av').onclick = () => revue.aller(revue.i - 1); $('r-ap').onclick = () => revue.aller(revue.i + 1); $('r-tour').onclick = () => revue.aller(revue.data.tournant + 1); $('r-fin').onclick = () => revue.terminer(); $('defaire').onclick = defaire; $('souffler').onclick = souffler;
 addEventListener('keydown', e => { if (quatre() && !xrOn && Qu.touche(e)) { e.preventDefault(); return; } if (state === 'revue') { if (e.key === 'ArrowLeft') revue.aller(revue.i - 1); else if (e.key === 'ArrowRight') revue.aller(revue.i + 1); else if (e.key === 'Escape') revue.terminer(); } else if (e.key === 'Escape') { if (!$('guide').hidden) guide(false); else pause(); } });
 let portrait0 = enPortrait(); const recaser = () => { portrait0 = enPortrait(); ranger(true); }; addEventListener('resize', () => { engine.resize(); borner(); if (enPortrait() !== portrait0 && !vis.some(v => v.tenu)) recaser(); }); addEventListener('pagehide', () => { sauver(); });
-(async () => { let ok = false; try { ok = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-ar'); } catch (e) { } arOk = ok; drawDom(); })();
+(async () => { let ok = false; try { ok = !!navigator.xr && !(/Android|iPhone/.test(navigator.userAgent) && /Mobile/.test(navigator.userAgent) && !/Oculus|Quest|Pico/i.test(navigator.userAgent)) && await navigator.xr.isSessionSupported('immersive-ar'); } catch (e) { } arOk = ok; drawDom(); })();
 if (ENTREE) { cfg.jeu = ENTREE; for (const a of document.querySelectorAll('a[href="credits.html"]')) a.href += '#' + ENTREE; }
 poserJeu(); montrerDemo(); if (cfg.pieces !== 'staunton' && echecs()) habiller(); drawDom(); table.freeze(true); startQuality(); engine.runRenderLoop(() => scene.render()); cerveau.lancer();
 if (document.fonts) Promise.all([document.fonts.load('40px "Abril Fatface"'), document.fonts.load('40px Jost'), document.fonts.load('600 40px Jost')]).then(() => { table.lettres(); if (Qu.G) Qu.G.lettres(); Da.lettres(); Ch.lettres(); boardDirty = true; });
