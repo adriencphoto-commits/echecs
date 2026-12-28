@@ -61,7 +61,7 @@ fieldset button[aria-pressed=true]{background:var(--creme);color:#12281e;font-we
 #guide{position:fixed;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;background:var(--vert);border-radius:12px;padding:20px 20px 16px;box-shadow:0 18px 50px rgba(0,0,0,.6)}#guide h2{font-size:32px;margin-bottom:8px}#guide table{width:100%;border-collapse:collapse}#guide th{font-weight:400;color:var(--doux);text-align:left;padding:4px 6px}#guide td{padding:7px 6px;border-top:1px solid var(--filet);line-height:1.2}#guide td:first-child{font-weight:600;white-space:nowrap}#guide td svg{width:30px;height:30px;vertical-align:middle;margin-right:9px;color:var(--laiton)}#guide .fort{width:100%;margin-top:14px}.guide #menu,.guide #fiche,.question #fiche{display:none!important}#jeu button{pointer-events:auto;background:var(--vert);width:46px;padding:0;display:grid;place-items:center}#jeu svg{width:20px;height:20px}#jeu button:disabled{opacity:.45;cursor:default}
 #micro[aria-pressed=true]{background:var(--creme);color:#12281e}#micro[aria-pressed=true] .barre{display:none}#b-micro[aria-pressed=true]{background:var(--creme);color:#12281e}#maj{margin-top:12px;width:100%;border-color:var(--laiton);color:var(--laiton)}
 #choix,#revue{position:fixed;z-index:3;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));width:min(470px,calc(100vw - 24px));background:var(--vert);border-radius:10px;padding:14px 16px;box-shadow:0 8px 34px rgba(0,0,0,.55)}#choix h2{font-size:25px}#choix p{color:var(--doux);margin-top:4px}[data-etat=menu] #choix{bottom:calc(20px + env(safe-area-inset-bottom))}#choix div{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:12px}#choix button{padding:8px 4px}
-#revue{bottom:calc(12px + env(safe-area-inset-bottom))}#revue>div{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;text-align:center}#revue b{font:400 25px/1.15 "Abril Fatface",Didot,Georgia,serif;display:block}#revue p{color:var(--doux);min-height:2.8em;line-height:1.4}#revue button{padding:6px 10px}#revue .fil{grid-template-columns:1fr 1fr;margin-top:8px}#r-jauge{height:8px;border-radius:4px;background:var(--ebene);overflow:hidden;margin-bottom:10px;border:1px solid var(--filet)}#r-jauge i{display:block;height:100%;width:50%;background:var(--buis);transition:width .25s}
+[data-etat=jeu].loin #choix{bottom:calc(12px + env(safe-area-inset-bottom))}#revue{bottom:calc(12px + env(safe-area-inset-bottom))}#revue>div{display:grid;grid-template-columns:52px 1fr 52px;gap:10px;align-items:center;text-align:center}#revue b{font:400 25px/1.15 "Abril Fatface",Didot,Georgia,serif;display:block}#revue p{color:var(--doux);min-height:2.8em;line-height:1.4}#revue button{padding:6px 10px}#revue .fil{grid-template-columns:1fr 1fr;margin-top:8px}#r-jauge{height:8px;border-radius:4px;background:var(--ebene);overflow:hidden;margin-bottom:10px;border:1px solid var(--filet)}#r-jauge i{display:block;height:100%;width:50%;background:var(--buis);transition:width .25s}
 #annonce,#annonce2{position:fixed;left:0;right:0;top:calc(76px + env(safe-area-inset-top));text-align:center;font:400 clamp(28px,7vw,44px)/1.1 "Abril Fatface",Didot,Georgia,serif;opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 2px 14px #000,0 0 3px #000;padding:0 14px;z-index:2}
 #annonce2{display:none}.on:is(#annonce,#annonce2){opacity:1}:is(#annonce,#annonce2) small{display:block;font:400 18px/1.35 Jost,system-ui,sans-serif;color:var(--creme);margin-top:4px}
 [data-etat=jeu] #menu{display:none}[data-etat=revue] #menu,.question #menu{display:none}[data-etat=jeu] #jeu{display:block}[data-etat=menu] #annonce{display:none}
@@ -138,11 +138,11 @@ body #menu .identite .c button{width:44px;min-height:44px;padding:0;border-radiu
 <main id="menu">
   <header id="tete"><button id="arriere" type="button" aria-label="Retour">←</button><h1 id="titre">Le Guéridon</h1><p id="sous"></p></header>
   <div id="jeux" role="group" aria-label="Choix du jeu"><button type="button" id="o-jeu-0"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M33 77c0-16 13-21 15-31-6 4-12 6-16 10-4 4-10 1-10-5 0-6 9-14 13-24 2-5 6-8 10-9l2-10 9 9c16 3 25 18 24 41 0 8-1 13-1 19zM20 81h60v10H20z"/></svg>Échecs</button><button type="button" id="o-jeu-1"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M50 50c-22 0-38 7-38 16v12c0 9 16 16 38 16s38-7 38-16V66c0-9-16-16-38-16zM50 57c15 0 26 4 26 9s-11 9-26 9-26-4-26-9 11-9 26-9zM22 40l-6-26 17 12L50 6l17 20 17-12-6 26c-7-3-17-4-28-4s-21 1-28 4z"/></svg>Dames</button><button type="button" id="o-jeu-2"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 14h76v66H12zM24 31a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM58 31a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM24 62a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM58 62a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM6 84h88v8H6z"/><circle cx="33" cy="62" r="6" fill="currentColor"/><circle cx="67" cy="31" r="6" fill="currentColor"/></svg>Quatre à la suite</button><button type="button" id="o-jeu-3"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 30a13 13 0 0 1 8 23c2 9 6 15 12 21H30c6-6 10-12 12-21a13 13 0 0 1 8-23zM6 80h88v8H6zM8 14h50v9H8zM83 14h9v48h-9z"/></svg>Chicane</button></div>
-  <section data-v="accueil" class="modes"><button id="v-reprise" class="premier" type="button" hidden><b>Reprendre</b><span id="m-reprise"></span></button><button id="v-solo" type="button"><b>Contre un bot</b><span>quatre adversaires, quatre niveaux</span></button><button id="v-duo" type="button"><b>À deux</b><span>en ligne ou sur le même écran</span></button><p id="note"></p></section>
+  <section data-v="accueil" class="modes"><button id="v-reprise" class="premier" type="button" hidden><b>Reprendre</b><span id="m-reprise"></span></button><button id="v-solo" type="button"><b>Contre un bot</b><span>quatre adversaires, quatre niveaux</span></button><button id="v-duo" type="button"><b>À deux</b><span>en ligne ou sur le même écran</span></button><button id="v-loin" type="button"><b>À distance</b><span id="m-loin"></span></button><p id="note"></p></section>
   <section data-v="solo"><div id="habitues" role="group" aria-label="Adversaire"></div><div id="o-solo" style="display:grid;gap:12px"></div></section>
   <section id="fin" data-v="pause duo"><div id="bilan"><div><span id="b-qui">Toi</span><b id="b-moi">0</b></div><div><span id="b-nom"></span><b id="b-lui">0</b></div></div><dl id="stats"></dl><button id="revoir" type="button" hidden>Revoir la partie</button></section>
   <section data-v="duo">
-    <div id="identite"></div>
+    <div id="identite-duo"><div id="identite"></div></div>
     <div id="ici" class="choix"><h2>Sur le même écran</h2><p>Un seul téléphone pour vous deux.</p><button id="v-meme" type="button">Installer la partie</button></div>
     <div id="libre" class="choix"><h2>Inviter un ami</h2><p>Tu reçois un code à lui donner.</p><button id="creer" class="fort" type="button">Créer la table</button></div>
     <div id="venir" class="choix"><h2>Rejoindre un ami</h2><p>Tape le code qu’il t’a envoyé.</p><form id="rejoindre"><input id="code" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="000000" aria-label="Code de la table, six chiffres" autocomplete="off" spellcheck="false"><button type="submit">Rejoindre</button></form></div>
@@ -154,11 +154,12 @@ body #menu .identite .c button{width:44px;min-height:44px;padding:0;border-radiu
     <button id="b-micro" type="button" hidden>Micro coupé, ouvrir</button>
   </section>
   <section data-v="meme"><button id="v-reprisem" type="button" hidden>Reprendre la partie en cours</button><div id="o-meme" style="display:grid;gap:12px"></div></section>
+  <section data-v="loin"><div id="l-liste" class="modes" style="display:grid;gap:10px" hidden></div><div class="choix"><h2 id="l-titre"></h2><p>Joue ton coup, puis envoie le lien à ton ami. Il joue et te renvoie le sien.</p><div id="identite-loin"></div><div id="o-loin" style="display:grid;gap:12px"></div><button id="l-creer" class="fort" type="button">Commencer</button></div></section>
   <section data-v="reglages" id="options"></section>
-  <div class="go"><button id="ar" class="fort" type="button" disabled>Jouer en AR</button><button id="essai" type="button">Jouer sur cet écran</button></div>
+  <div class="go"><button id="l-envoi" type="button" hidden>Envoyer mon coup</button><button id="ar" class="fort" type="button" disabled>Jouer en AR</button><button id="essai" type="button">Jouer sur cet écran</button></div>
   <p id="erreur" role="alert"></p>
   <button id="maj" type="button" hidden>Nouvelle version du jeu, mettre à jour</button>
-  <footer id="pied"><button id="regler" class="lien" type="button">Réglages</button><button id="changer" class="lien" type="button">Changer d’adversaire</button><button id="nulle" class="lien" type="button">Proposer la nulle</button><button id="abandon" class="lien" type="button">Abandonner</button><button id="retour" class="lien" type="button">Quitter la partie</button><button id="annuler" class="lien" type="button">Quitter la table</button></footer>
+  <footer id="pied"><button id="regler" class="lien" type="button">Réglages</button><button id="changer" class="lien" type="button">Changer d’adversaire</button><button id="nulle" class="lien" type="button">Proposer la nulle</button><button id="abandon" class="lien" type="button">Abandonner</button><button id="retour" class="lien" type="button">Quitter la partie</button><button id="l-oter" class="lien" type="button" hidden>Retirer</button><button id="annuler" class="lien" type="button">Quitter la table</button></footer>
   <section data-v="accueil" class="pied2"><a class="lien" href="credits.html">Crédits</a></section>
 </main>
 <div id="jeu">
@@ -1406,7 +1407,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202612271948' || 1, KEEP = 180000;
+const VERSION = +'202612282012' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
@@ -2183,6 +2184,132 @@ const Loc = {
 };
 
 /* ============================================================
+   À DISTANCE, UN COUP PAR JOUR
+   Pas de serveur : toute la partie tient dans un lien envoyé par
+   message. Chaque téléphone garde sa copie dans `gueridon-loin`.
+   Une partie : { id, jeu, camp, coups, delai (jours), fin (heure
+   limite de celui qui doit jouer, 0 tant que rien n'est envoyé),
+   end ([raison, gagnant] ou null), nom, envoye, vu, date }.
+   Le lien : #loin=1.<jeu><délai><camp de l'auteur>.<id>.<heure>.<prénom>.<fin>.<coups>.<contrôle>
+   ============================================================ */
+const Lien = (() => {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-+', J = ['echecs', 'dames', 'quatre', 'chicane'], a = n => A[n], n = c => A.indexOf(c), ABC = 'abcdefgh', PR = 'nbrq';
+  // un coup d'échecs ou de chicane prend deux signes, un jeton un seul, un coup de dames un par case plus un
+  const met = {
+    echecs: L => L.map(c => a(ABC.indexOf(c[0]) + 8 * (c[1] - 1)) + a(ABC.indexOf(c[2]) + 8 * (c[3] - 1)) + (c[4] ? '!' + PR.indexOf(c[4]) : '')).join(''),
+    quatre: L => L.join(''),
+    dames: L => L.map(c => { const x = c.includes('x'), q = c.split(/[-x]/); return a(q.length + (x ? 32 : 0)) + q.map(s => a(+s)).join(''); }).join(''),
+    chicane: L => L.map(c => { const v = 'abcdefghi'.indexOf(c[0]) + 9 * (c[1] - 1) + 81 * ' hv'.indexOf(c[2] || ' '); return a(v >> 6) + a(v & 63); }).join('')
+  };
+  const lit = {
+    echecs: s => (s.match(/..(![0-3])?/g) || []).map(c => { const k = q => ABC[q & 7] + ((q >> 3) + 1); return k(n(c[0])) + k(n(c[1])) + (c[3] ? PR[c[3]] : ''); }),
+    quatre: s => s.split(''),
+    dames: s => { const L = []; for (let i = 0; i < s.length;) { const q = n(s[i++]), k = q & 31; if (k < 2) return null; L.push(s.slice(i, i += k).split('').map(n).join(q & 32 ? 'x' : '-')); } return L; },
+    chicane: s => (s.match(/../g) || []).map(c => { const v = n(c[0]) * 64 + n(c[1]), q = v % 81; return 'abcdefghi'[q % 9] + ((q / 9 | 0) + 1) + ['', 'h', 'v'][v / 81 | 0]; })
+  };
+  const octets = s => { const b = new TextEncoder().encode(s); return Array.from(b, x => x.toString(16).padStart(2, '0')).join(''); }, texte = s => new TextDecoder().decode(new Uint8Array((s.match(/../g) || []).map(x => parseInt(x, 16))));
+  const somme = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return (h % 46656).toString(36).padStart(3, '0'); }; // un lien coupé en route se voit
+  return {
+    ecrire(R, moi) { const e = R.end && (R.end[0] === 'temps' || R.end[0] === 'abandon') ? R.end[0][0] + R.end[1] : '', s = ['1', '' + J.indexOf(R.jeu) + R.delai + R.camp, R.id, Math.round(R.fin / 60000).toString(36), octets(moi), e, met[R.jeu](R.coups)].join('.'); return s + '.' + somme(s); },
+    lire(t) { // rend la partie vue par son auteur, ou null
+      try {
+        t = decodeURIComponent(t); const k = t.lastIndexOf('.'), s = t.slice(0, k), p = s.split('.'); if (p[0] !== '1' || p.length !== 7 || somme(s) !== t.slice(k + 1) || !/^[0-3][13][01]$/.test(p[1]) || !/^[a-z0-9]{8}$/.test(p[2]) || !/^([ta][01])?$/.test(p[5])) return null;
+        const jeu = J[p[1][0]], coups = lit[jeu](p[6]); if (!coups || coups.length > 600) return null; const fin = parseInt(p[3], 36) * 60000; if (!Number.isFinite(fin)) return null;
+        return { id: p[2], jeu, delai: +p[1][1], camp: +p[1][2], coups, fin, nom: Id.propre({ nom: texte(p[4]) }).nom, end: p[5] ? [p[5][0] === 't' ? 'temps' : 'abandon', +p[5][1]] : null };
+      } catch (e) { return null; }
+    }
+  };
+})();
+const JOUR = 864e5, NOMS_JEUX = { echecs: 'Échecs', dames: 'Dames', quatre: 'Quatre à la suite', chicane: 'Chicane' }, AUX_JEUX = { echecs: 'aux échecs', dames: 'aux dames', quatre: 'au quatre à la suite', chicane: 'à la chicane' };
+const casqueSeul = /OculusBrowser|Quest|PicoBrowser/i.test(navigator.userAgent); // ce mode est fait pour le téléphone
+const Loin = {
+  CLE: 'gueridon-loin', t: 0, montre: false,
+  /* ---------- les parties gardées sur ce téléphone ---------- */
+  tout() { const L = relis(this.CLE), now = Date.now(); return (Array.isArray(L) ? L : []).filter(r => r && r.id && NOMS_JEUX[r.jeu] && Array.isArray(r.coups) && !(r.end && r.envoye && now - r.date > 7 * JOUR)); },
+  lire(id) { return this.tout().find(r => r.id === id) || null; },
+  ecrire(R) { R.date = Date.now(); const L = this.tout().filter(r => r.id !== R.id); L.unshift(R); garde(this.CLE, L.slice(0, 40)); shown = ''; return R; },
+  oter(id) { garde(this.CLE, this.tout().filter(r => r.id !== id)); },
+  get R() { return partie.loin ? this.lire(partie.loin) : null; },
+  aMoi: R => !R.end && (R.coups.length & 1) === R.camp,
+  nom: (R, min) => R && R.nom || (min ? 'ton ami' : 'Ton ami'),
+  de: (R, min = 1) => { const n = Loin.nom(R, min); return (/^[aeiouyhàâéèêëîïôù]/i.test(n) ? 'd’' : 'de ') + n; },
+  duree(ms) { if (ms <= 0) return 'dépassé'; const m = Math.ceil(ms / 60000), h = Math.floor(m / 60); return h >= 48 ? Math.floor(h / 24) + ' jours' : h >= 1 ? h + ' h' : m + ' min'; },
+  delai: R => R.delai === 1 ? '24 h' : '3 jours',
+  tard: R => !R.end && R.envoye && R.fin > 0 && Date.now() > R.fin,
+  etat(R) {
+    if (!R.envoye) return R.coups.length ? 'Ton coup est à envoyer' : 'Invitation à envoyer';
+    if (R.end) return R.end[1] < 0 ? 'Partie nulle' : R.end[1] === R.camp ? 'Gagné' : 'Perdu';
+    if (this.aMoi(R)) return !R.fin ? 'À toi de commencer' : this.tard(R) ? 'À toi, délai dépassé' : 'À toi, encore ' + this.duree(R.fin - Date.now());
+    return this.tard(R) ? 'Délai dépassé, à toi de choisir' : 'En attente, encore ' + this.duree(R.fin - Date.now());
+  },
+  temps(c) { const R = this.R; if (!R || partie.etat !== 'jeu' || partie.j.trait !== c) return ''; if (c !== R.camp && !R.envoye) return 'à envoyer'; return R.fin ? this.duree(R.fin - Date.now()) : 'à jouer'; },
+  /* ---------- ouvrir, jouer, finir ---------- */
+  creer(jeu, camp, delai, nom = '') { const id = Array.from(crypto.getRandomValues(new Uint32Array(8)), x => (x % 36).toString(36)).join(''); this.ecrire({ id, jeu, camp, delai, coups: [], fin: 0, end: null, nom, envoye: camp === 0, vu: 0 }); this.ouvrir(id); },
+  ouvrir(id) {
+    const R = this.lire(id); if (!R) return; if (state === 'revue') revue.fermer(); clearTimeout(finir.h); Qu.finFilm(); penser.pret = null; carnet.aides = carnet.retours = 0; revue.data = null;
+    const neuf1 = R.vu < R.coups.length && ((R.coups.length - 1) & 1) !== R.camp, C = neuf1 ? R.coups.slice(0, -1) : R.coups; // le coup reçu se joue sous tes yeux
+    if (!charger({ jeu: R.jeu, coups: C, camp: R.camp, t: [0, 0], base: 0, inc: 0, loin: id })) { this.oter(id); montrerDemo(); drawDom(); return demander('Partie illisible', 'Demande à ton ami de renvoyer son lien.', [['D’accord', () => drawDom()]]); }
+    vue = 'loin'; this.reveil(); play(true); if (!neuf1 && !R.end && this.aMoi(R)) say('À toi de jouer', R.coups.length ? '' : tuCommences(), 1.8);
+  },
+  reveil() { this.t = 0; this.montre = false; },
+  note() { // appelé après chaque coup posé sur la table
+    const R = this.R, P = partie; if (!R) return; if (P.coups.length > R.coups.length) { R.coups = P.coups.slice(); R.envoye = false; R.vu = R.coups.length; this.ecrire(R); this.reveil(); } else if (P.coups.length === R.coups.length && R.vu < R.coups.length) { R.vu = R.coups.length; this.ecrire(R); this.reveil(); }
+  },
+  peutReprendre() { const R = this.R; return !!R && !R.envoye && !R.end && partie.etat === 'jeu' && R.coups.length > 0 && !this.aMoi(R) && partie.coups.length === R.coups.length; },
+  recule() { const R = this.R; if (!R) return; R.coups = partie.coups.slice(); R.vu = R.coups.length; R.envoye = true; this.ecrire(R); this.reveil(); },
+  fini(raison, gagnant) { const R = this.R; if (!R || R.end) return; R.end = [raison, gagnant]; if (raison === 'abandon' || raison === 'temps') R.envoye = false; this.ecrire(R); },
+  // à chaque image : le coup de l'ami, une fin reçue, ou la question d'envoi
+  tic(dt) {
+    if (!partie.loin || state !== 'jeu' || choix || partie.etat !== 'jeu') return; if (cine.on || gants.occupe || Qu.vide > 0 || dames() && Da.route) { this.t = 0; return; } this.t += dt; if (this.t < 0.8) return; const R = this.R, P = partie; if (!R) return;
+    if (P.coups.length < R.coups.length) { this.t = 0; const m = P.j.lire(R.coups[P.coups.length]); if (permis(m)) jouerGant(m); return; }
+    if (this.t < 1.3 || P.j.fin()) return; if (R.end) return finir(...R.end); if (!this.aMoi(R) && !this.montre) { this.montre = true; this.demande(); }
+  },
+  demande() {
+    const R = this.R; if (!R) return; const n = this.nom(R, 1), rien = () => drawDom();
+    if (!R.envoye) { const inv = !R.coups.length; return demander(inv ? 'Envoie l’invitation' : 'Coup joué', inv ? `Ton ami joue le premier coup. Il aura ${this.delai(R)}.` : `Envoie-le à ${n}, qui aura ${this.delai(R)} pour répondre.`, [['Envoyer', () => this.envoyer()], inv ? ['Plus tard', rien] : ['Reprendre', () => defaire()]]); }
+    if (this.tard(R)) return demander('Délai dépassé', `${this.nom(R)} n’a pas joué à temps. À toi de choisir.`, [['Gagner la partie', () => { if (state === 'menu') state = 'jeu'; finir('temps', R.camp); drawDom(); }], ['Accorder un jour', () => { const Q = this.R; Q.fin = Date.now() + JOUR; this.ecrire(Q); this.envoyer(); }]]);
+    demander('Au tour ' + this.de(R), `Il lui reste ${this.duree(R.fin - Date.now())}. Tu recevras son lien par message.`, [['Voir le plateau', rien], ['Renvoyer le lien', () => this.envoyer()]]);
+  },
+  /* ---------- le lien ---------- */
+  adresse(R) { return location.href.split(/[?#]/)[0] + '#loin=' + Lien.ecrire(R, Id.moi.nom); },
+  async envoyer() {
+    const R = this.R; if (!R) return; const premier = !R.envoye; if (premier && !R.end) R.fin = Date.now() + R.delai * JOUR; const url = this.adresse(R), nj = NOMS_JEUX[R.jeu], text = R.end ? `${nj} : la partie est finie, regarde.` : !R.coups.length ? `${nj} : une partie à distance ? À toi de commencer.` : R.coups.length === 1 ? `${nj} : une partie à distance ? J’ai joué, à toi.` : `${nj} : j’ai joué, à toi. Tu as ${this.duree(R.fin - Date.now())}.`;
+    let ok = false, copie = false; if (navigator.share) try { await navigator.share({ text, url }); ok = true; } catch (e) { if (e.name === 'AbortError') { drawDom(); if (premier) this.reveil(); return; } }
+    if (!ok) try { await navigator.clipboard.writeText(text + ' ' + url); ok = copie = true; } catch (e) { }
+    if (ok) { const Q = this.lire(R.id); if (Q && Q.coups.length === R.coups.length) { Q.fin = R.fin; Q.envoye = true; this.ecrire(Q); } this.montre = true; drawDom(); demander(copie ? 'Lien copié' : 'C’est parti', copie ? 'Colle-le dans un message à ' + this.nom(R, 1) + '.' : R.end ? 'Ton ami verra la fin de la partie.' : `Le lien de réponse arrivera dans vos messages.`, [['Mes parties', () => { vue = 'loin'; home(); }], ['Rester ici', () => drawDom()]]); return; }
+    demander('Copie ce lien', '', [['Fermer', () => { this.montre = true; drawDom(); }]]); const i = document.createElement('input'); i.readOnly = true; i.value = url; i.setAttribute('aria-label', 'Lien de la partie'); i.style.cssText = 'width:100%;font:inherit;user-select:text;-webkit-user-select:text'; i.oncopy = () => { const Q = this.lire(R.id); if (Q) { Q.fin = R.fin; Q.envoye = true; this.ecrire(Q); } }; $('c-sous').hidden = false; $('c-sous').replaceChildren(i); i.onfocus = () => i.select();
+  },
+  recevoir(t) {
+    const L = Lien.lire(t), ok = [['D’accord', () => drawDom()]]; if (!L) return demander('Lien incomplet', 'Demande à ton ami de le renvoyer, ou recharge la page.', ok);
+    { const g = cfg.jeu, c = partie.camp; let bon = true; cfg.jeu = L.jeu; partie.camp = 0; const j = neuf(); for (const x of L.coups) { const m = FORME[L.jeu].test(x) && !j.fin() ? j.lire(x) : null; if (!permis(m)) { bon = false; break; } j.jouer(m); } const f = bon && j.fin(); if (f && !L.end) L.end = [f, gagnee(f) ? j.trait ^ 1 : -1]; cfg.jeu = g; partie.camp = c; if (!bon) return demander('Lien illisible', 'Un coup de cette partie n’est pas permis.', ok); }
+    let R = this.lire(L.id), vieux = false; const debut = (a, b) => b.every((x, i) => a[i] === x), inconnu = !R;
+    if (!R) R = this.ecrire({ id: L.id, jeu: L.jeu, camp: L.camp ^ 1, delai: L.delai, coups: L.coups, fin: L.fin, end: L.end, nom: L.nom, envoye: true, vu: Math.max(0, L.coups.length - 1) });
+    else if (L.camp === R.camp) vieux = R.coups.length > L.coups.length; // mon propre lien, rouvert depuis la conversation
+    else {
+      const suite = L.coups.length >= R.coups.length && debut(L.coups, R.coups), avant = L.coups.length < R.coups.length && debut(R.coups, L.coups); if (!suite && !avant) return demander('Ce lien ne correspond pas', 'Les coups ne sont pas ceux de ta partie. Ta version est gardée.', [['Voir ma partie', () => this.ouvrir(R.id)]]);
+      if (L.nom) R.nom = L.nom; const horsJeu = L.end && ['temps', 'abandon'].includes(L.end[0]);
+      if (!R.end && (suite && (L.coups.length > R.coups.length || L.end) || horsJeu && L.coups.length >= R.coups.length - 1)) Object.assign(R, { coups: L.coups, fin: L.fin, end: L.end, envoye: true, vu: Math.min(R.vu, L.coups.length) }); else if (suite && L.fin > R.fin && this.aMoi(R)) R.fin = L.fin; else vieux = avant; this.ecrire(R);
+    }
+    const n = this.nom(R), moi = this.aMoi(R), camp = quatre2(R.jeu) ? '' : R.camp ? 'Tu as les noirs. ' : 'Tu as les blancs. ', reste = R.fin ? this.tard(R) ? 'Le délai est dépassé, mais tu peux encore jouer.' : `Tu as encore ${this.duree(R.fin - Date.now())}.` : '';
+    const voir = () => { snd.init(); this.ouvrir(R.id); }, L2 = [[moi && R.coups.length ? 'Voir son coup' : moi ? 'Commencer' : 'Voir la partie', voir]];
+    if (inconnu && R.coups.length > 1 && !R.end) L2.push(['Je suis l’autre joueur', () => { Object.assign(R, { camp: R.camp ^ 1, nom: '', vu: R.coups.length }); this.ecrire(R); voir(); }]);
+    demander(R.end ? 'Partie finie' : vieux ? 'Un lien plus ancien' : inconnu && R.coups.length < 2 ? `${n} t’invite ${AUX_JEUX[R.jeu]}` : moi ? 'À toi de jouer' : 'Au tour ' + this.de(R), R.end ? `Contre ${this.nom(R, 1)}, ${AUX_JEUX[R.jeu]}.` : vieux ? 'La partie a avancé depuis. Voici la version à jour.' : moi ? camp + reste : 'Tu as déjà joué, la réponse arrivera par message.', L2);
+  },
+  /* ---------- le menu ---------- */
+  dom(e) {
+    document.body.classList.toggle('loin', !!partie.loin);
+    const T = this.tout(), n = T.filter(r => this.aMoi(r) || !r.envoye).length; $('v-loin').hidden = casqueSeul || cadre; $('m-loin').textContent = T.length ? n ? `${n} partie${n > 1 ? 's' : ''} où c’est à toi` : `${T.length} partie${T.length > 1 ? 's' : ''} en cours` : 'un coup par jour, par message'; if (T.length && !n && T.every(r => r.end)) $('m-loin').textContent = 'un coup par jour, par message';
+    if (e === 'loin') {
+      $('identite-loin').append($('identite')); $('o-loin').innerHTML = ['camp', 'delai'].map(k => segment(OPTIONS.find(o => o.k === k))).join(''); $('l-titre').textContent = 'Nouvelle partie ' + AUX_JEUX[cfg.jeu];
+      const rang = r => r.end ? r.envoye ? 3 : 0 : !r.envoye ? 0 : this.aMoi(r) || this.tard(r) ? 1 : 2; $('l-liste').replaceChildren(...T.sort((a, b) => rang(a) - rang(b) || a.fin - b.fin).map(r => { const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('span'); b.type = 'button'; b.dataset.id = r.id; if (rang(r) < 2) b.className = 'premier'; t.textContent = NOMS_JEUX[r.jeu]; s.textContent = (r.nom ? `Contre ${r.nom}. ` : '') + this.etat(r); b.append(t, s); b.onclick = () => { snd.init(); this.ouvrir(r.id); }; return b; })); $('l-liste').hidden = !T.length;
+    } else if (e === 'duo') $('identite-duo').append($('identite'));
+    const R = this.R, pause = !!R && e === 'pause'; $('l-envoi').hidden = !pause || this.aMoi(R) && !R.end; $('l-oter').hidden = !pause; if (R) { $('l-envoi').textContent = R.envoye ? 'Renvoyer le lien' : !R.coups.length ? 'Envoyer l’invitation' : 'Envoyer mon coup'; if (R.end && !R.envoye) $('l-envoi').textContent = 'Envoyer la fin de partie'; $('l-envoi').classList.toggle('fort', !R.envoye); }
+    return pause && !R.envoye;
+  }
+};
+const quatre2 = k => k === 'quatre', FORME = { quatre: /^[1-7]$/, chicane: /^[a-i][1-9][hv]?$/, dames: /^\d{1,2}(-\d{1,2}|(x\d{1,2})+)$/, echecs: /^[a-h][1-8][a-h][1-8][nbrq]?$/ };
+
+/* ============================================================
    MENU DU CASQUE, le même dans tous les jeux Ludaro
    Un bouton « Menu » flotte près du jeu, et B ou Y l'ouvre aussi.
    Le menu arrive devant les yeux : reprendre, recommencer, régler,
@@ -2361,9 +2488,10 @@ const OPTIONS = [
   { k: 'gfx', label: 'Affichage', v: [['auto', 'Auto'], ['fluide', 'Fluide'], ['beau', 'Beau']] },
   { k: 'sound', label: 'Son', v: [[true, 'Oui'], [false, 'Non']] },
   { k: 'place', label: 'Disposition', v: [['face', 'Face à face'], ['passe', 'La vue tourne']] },
+  { k: 'delai', label: 'Temps pour jouer un coup', v: [[1, '24 h'], [3, '3 jours']] },
   { k: 'jeu', label: 'Jeu', v: [['echecs', 'Échecs'], ['dames', 'Dames'], ['quatre', 'Quatre à la suite'], ['chicane', 'Chicane']] },
 ];
-const cfg = { jeu: 'echecs', level: 1, style: 'neutre', camp: 'blanc', pendule: 'libre', pieces: 'staunton', reperes: true, cine: true, aide: 2, support: 'gueridon', ecoute: true, gfx: 'auto', sound: true, place: matchMedia('(pointer:coarse)').matches ? 'face' : 'passe' };
+const cfg = { jeu: 'echecs', level: 1, style: 'neutre', camp: 'blanc', delai: 1, pendule: 'libre', pieces: 'staunton', reperes: true, cine: true, aide: 2, support: 'gueridon', ecoute: true, gfx: 'auto', sound: true, place: matchMedia('(pointer:coarse)').matches ? 'face' : 'passe' };
 const garde = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }, relis = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 { const s = relis('echecs-ar') || {}; for (const o of OPTIONS) if (o.v.some(v => v[0] === s[o.k])) cfg[o.k] = s[o.k]; }
 
@@ -2396,20 +2524,20 @@ const cerveau = {
 
 /* ---------- réglages ---------- */
 function apply() { snd.on = cfg.sound; voix.setHear(cfg.ecoute); table.support(cfg.support === 'table' && xrOn); garde('echecs-ar', cfg); marquer(); }
-const options = () => OPTIONS.filter(o => o.k !== 'jeu' && !(chicane() && ['pieces', 'cine'].includes(o.k)) && (o.k !== 'place' || partie.local) && (o.k !== 'reperes' || cfg.pieces === 'animaux' && echecs()) && (!o.duo || net.on) && (!net.on || !['level', 'style', 'camp'].includes(o.k) && (net.host || o.k !== 'pendule')));
+const options = () => OPTIONS.filter(o => o.k !== 'jeu' && o.k !== 'delai' && !(chicane() && ['pieces', 'cine'].includes(o.k)) && (o.k !== 'place' || partie.local) && (o.k !== 'reperes' || cfg.pieces === 'animaux' && echecs()) && (!o.duo || net.on) && (!net.on || !['level', 'style', 'camp'].includes(o.k) && (net.host || o.k !== 'pendule')));
 function setOpt(k, v) { if (k === 'jeu') return changerJeu(v); cfg[k] = v; apply(); if (k === 'pieces') habiller(); if (k === 'place') Loc.changer(v); if (k === 'reperes') plaquer(); if (k === 'gfx') { garde(KEY(), null); startQuality(); } if (k === 'support' && xrOn) { table.freeze(false); table.root.position.y = 0; table.freeze(true); } if (net.on && net.host && k === 'pendule') net.tell({ k: 'regles', pendule: v, jeu: cfg.jeu }); drawDom(); if (panel.kind) dessiner(); }
 
 /* ---------- messages ---------- */
 const say = (t, sub = '', d = 2.2, c = COL.mint) => { msg = { t, sub, until: performance.now() + d * 1000, c }; boardDirty = true; $('annonce').textContent = t; if (sub) { const e = document.createElement('small'); e.textContent = sub; $('annonce').append(e); } $('annonce').style.color = c; $('annonce').classList.add('on'); $('annonce2').innerHTML = $('annonce').innerHTML; $('annonce2').style.color = c; $('annonce2').classList.add('on'); clearTimeout(say.h); say.h = setTimeout(() => { for (const i of ['annonce', 'annonce2']) $(i).classList.remove('on'); }, d * 1000); };
 const taire = () => { msg = null; for (const i of ['annonce', 'annonce2']) $(i).classList.remove('on'); boardDirty = true; };
-const nomDe = k => OPTIONS[1].v.find(v => v[0] === k)[1], who = () => partie.local ? nomCamp(partie.camp ^ 1) : net.on ? (net.autre && net.autre.nom) || 'Ami' : nomDe(cfg.style);
+const nomDe = k => OPTIONS[1].v.find(v => v[0] === k)[1], who = () => partie.local ? nomCamp(partie.camp ^ 1) : partie.loin ? Loin.nom(Loin.R) : net.on ? (net.autre && net.autre.nom) || 'Ami' : nomDe(cfg.style);
 const REPLIQUES = {
   neutre: { prise: ['Merci bien', 'Je prends', 'Ça fera l’affaire'], perte: ['Ah, bien vu', 'Je l’avais oubliée, celle-là'], echec: ['Échec, mon ami'], gagne: ['Une autre ?'], perd: ['Belle partie, je t’offre un café'] },
   gege: { prise: ['Et hop !', 'Paf, dans la boîte', 'Allez, ça dégage'], perte: ['M’en fiche, j’attaque', 'Garde-la, je vise ton roi'], echec: ['Échec ! Alors ?', 'Il a chaud, ton roi'], gagne: ['Qui ne tente rien…'], perd: ['J’ai tout donné'] },
   mado: { prise: ['Je t’attendais là', 'La patience, mon petit'], perte: ['Tiens, un trou', 'Tu ne l’auras pas deux fois'], echec: ['Échec, doucement'], gagne: ['Rien ne presse, tu vois'], perd: ['Bien joué, petit'] },
   nino: { prise: ['Tu regardais où ?', 'C’était un piège'], perte: ['C’est ce que je voulais. Presque', 'Je note'], echec: ['Échec. Joli, non ?'], gagne: ['Tout en finesse'], perd: ['Pas mal du tout'] },
 };
-const replique = (k, p = 0.4) => { if (net.on || partie.local || Math.random() > p) return ''; const l = (quatre() ? REPLIQUES4 : chicane() ? REPLIQUESC : dames() ? REPLIQUESD : REPLIQUES)[cfg.style][k]; return !l ? '' : `« ${l[Math.floor(Math.random() * l.length)]} »`; };
+const replique = (k, p = 0.4) => { if (net.on || partie.local || partie.loin || Math.random() > p) return ''; const l = (quatre() ? REPLIQUES4 : chicane() ? REPLIQUESC : dames() ? REPLIQUESD : REPLIQUES)[cfg.style][k]; return !l ? '' : `« ${l[Math.floor(Math.random() * l.length)]} »`; };
 
 /* ============================================================
    LES PIÈCES SUR LA TABLE
@@ -2521,11 +2649,11 @@ function nouvelle(camp, base, inc) {
 // oriente l'échiquier et les cavaliers selon mon camp
 function camper() { table.retourner(!!partie.camp); Ch.orienter(); for (const v of vis) { orienter(v); montrer(v); } document.body.classList.toggle('noirs', !!partie.camp); }
 const CADENCE = { libre: [0, 0], 3: [180, 2], 10: [600, 5], 30: [1800, 0] };
-function sauver() { if (net.on) return net.save(); const P = partie; if (state === 'accueil') return; garde(CLE(), P.etat === 'jeu' && P.coups.length ? { coups: P.coups, t: P.t, camp: P.camp, base: P.base, inc: P.inc, style: cfg.style, level: cfg.level, local: P.local } : null); }
+function sauver() { if (partie.loin) return Loin.note(); if (net.on) return net.save(); const P = partie; if (state === 'accueil') return; garde(CLE(), P.etat === 'jeu' && P.coups.length ? { coups: P.coups, t: P.t, camp: P.camp, base: P.base, inc: P.inc, style: cfg.style, level: cfg.level, local: P.local } : null); }
 function charger(q) { // reprend une partie enregistrée ; rend faux si elle est illisible
   if (q.jeu && q.jeu !== cfg.jeu && JEUX.includes(q.jeu)) { cfg.jeu = q.jeu; poserJeu(); if (echecs()) habiller(); } const camp0 = partie.camp; partie.camp = q.camp ? 1 : 0;
   const j = neuf(), san = []; for (const c of q.coups || []) { const m = typeof c === 'string' && (quatre() ? /^[1-7]$/ : chicane() ? /^[a-i][1-9][hv]?$/ : dames() ? /^\d{1,2}(-\d{1,2}|(x\d{1,2})+)$/ : /^[a-h][1-8][a-h][1-8][nbrq]?$/).test(c) ? j.lire(c) : null; if (!permis(m)) { partie.camp = camp0; return false; } san.push(j.noter(m)); j.jouer(m); }
-  cine.annuler(); cerveau.annuler(); gants.arreter(); lacherTout(); fermerChoix(); const P = partie; Loc.arreter(); P.local = ['face', 'passe', 'cote'].includes(q.local) ? q.local : ''; P.j = j; P.coups = q.coups.slice(); P.san = san; P.t = [num(+q.t[0], -9, 1e6), num(+q.t[1], -9, 1e6)]; P.camp = q.camp ? 1 : 0; P.base = num(+q.base, 0, 1e5); P.inc = num(+q.inc, 0, 600); P.etat = 'jeu'; P.raison = ''; P.gagnant = -1; over = null; Loc.cote = j.trait; for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; } camper(); ranger(true); marquer(); boardDirty = true; return true;
+  cine.annuler(); cerveau.annuler(); gants.arreter(); lacherTout(); fermerChoix(); const P = partie; Loc.arreter(); P.local = ['face', 'passe', 'cote'].includes(q.local) ? q.local : ''; P.loin = q.loin || ''; P.j = j; P.coups = q.coups.slice(); P.san = san; P.t = [num(+q.t[0], -9, 1e6), num(+q.t[1], -9, 1e6)]; P.camp = q.camp ? 1 : 0; P.base = num(+q.base, 0, 1e5); P.inc = num(+q.inc, 0, 600); P.etat = 'jeu'; P.raison = ''; P.gagnant = -1; over = null; Loc.cote = j.trait; for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; } camper(); ranger(true); marquer(); boardDirty = true; return true;
 }
 /* Joue un coup légal déjà choisi. `v` est la pièce qui bouge si elle est déjà en main. */
 function valider(m, v) {
@@ -2581,7 +2709,7 @@ const cine = {
   annuler() { this.apres = null; this.fin(); },
 };
 function penser() {
-  if (partie.local) return;
+  if (partie.local || partie.loin) return;
   const P = partie, n = P.coups.length, t0 = performance.now(), reste = P.base ? P.t[P.camp ^ 1] : 999; cerveau.demander('bot', [P.coups, cfg.level, cfg.style]).then(async r => {
     const mini = (P.coups.length < 8 ? 500 : 700 + Math.random() * 1100) * (reste < 40 ? 0.35 : 1), d = mini - (performance.now() - t0); if (d > 0) await new Promise(ok => setTimeout(ok, d)); penser.pret = { n, c: r.c }; });
 }
@@ -2602,18 +2730,18 @@ const RAISON = { arrive: 'pion arrivé au bout', coince: 'plus aucun coup possib
 const genreFin = f => { const n = partie.coups.length, [c, l] = quatre() ? [15, 34] : chicane() ? [26, 70] : dames() ? [50, 110] : [40, 100]; return !gagnee(f) ? 'normal' : n <= c ? 'large' : n >= l ? 'longue' : 'normal'; };
 const QUATRE = [['Quatre, gagné !', 'Quatre à la suite !', 'Et de quatre !', 'Bien alignés !'], ['Quatre, perdu', 'Quatre pour l’autre', 'Tu ne l’as pas vu']];
 function finir(raison, gagnant) {
-  const P = partie; if (P.etat !== 'jeu') return; P.etat = 'fini'; P.raison = raison; P.gagnant = gagnant; over = gagnant < 0 ? 2 : P.local ? gagnant : gagnant === P.camp ? 0 : 1; cerveau.annuler(); penser.pret = null; lacherTout(); fermerChoix(); for (const v of vis) if (v.tenu) { v.tenu = ''; gants.arreter(); if (v.sq >= 0) reposer(v); } garde(CLE(), null); if (aPart()) JP().finir(raison); const id = P.local ? 'meme' + cfg.jeu : net.on ? 'duo' + net.code : cfg.style + cfg.level + cfg.jeu; if (carnet.table !== id) { carnet.table = id; carnet.manches = [0, 0]; } if (over < 2) carnet.manches[over]++; else { carnet.manches[0] += 0.5; carnet.manches[1] += 0.5; }
+  const P = partie; if (P.etat !== 'jeu') return; P.etat = 'fini'; P.raison = raison; P.gagnant = gagnant; over = gagnant < 0 ? 2 : P.local ? gagnant : gagnant === P.camp ? 0 : 1; cerveau.annuler(); penser.pret = null; lacherTout(); fermerChoix(); for (const v of vis) if (v.tenu) { v.tenu = ''; gants.arreter(); if (v.sq >= 0) reposer(v); } P.loin ? Loin.fini(raison, gagnant) : garde(CLE(), null); if (aPart()) JP().finir(raison); const id = P.loin ? 'loin' + P.loin : P.local ? 'meme' + cfg.jeu : net.on ? 'duo' + net.code : cfg.style + cfg.level + cfg.jeu; if (carnet.table !== id) { carnet.table = id; carnet.manches = [0, 0]; } if (over < 2) carnet.manches[over]++; else { carnet.manches[0] += 0.5; carnet.manches[1] += 0.5; }
   if (over < 2) { const r = vis.find(v => v.type === 6 && v.noir === (gagnant ^ 1)); if (r) setTimeout(() => { if (P.etat === 'fini' && r.sq >= 0) { r.a = null; r.tombe = 1e-3; r.cote = Math.random() < 0.5 ? -1 : 1; setTimeout(() => snd.roi(monde(r)), 330); } }, 650); }
-  Verdict.raz(); if (over < 2) { Verdict.rendre({ d: P.local ? 0 : over, genre: genreFin(raison), style: cfg.style, sansDit: net.on || P.local, nom: who(), mots: raison === 'aligne' ? QUATRE[over] : raison === 'arrive' ? ARRIVE[over] : null }); setTimeout(() => { if (snd.ok) Verdict.salle(Verdict.par(snd, () => snd.out, 0.5)); }, 900); }
+  Verdict.raz(); if (over < 2) { Verdict.rendre({ d: P.local ? 0 : over, genre: genreFin(raison), style: cfg.style, sansDit: net.on || P.local || !!P.loin, nom: who(), mots: raison === 'aligne' ? QUATRE[over] : raison === 'arrive' ? ARRIVE[over] : null }); setTimeout(() => { if (snd.ok) Verdict.salle(Verdict.par(snd, () => snd.out, 0.5)); }, 900); }
   if (P.local) { say(raison === 'mat' ? 'Échec et mat' : over === 2 ? 'Partie nulle' : raison === 'aligne' ? 'Quatre !' : raison === 'arrive' ? 'Arrivé !' : 'C’est fini', over === 2 ? RAISON[raison] : lesCamp(gagnant) + ' gagnent' + (raison === 'mat' || raison === 'aligne' || raison === 'arrive' ? '' : ', ' + RAISON[raison]), 3); }
   else say(raison === 'mat' ? 'Échec et mat' : over === 2 ? 'Partie nulle' : Verdict.r.mot, over === 2 || !gagnee(raison) ? RAISON[raison] : Verdict.r.cite, 3, over === 1 ? COL.rose : COL.mint); snd.final(P.local && over < 2 ? 0 : over); pulseAll(0.6, 150); marquer(); drawDom(); if (net.on) net.save();
   if (over < 2) setTimeout(() => { if (P.etat === 'fini') feter(gagnant); }, 900); revue.analyser(); clearTimeout(finir.h); finir.h = setTimeout(() => { Qu.finFilm(); if (state === 'jeu' && P.etat === 'fini') toMenu(); }, raison === 'aligne' ? 4600 : 3200);
 }
 function defaire() { // solo : revient à mon dernier choix
-  const P = partie; if (net.on || !P.coups.length || (P.etat !== 'jeu' && P.etat !== 'fini') || P.coups.length < (P.camp && !P.local ? 2 : 1)) return; Loc.arreter(); cine.annuler(); cerveau.annuler(); penser.pret = null; gants.arreter(); lacherTout(); fermerChoix(); clearTimeout(finir.h); for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; }
-  let n = P.j.trait === P.camp && !P.local ? 2 : 1; while (n-- && P.coups.length) { P.j.annuler(); P.coups.pop(); P.san.pop(); } if (P.etat === 'fini') { const i = over < 2 ? over : -1; if (i >= 0) carnet.manches[i]--; else { carnet.manches[0] -= 0.5; carnet.manches[1] -= 0.5; } } Qu.finFilm(); P.etat = 'jeu'; over = null; carnet.retours++; conseilCase = null; taire(); ranger(false); marquer(); sauver(); drawDom(); boardDirty = true; if (quatre() && P.local === 'face') Loc.rouler(450); else if (P.local === 'passe') { if (P.j.trait !== P.camp) Loc.passer(520); } else if (P.j.trait !== P.camp) penser();
+  const P = partie; if (net.on || P.loin && !Loin.peutReprendre() || !P.coups.length || (P.etat !== 'jeu' && P.etat !== 'fini') || P.coups.length < (P.camp && !P.local && !P.loin ? 2 : 1)) return; Loc.arreter(); cine.annuler(); cerveau.annuler(); penser.pret = null; gants.arreter(); lacherTout(); fermerChoix(); clearTimeout(finir.h); for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; }
+  let n = P.j.trait === P.camp && !P.local ? 2 : 1; while (n-- && P.coups.length) { P.j.annuler(); P.coups.pop(); P.san.pop(); } if (P.etat === 'fini') { const i = over < 2 ? over : -1; if (i >= 0) carnet.manches[i]--; else { carnet.manches[0] -= 0.5; carnet.manches[1] -= 0.5; } } Qu.finFilm(); P.etat = 'jeu'; over = null; carnet.retours++; conseilCase = null; taire(); ranger(false); marquer(); P.loin ? Loin.recule() : sauver(); drawDom(); boardDirty = true; if (quatre() && P.local === 'face') Loc.rouler(450); else if (P.local === 'passe') { if (P.j.trait !== P.camp) Loc.passer(520); } else if (P.j.trait !== P.camp) penser();
 }
-function souffler() { if (net.on || partie.local || !aMoi() || souffler.en) return; souffler.en = true; const n = partie.coups.length; say('Hmm…', '', 1.2, EMAIL.creme); cerveau.demander('conseil', [partie.coups, 900]).then(r => { souffler.en = false; if (!r || n !== partie.coups.length || state !== 'jeu') return; carnet.aides++; const m = partie.j.lire(r.c), n4 = partie.j.noter(m); conseilCase = aPart() ? [m] : [de(m), vers(m)]; say(quatre() || chicane() ? n4[0].toUpperCase() + n4.slice(1) : n4, 'le patron te souffle à l’oreille', 2.4, '#7fd6a2'); snd.tick(true); marquer(); }); setTimeout(() => { souffler.en = false; }, 4000); }
+function souffler() { if (net.on || partie.local || partie.loin || !aMoi() || souffler.en) return; souffler.en = true; const n = partie.coups.length; say('Hmm…', '', 1.2, EMAIL.creme); cerveau.demander('conseil', [partie.coups, 900]).then(r => { souffler.en = false; if (!r || n !== partie.coups.length || state !== 'jeu') return; carnet.aides++; const m = partie.j.lire(r.c), n4 = partie.j.noter(m); conseilCase = aPart() ? [m] : [de(m), vers(m)]; say(quatre() || chicane() ? n4[0].toUpperCase() + n4.slice(1) : n4, 'le patron te souffle à l’oreille', 2.4, '#7fd6a2'); snd.tick(true); marquer(); }); setTimeout(() => { souffler.en = false; }, 4000); }
 function abandonner() { if (partie.etat !== 'jeu') return; const perd = acteur(); demander('Abandonner ?', partie.local ? `C’est au tour des ${nomCamp(perd).toLowerCase()}. ${lesCamp(perd ^ 1)} gagnent.` : net.on ? nomAmi() + ' gagne la partie.' : who() + ' gagne la partie.', [['Oui, j’abandonne', () => { if (state === 'menu') { state = 'jeu'; hidePanel(); } if (net.on) net.tell({ k: 'abandon' }); finir('abandon', perd ^ 1); drawDom(); }], ['Non', () => { if (state === 'menu') { drawDom(); if (xrOn) showPanel('menu'); } }]]); }
 
 /* ---------- question posée au joueur : promotion, nulle, abandon ---------- */
@@ -2640,7 +2768,7 @@ function lacherTout() { if (prise && prise.v.tenu === 'moi') { prise.v.tenu = ''
 const DEMO = 'e2e4 e7e5 g1f3 d7d6 d2d4 c8g4 d4e5 g4f3 d1f3 d6e5 f1c4 g8f6 f3b3 d8e7 b1c3 c7c6 c1g5 b7b5 c3b5 c6b5 c4b5 b8d7 e1c1 a8d8 d1d7 d8d7 h1d1 e7e6 b5d7 f6d7 b3b8 d7b8 d1d8'.split(' '); // Morphy à l'Opéra de Paris, 1858
 let demoT = 0, demoN = 0;
 function demo(dt) { const D = quatre() ? DEMO4 : chicane() ? DEMOC : dames() ? DEMOD : DEMO; demoT += dt; if (demoN < D.length ? demoT < 1.5 : demoT < 6) return; demoT = 0; if (demoN >= D.length) { demoN = 0; partie.j.raz(); partie.coups = []; partie.san = []; ranger(false); return; } const m = partie.j.lire(D[demoN++]); if (permis(m)) valider(m); }
-function montrerDemo(glisse) { cine.annuler(); cerveau.annuler(); gants.arreter(); lacherTout(); fermerChoix(); const P = partie; Qu.finFilm(); Loc.arreter(); P.local = ''; P.camp = 0; P.j = neuf(); P.coups = []; P.san = []; P.etat = 'demo'; P.base = 0; P.t = [600, 600]; over = null; demoT = 0; demoN = 0; for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; } camper(); ranger(glisse !== true); marquer(); }
+function montrerDemo(glisse) { cine.annuler(); cerveau.annuler(); gants.arreter(); lacherTout(); fermerChoix(); const P = partie; Qu.finFilm(); Loc.arreter(); P.local = ''; P.loin = ''; P.camp = 0; P.j = neuf(); P.coups = []; P.san = []; P.etat = 'demo'; P.base = 0; P.t = [600, 600]; over = null; demoT = 0; demoN = 0; for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; } camper(); ranger(glisse !== true); marquer(); }
 function toMenu() { if (state !== 'jeu') return; if (cine.attend) cine.annuler(); cine.fin(); if (state !== 'jeu') return; if (vue === 'reglages') vue = avant; state = 'menu'; lacherTout(); drawDom(); if (xrOn) showPanel('menu'); }
 const tuCommences = () => quatre() ? 'tu commences' : dames() && cfg.pieces === 'animaux' ? 'tu as les capybaras' : 'tu as les blancs';
 const tuAs = () => !quatre() && !(dames() && cfg.pieces === 'animaux') ? 'Tu as les noirs' : cfg.pieces === 'animaux' ? 'Tu as les border terriers' : 'Tu as les rouges';
@@ -2657,8 +2785,8 @@ function play(resume) {
   if (partie.j.trait !== partie.camp && !gants.occupe) penser(); marquer(); drawDom(); boardDirty = true;
 }
 function reprendreSauvee(meme) { const k = meme === true ? Loc.cle() : CLE(), q = relis(k); if (!q) return; if (OPTIONS[1].v.some(v => v[0] === q.style)) cfg.style = q.style; if ([0, 1, 2, 3].includes(q.level)) cfg.level = q.level; if (!charger(q)) { garde(k, null); montrerDemo(); drawDom(); return; } play(true); }
-function pause() { if (state !== 'jeu') return; if (choix && choix.titre === 'Promotion') { const v = vis.find(q => q.type === 1 && q.noir === acteur() && q.sq >= 0 && Math.hypot(q.x - lieu(q.sq)[0], q.z - lieu(q.sq)[1]) > 0.01); fermerChoix(); if (v) reposer(v); } toMenu(); }
-function home() { dezoomer(); guide(false); taire(); revue.fermer(); eveil(false); hidePanel(); clearTimeout(finir.h); if (vue === 'reglages') vue = 'accueil'; if (net.on) { state = 'menu'; lacherTout(); drawDom(); return; } state = 'accueil'; if (!xrOn) { table.freeze(false); table.root.position.setAll(0); table.root.rotation.y = 0; table.freeze(true); } montrerDemo(); drawDom(); }
+function pause() { if (state !== 'jeu') return; if (choix && choix.titre === 'Promotion') { const v = vis.find(q => q.type === 1 && q.noir === acteur() && q.sq >= 0 && Math.hypot(q.x - lieu(q.sq)[0], q.z - lieu(q.sq)[1]) > 0.01); fermerChoix(); if (v) reposer(v); } else if (choix && partie.loin) fermerChoix(); toMenu(); }
+function home() { dezoomer(); guide(false); taire(); revue.fermer(); eveil(false); hidePanel(); clearTimeout(finir.h); if (vue === 'reglages') vue = 'accueil'; if (net.on) { state = 'menu'; lacherTout(); drawDom(); return; } state = 'accueil'; if (!xrOn) { table.freeze(false); table.root.position.setAll(0); table.root.rotation.y = 0; table.freeze(true); } if (ENTREE && cfg.jeu !== ENTREE) { cfg.jeu = ENTREE; poserJeu(); if (echecs()) habiller(); } montrerDemo(); drawDom(); }
 
 /* ---------- relire la partie : le tournant, les erreurs ---------- */
 const revue = {
@@ -2926,7 +3054,7 @@ function flatUpdate(dt) { if (flat.id === null || !flat.bouge || !prise || prise
 var vibre = ms => { if (!xrOn && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) { } };
 let veille = null;
 async function eveil(on) { try { if (on && navigator.wakeLock && !veille) { veille = await navigator.wakeLock.request('screen'); veille.addEventListener('release', () => { veille = null; }); } else if (!on && veille) await veille.release(); } catch (e) { } }
-document.addEventListener('visibilitychange', () => { if (document.hidden) sauver(); else { lastT = performance.now(); if (state === 'jeu') eveil(true); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) sauver(); else { lastT = performance.now(); if (state === 'jeu') eveil(true); const R = Loin.R; if (R && state === 'jeu' && !choix && R.coups.length > partie.coups.length && !gants.occupe) Loin.ouvrir(R.id); else if (vue === 'loin') drawDom(); } });
 
 /* Caméra : l'échiquier remplit au mieux la place libre de l'écran. */
 const vueC = { p: new V3(), c: new V3(), k: '' };
@@ -2952,7 +3080,7 @@ function watch(raw) { if (raw > 0.5) return; perf.n++; perf.t += raw; if (raw > 
 let lastT = performance.now(), needPlace = 0, orbite = 0, shown = '', tacT = 0, hudT = 0;
 function pendule(dt) {
   const P = partie; if (state === 'jeu' && P.etat === 'jeu' && P.coups.length && (!net.on || net.live)) {
-    const c = P.j.trait; if (P.base) { P.t[c] -= dt; if (P.t[c] <= 0 && (!net.on || c === P.camp || P.t[c] < -4)) { P.t[c] = 0; if (net.on && c === P.camp) net.tell({ k: 'temps' }); finir('temps', c ^ 1); } } else P.t[c] += dt;
+    const c = P.j.trait; if (P.base) { P.t[c] -= dt; if (P.t[c] <= 0 && (!net.on || c === P.camp || P.t[c] < -4)) { P.t[c] = 0; if (net.on && c === P.camp) net.tell({ k: 'temps' }); finir('temps', c ^ 1); } } else if (!P.loin) P.t[c] += dt;
     if (P.base && (tacT += dt) > 0.5) { tacT = 0; pendule.h = !pendule.h; snd.tac(V(0.40, 0.05, -0.095), pendule.h); }
   } const c = P.camp, on = P.etat === 'jeu' && P.coups.length ? (P.j.trait === c ? 0 : 1) : -1; table.pendule(P.base ? [P.t[c], P.t[c ^ 1]] : P.etat === 'demo' ? [600, 600] : [3600 - P.t[c] % 3600, 3600 - P.t[c ^ 1] % 3600], on);
 }
@@ -2966,7 +3094,7 @@ function update(now) {
     else if (state === 'jeu') { if (hands.some(h => h.ok && h.bDown)) pause(); if (state === 'jeu' && !choix) for (const h of hands) if (h.ok && state === 'jeu') tenirAR(h, dt); else if (h.v) { h.v = null; if (prise) { reposer(prise.v); prise = null; marquer(); } } }
     for (const h of hands) { const p = h.ok && !h.main && state === 'jeu' && !h.v; h.point.isVisible = p; if (p) h.point.position.copyFrom(h.bout); if (state !== 'jeu') h.halo.isVisible = false; }
   } else { flatUpdate(dt); if (state === 'accueil') demo(dt); }
-  if (net.on) duo(dt); if (state === 'jeu') { repondre(); gants.update(dt); } if (net.on || !cine.on || cine.attend) pendule(dt); animer(cine.temps(dt)); ami.update(net.on && net.peerReady && !!net.pose, net.pose, dt, xrOn); if (net.on) ami.habit.vivre(net.autre || Id.inconnu(), voix.niveau(), dt, xrOn);
+  if (net.on) duo(dt); if (state === 'jeu') { repondre(); Loin.tic(dt); gants.update(dt); } if (net.on || !cine.on || cine.attend) pendule(dt); animer(cine.temps(dt)); ami.update(net.on && net.peerReady && !!net.pose, net.pose, dt, xrOn); if (net.on) ami.habit.vivre(net.autre || Id.inconnu(), voix.niveau(), dt, xrOn);
   if (xrOn) { board.m.isVisible = state === 'jeu' && !panel.m.isVisible; const x = net.on ? -0.40 : 0; board.m.position.x = x; board.m.rotation.y = -x * 0.9; if (msg && now > msg.until) boardDirty = true; if (pauseVisee !== performance.now() - viseeA < 90) { pauseVisee = !pauseVisee; boardDirty = true; } hudT += dt; if (partie.base && partie.etat === 'jeu' && hudT > (Math.min(...partie.t) < 20 ? 0.1 : 0.5)) { hudT = 0; boardDirty = true; } if (boardDirty && board.m.isVisible) { boardDirty = false; drawBoard(); } }
   else {
     const port = innerWidth < innerHeight; let k = 1 - Math.exp(-dt * 5); if (state === 'jeu' || state === 'menu' || state === 'revue') cadrer();
@@ -2976,8 +3104,8 @@ function update(now) {
   if (snd.ctx) { const c = scene.activeCamera; snd.listener(c.globalPosition, c.getForwardRay(1).direction, V3.UpReadOnly); }
 }
 function hud() {
-  const P = partie, c = P.camp, ch = chicane(), m = ch ? 0 : P.j.materiel() * (c ? -1 : 1), nm = k => `${P.j.r[k]} barrière${P.j.r[k] > 1 ? 's' : ''}`, d = [ch && nm(0) + nm(1), heure(P.t[c]), heure(P.t[c ^ 1]), m, P.j.trait, P.etat, who(), P.coups.length, net.on, cfg.pieces, cfg.jeu, P.local].join('|'); if (d === shown) return; shown = d; const sans = aPart() && !P.base, tr = P.etat === 'jeu' ? P.j.trait : -1; $('tm').textContent = sans ? tr === c ? 'à jouer' : '' : heure(P.t[c]); $('tb').textContent = sans ? tr === (c ^ 1) ? P.local ? 'à jouer' : net.on ? 'joue' : 'réfléchit' : '' : heure(P.t[c ^ 1]); $('am').textContent = ch ? nm(c) : m > 0 ? '+' + m : ''; $('ab').textContent = ch ? nm(c ^ 1) : m < 0 ? '+' + -m : ''; $('nb').textContent = who(); $('nm').textContent = P.local ? nomCamp(c) : 'Toi';
-  $('tm').classList.toggle('vite', !!P.base && P.t[c] < 20); $('tb').classList.toggle('vite', !!P.base && P.t[c ^ 1] < 20); const t = P.etat === 'jeu'; document.querySelector('.eq.moi').classList.toggle('trait', t && P.j.trait === c); document.querySelector('.eq.lui').classList.toggle('trait', t && P.j.trait !== c); $('qui').hidden = !echecs() || cfg.pieces !== 'animaux'; $('souffler').hidden = net.on || !!P.local; $('defaire').hidden = net.on; $('defaire').disabled = P.coups.length < (c && !P.local ? 2 : 1); $('souffler').disabled = P.j.trait !== c || !t;
+  const P = partie, c = P.camp, ch = chicane(), m = ch ? 0 : P.j.materiel() * (c ? -1 : 1), nm = k => `${P.j.r[k]} barrière${P.j.r[k] > 1 ? 's' : ''}`, d = [ch && nm(0) + nm(1), heure(P.t[c]), heure(P.t[c ^ 1]), m, P.j.trait, P.etat, who(), P.coups.length, net.on, cfg.pieces, cfg.jeu, P.local, P.loin && Loin.temps(P.j.trait) + Loin.peutReprendre()].join('|'); if (d === shown) return; shown = d; const sans = aPart() && !P.base, tr = P.etat === 'jeu' ? P.j.trait : -1; $('tm').textContent = sans ? tr === c ? 'à jouer' : '' : heure(P.t[c]); $('tb').textContent = sans ? tr === (c ^ 1) ? P.local ? 'à jouer' : net.on ? 'joue' : 'réfléchit' : '' : heure(P.t[c ^ 1]); $('am').textContent = ch ? nm(c) : m > 0 ? '+' + m : ''; $('ab').textContent = ch ? nm(c ^ 1) : m < 0 ? '+' + -m : ''; $('nb').textContent = who(); $('nm').textContent = P.local ? nomCamp(c) : 'Toi'; if (P.loin) { $('tm').textContent = Loin.temps(c); $('tb').textContent = Loin.temps(c ^ 1); }
+  $('tm').classList.toggle('vite', !!P.base && P.t[c] < 20); $('tb').classList.toggle('vite', !!P.base && P.t[c ^ 1] < 20); const t = P.etat === 'jeu'; document.querySelector('.eq.moi').classList.toggle('trait', t && P.j.trait === c); document.querySelector('.eq.lui').classList.toggle('trait', t && P.j.trait !== c); $('qui').hidden = !echecs() || cfg.pieces !== 'animaux'; $('souffler').hidden = net.on || !!P.local || !!P.loin; $('defaire').hidden = net.on || !!P.loin && !Loin.peutReprendre(); $('defaire').disabled = P.coups.length < (c && !P.local && !P.loin ? 2 : 1); $('souffler').disabled = P.j.trait !== c || !t;
 }
 scene.onBeforeRenderObservable.add(() => update(performance.now()));
 
@@ -3070,19 +3198,19 @@ async function enterAR() {
 /* ---------- page 2D ---------- */
 const segment = o => `<fieldset><legend>${o.label}</legend><div>${o.v.map((v, i) => `<button type="button" id="o-${o.k}-${i}" aria-pressed="${cfg[o.k] === v[0]}">${v[1]}</button>`).join('')}</div></fieldset>`;
 function drawDom() {
-  if (typeof arOk === 'undefined') return; const e = ecran(), menu = state === 'menu', opt = k => OPTIONS.find(o => o.k === k), vif = partie.etat === 'jeu', fini = partie.etat === 'fini'; document.body.dataset.etat = state; if (drawDom.v !== e + state) { drawDom.v = e + state; $('menu').scrollTop = 0; } $('menu').inert = !!choix; for (const q of document.querySelectorAll('#menu section')) q.hidden = !q.dataset.v.split(' ').includes(e);
+  if (typeof arOk === 'undefined') return; const e = ecran(), menu = state === 'menu', aEnvoyer = Loin.dom(e), opt = k => OPTIONS.find(o => o.k === k), vif = partie.etat === 'jeu', fini = partie.etat === 'fini'; document.body.dataset.etat = state; if (drawDom.v !== e + state) { drawDom.v = e + state; $('menu').scrollTop = 0; } $('menu').inert = !!choix; for (const q of document.querySelectorAll('#menu section')) q.hidden = !q.dataset.v.split(' ').includes(e);
   if (e === 'duo' && !fini) $('fin').hidden = true; $('bilan').hidden = !fini; $('stats').innerHTML = fini ? bilan().map(q => `<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('') : ''; $('revoir').hidden = !(fini && revue.data);
-  const loc = partie.local, fin = over !== null ? loc && over < 2 ? lesCamp(over) + ' gagnent' : over < 2 && Verdict.r ? Verdict.r.mot : ['Gagné !', 'Perdu', 'Partie nulle'][over] : ''; document.body.classList.toggle('local', !!loc); $('titre').textContent = e === 'reglages' ? 'Réglages' : e === 'meme' ? 'Même écran' : e === 'solo' ? 'Contre un bot' : e === 'duo' ? (net.on ? fin || (vif ? 'Pause' : 'Table ' + net.code) : 'À deux') : e === 'pause' ? fin || 'Pause' : e === 'accueil' && !ENTREE ? 'Le Guéridon' : nomJeu(); document.title = (ENTREE ? nomJeu() : 'Le Guéridon') + ' AR · sons elevenlabs.io'; $('jeux').hidden = !!ENTREE || !(e === 'accueil' || (e === 'duo' && net.on && net.host && !vif)); for (const [i, k] of JEUX.entries()) $('o-jeu-' + i).setAttribute('aria-pressed', cfg.jeu === k);
-  const n = partie.san.length; $('note').textContent = e === 'accueil' ? arOk ? 'Assieds-toi, la table arrive devant toi.' : window.isSecureContext ? 'Pour jouer en AR, ouvre cette page dans un casque Quest.' : 'L’AR demande une adresse en https.' : ''; $('sous').textContent = e === 'accueil' ? 'Comment veux-tu jouer ?' : e === 'duo' && !net.on && !net.status ? 'Côte à côte, ou chacun chez soi.' : e === 'meme' ? Loc.mot() : loc && e === 'pause' && vif ? `Au tour des ${nomCamp(partie.j.trait).toLowerCase()}.` + (n ? ` Dernier coup : ${partie.san[n - 1]}` : '') : e === 'pause' && vif ? (n ? `Contre ${who()}. Dernier coup : ${partie.san[n - 1]}` : `Contre ${who()}.`) : fin && !loc && Verdict.r && (e === 'pause' || e === 'duo') ? Verdict.r.sous : ''; $('sous').hidden = !$('sous').textContent;
-  $('arriere').hidden = !(e === 'reglages' || (!net.on && !menu && (e === 'solo' || e === 'duo' || e === 'meme') && !['ouverture', 'attente', 'recherche'].includes(net.status))); const sv = e === 'accueil' && relis(CLE()); $('v-reprise').hidden = !sv; if (sv && sv.coups) $('m-reprise').textContent = `ta partie contre ${(OPTIONS[1].v.find(v => v[0] === sv.style) || [0, 'Marcel'])[1]}`;
+  const loc = partie.local, fin = over !== null ? loc && over < 2 ? lesCamp(over) + ' gagnent' : over < 2 && Verdict.r ? Verdict.r.mot : ['Gagné !', 'Perdu', 'Partie nulle'][over] : ''; document.body.classList.toggle('local', !!loc); $('titre').textContent = e === 'reglages' ? 'Réglages' : e === 'meme' ? 'Même écran' : e === 'loin' ? 'À distance' : e === 'solo' ? 'Contre un bot' : e === 'duo' ? (net.on ? fin || (vif ? 'Pause' : 'Table ' + net.code) : 'À deux') : e === 'pause' ? fin || 'Pause' : e === 'accueil' && !ENTREE ? 'Le Guéridon' : nomJeu(); document.title = (ENTREE ? nomJeu() : 'Le Guéridon') + ' AR · sons elevenlabs.io'; $('jeux').hidden = !!ENTREE || !(e === 'accueil' || (e === 'duo' && net.on && net.host && !vif)); for (const [i, k] of JEUX.entries()) $('o-jeu-' + i).setAttribute('aria-pressed', cfg.jeu === k);
+  const n = partie.san.length; $('note').textContent = e === 'accueil' ? arOk ? 'Assieds-toi, la table arrive devant toi.' : window.isSecureContext ? 'Pour jouer en AR, ouvre cette page dans un casque Quest.' : 'L’AR demande une adresse en https.' : ''; $('sous').textContent = e === 'accueil' ? 'Comment veux-tu jouer ?' : e === 'duo' && !net.on && !net.status ? 'Côte à côte, ou chacun chez soi.' : e === 'meme' ? Loc.mot() : e === 'loin' ? 'Chacun son coup, quand il veut, par message.' : loc && e === 'pause' && vif ? `Au tour des ${nomCamp(partie.j.trait).toLowerCase()}.` + (n ? ` Dernier coup : ${partie.san[n - 1]}` : '') : e === 'pause' && vif ? (n ? `Contre ${who()}. Dernier coup : ${partie.san[n - 1]}` : `Contre ${who()}.`) : fin && !loc && Verdict.r && (e === 'pause' || e === 'duo') ? Verdict.r.sous : ''; $('sous').hidden = !$('sous').textContent;
+  $('arriere').hidden = !(e === 'reglages' || (!net.on && !menu && (e === 'solo' || e === 'duo' || e === 'meme' || e === 'loin') && !['ouverture', 'attente', 'recherche'].includes(net.status))); const sv = e === 'accueil' && relis(CLE()); $('v-reprise').hidden = !sv; if (sv && sv.coups) $('m-reprise').textContent = `ta partie contre ${(OPTIONS[1].v.find(v => v[0] === sv.style) || [0, 'Marcel'])[1]}`;
   $('habitues').innerHTML = opt('style').v.map((v, i) => `<button type="button" id="o-style-${i}" aria-pressed="${cfg.style === v[0]}"><b>${v[1]}</b><span>${v[2]}</span></button>`).join(''); $('v-reprisem').hidden = !(e === 'meme' && relis(Loc.cle())); $('o-meme').innerHTML = e === 'meme' ? ['place', 'pendule'].map(k => segment(opt(k))).join('') : ''; $('o-solo').innerHTML = net.on || e === 'meme' ? '' : ['level', 'camp', 'pendule'].map(k => segment(opt(k))).join(''); $('options').innerHTML = options().filter(o => !o.xr && !['level', 'style', 'camp', 'pendule'].includes(o.k)).map(segment).join(''); duoDom();
   for (const o of OPTIONS) o.v.forEach((v, i) => { const id = `o-${o.k}-${i}`; for (const b of document.querySelectorAll('#' + id)) b.onclick = () => { setOpt(o.k, v[0]); const q = $(id); q && q.focus(); }; });
-  const jouer = e === 'solo' || e === 'meme' || e === 'pause' || (e === 'duo' && net.on); document.querySelector('.go').hidden = !jouer; const sansAR = !arOk || e === 'meme' || !!loc; $('ar').hidden = sansAR; $('ar').disabled = !arOk; const sur = sansAR ? '' : ' sur cet écran'; $('essai').textContent = (fini ? 'Revanche' : vif ? 'Reprendre' : net.on ? 'Je suis prêt' : 'Jouer') + sur; $('ar').textContent = fini ? 'Revanche en AR' : vif ? 'Reprendre en AR' : 'Jouer en AR'; const f = sansAR || (menu && !net.on); $('essai').classList.toggle('fort', f); $('ar').classList.toggle('fort', !f); if (f) $('essai').after($('ar')); else $('ar').after($('essai'));
-  const z = x => String(x).replace('.5', '½').replace(/^0½/, '½'); $('b-moi').textContent = z(carnet.manches[0]); $('b-lui').textContent = z(carnet.manches[1]); $('b-nom').textContent = loc ? nomCamp(1) : who(); $('b-qui').textContent = loc ? nomCamp(0) : 'Toi'; $('regler').hidden = e === 'reglages'; $('changer').hidden = !(e === 'pause' && fini && !loc); $('abandon').hidden = !(menu && vif && e !== 'reglages'); $('nulle').textContent = loc ? 'Partie nulle' : 'Proposer la nulle'; $('nulle').hidden = !((net.on || loc) && menu && vif && e !== 'reglages'); $('retour').hidden = !(e === 'pause'); $('annuler').hidden = !(e === 'duo' && (net.on || ['ouverture', 'attente', 'recherche'].includes(net.status))); $('annuler').textContent = net.on ? 'Quitter la table' : 'Annuler';
+  const jouer = e === 'solo' || e === 'meme' || e === 'pause' || (e === 'duo' && net.on); document.querySelector('.go').hidden = !jouer; const sansAR = !arOk || e === 'meme' || !!loc || !!partie.loin; $('ar').hidden = sansAR; $('ar').disabled = !arOk; const sur = sansAR ? '' : ' sur cet écran'; $('essai').textContent = (fini ? 'Revanche' : vif ? 'Reprendre' : net.on ? 'Je suis prêt' : 'Jouer') + sur; $('ar').textContent = fini ? 'Revanche en AR' : vif ? 'Reprendre en AR' : 'Jouer en AR'; const f = (sansAR || (menu && !net.on)) && !aEnvoyer; $('essai').classList.toggle('fort', f); $('ar').classList.toggle('fort', !f); if (f) $('essai').after($('ar')); else $('ar').after($('essai'));
+  const z = x => String(x).replace('.5', '½').replace(/^0½/, '½'); $('b-moi').textContent = z(carnet.manches[0]); $('b-lui').textContent = z(carnet.manches[1]); $('b-nom').textContent = loc ? nomCamp(1) : who(); $('b-qui').textContent = loc ? nomCamp(0) : 'Toi'; $('regler').hidden = e === 'reglages'; $('changer').hidden = !(e === 'pause' && fini && !loc && !partie.loin); $('retour').textContent = partie.loin ? 'Mes parties' : 'Quitter la partie'; $('abandon').hidden = !(menu && vif && e !== 'reglages'); $('nulle').textContent = loc ? 'Partie nulle' : 'Proposer la nulle'; $('nulle').hidden = !((net.on || loc) && menu && vif && e !== 'reglages'); $('retour').hidden = !(e === 'pause'); $('annuler').hidden = !(e === 'duo' && (net.on || ['ouverture', 'attente', 'recherche'].includes(net.status))); $('annuler').textContent = net.on ? 'Quitter la table' : 'Annuler';
 }
-$('v-reprise').onclick = () => reprendreSauvee(); $('v-reprisem').onclick = () => reprendreSauvee(true); $('v-meme').onclick = () => aller('meme'); $('v-solo').onclick = () => aller('solo'); $('v-duo').onclick = () => { if (net.status === 'parti' || net.status === 'erreur') net.status = ''; aller('duo'); }; $('regler').onclick = () => aller('reglages');
+$('v-reprise').onclick = () => reprendreSauvee(); $('v-reprisem').onclick = () => reprendreSauvee(true); $('v-meme').onclick = () => aller('meme'); $('v-solo').onclick = () => aller('solo'); $('v-loin').onclick = () => aller('loin'); $('l-creer').onclick = () => { snd.init(); Loin.creer(cfg.jeu, cfg.camp === 'sort' ? Math.random() < 0.5 ? 0 : 1 : cfg.camp === 'noir' ? 1 : 0, cfg.delai); }; $('l-envoi').onclick = () => Loin.envoyer(); $('l-oter').onclick = () => demander('Retirer cette partie ?', 'Elle disparaît de ce téléphone. Un ancien lien permet de la rouvrir.', [['Retirer', () => { Loin.oter(partie.loin); vue = 'loin'; home(); }], ['Garder', () => drawDom()]]); $('v-duo').onclick = () => { if (net.status === 'parti' || net.status === 'erreur') net.status = ''; aller('duo'); }; $('regler').onclick = () => aller('reglages');
 $('arriere').onclick = () => { if (vue === 'reglages') vue = avant === 'reglages' ? 'accueil' : avant; else if (vue === 'meme') vue = 'duo'; else { vue = 'accueil'; net.status = ''; } drawDom(); };
-$('ar').onclick = enterAR; $('essai').onclick = () => { if (state === 'accueil') partie.local = vue === 'meme' ? quatre() && cfg.place !== 'face' ? 'cote' : cfg.place : ''; play(state === 'menu' && partie.etat === 'jeu'); }; $('pause').onclick = pause; $('retour').onclick = () => { vue = 'accueil'; home(); }; $('changer').onclick = () => { vue = 'solo'; home(); }; $('abandon').onclick = abandonner; $('nulle').onclick = proposerNulle;
+$('ar').onclick = enterAR; $('essai').onclick = () => { if (partie.loin) { const R = Loin.R; Loin.reveil(); return partie.etat === 'jeu' ? play(true) : Loin.creer(R.jeu, R.camp ^ 1, R.delai, R.nom); } if (state === 'accueil') partie.local = vue === 'meme' ? quatre() && cfg.place !== 'face' ? 'cote' : cfg.place : ''; play(state === 'menu' && partie.etat === 'jeu'); }; $('pause').onclick = pause; $('retour').onclick = () => { vue = partie.loin ? 'loin' : 'accueil'; home(); }; $('changer').onclick = () => { vue = 'solo'; home(); }; $('abandon').onclick = abandonner; $('nulle').onclick = proposerNulle;
 $('revoir').onclick = () => revue.ouvrir(0); $('r-av').onclick = () => revue.aller(revue.i - 1); $('r-ap').onclick = () => revue.aller(revue.i + 1); $('r-tour').onclick = () => revue.aller(revue.data.tournant + 1); $('r-fin').onclick = () => revue.terminer(); $('defaire').onclick = defaire; $('souffler').onclick = souffler;
 addEventListener('keydown', e => { if (quatre() && !xrOn && Qu.touche(e)) { e.preventDefault(); return; } if (state === 'revue') { if (e.key === 'ArrowLeft') revue.aller(revue.i - 1); else if (e.key === 'ArrowRight') revue.aller(revue.i + 1); else if (e.key === 'Escape') revue.terminer(); } else if (e.key === 'Escape') { if (!$('guide').hidden) guide(false); else pause(); } });
 let portrait0 = enPortrait(); const recaser = () => { portrait0 = enPortrait(); ranger(true); }; addEventListener('resize', () => { engine.resize(); borner(); if (enPortrait() !== portrait0 && !vis.some(v => v.tenu)) recaser(); }); addEventListener('pagehide', () => { sauver(); });
@@ -3091,7 +3219,10 @@ if (ENTREE) { cfg.jeu = ENTREE; for (const a of document.querySelectorAll('a[hre
 poserJeu(); montrerDemo(); if (cfg.pieces !== 'staunton' && echecs()) habiller(); drawDom(); table.freeze(true); startQuality(); engine.runRenderLoop(() => scene.render()); cerveau.lancer();
 if (document.fonts) Promise.all([document.fonts.load('40px "Abril Fatface"'), document.fonts.load('40px Jost'), document.fonts.load('600 40px Jost')]).then(() => { table.lettres(); if (Qu.G) Qu.G.lettres(); Da.lettres(); Ch.lettres(); boardDirty = true; });
 $('charge').remove();
-{ const m = /^#(\d{6})$/.exec(location.hash); if (!cadre && net.restore()) { } else if (m && !cadre) { vue = 'duo'; $('code').value = m[1]; setTimeout(() => net.join(m[1]), 400); } }
+// un lien de partie à distance : au chargement, ou quand la page est déjà ouverte
+const lienLoin = () => { const m = /^#loin=(.+)$/.exec(location.hash); if (!m) return false; history.replaceState(null, '', location.pathname + location.search + (ENTREE ? '#' + ENTREE : '')); if (net.on) { say('Partie reçue', 'termine d’abord celle-ci, puis rouvre le lien', 4); return true; } if (state !== 'accueil') { fermerChoix(); if (state === 'jeu') toMenu(); home(); } fermerChoix(); vue = 'loin'; drawDom(); Loin.recevoir(m[1]); return true; };
+addEventListener('hashchange', lienLoin);
+{ const m = /^#(\d{6})$/.exec(location.hash); if (!cadre && lienLoin()) { } else if (!cadre && net.restore()) { } else if (m && !cadre) { vue = 'duo'; $('code').value = m[1]; setTimeout(() => net.join(m[1]), 400); } }
 
 
 }
