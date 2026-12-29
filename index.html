@@ -131,6 +131,8 @@ body #menu .identite .c button{width:44px;min-height:44px;padding:0;border-radiu
 /* le lien d'abord, le code en petit ; au casque, le code reste grand */
 body:not(.casque) #menu :is(#ticket,#moncode){background:none;color:var(--ui-doux);padding:0;display:flex;align-items:baseline;justify-content:center;gap:10px}body:not(.casque) #menu :is(#ticket,#moncode) p{opacity:1;font-size:16px}body:not(.casque) #menu #lecode{font-size:26px;letter-spacing:.1em;text-indent:0;margin:0;color:var(--ui-texte)}
 </style>
+<script data-goatcounter="https://ludaro.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </head>
 <body data-etat="accueil">
 <canvas id="vue" aria-label="Échiquier en 3D"></canvas>
@@ -1435,7 +1437,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202612291427' || 1, KEEP = 180000;
+const VERSION = +'202612292245' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
