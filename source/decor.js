@@ -194,12 +194,20 @@ function buildTable(scene) {
   const rond = (n, f) => texFrom(scene, n, 128, 128, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = g.strokeStyle = '#fff'; f(g, w); });
   const tPoint = rond('t1', g => { g.beginPath(); g.arc(64, 64, 19, 0, 7); g.fill(); }), tAnneau = rond('t2', g => { g.lineWidth = 9; g.beginPath(); g.arc(64, 64, 54, 0, 7); g.stroke(); }), tCase = rond('t3', (g, w) => { const q = g.createRadialGradient(64, 64, 20, 64, 64, 92); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = q; g.fillRect(2, 2, w - 4, w - 4); });
   const fam = (n, mat, taille, nb, y) => { const m = MB.CreateGround(n, { width: taille, height: taille }, scene); m.material = mat; m.isVisible = false; m.isPickable = false; return Array.from({ length: nb }, (_, i) => { const p = m.createInstance(n + i); p.parent = top; p.position.y = y; p.setEnabled(false); p.isPickable = false; return p; }); };
-  const marques = { point: fam('point', lum('m1', '#f2c75c', 0.85, tPoint), CASE, 32, EPA + 0.0007), prise: fam('prise', lum('m2', '#ff8579', 0.9, tAnneau), CASE * 0.98, 16, EPA + 0.0007), dernier: fam('dernier', lum('m3', '#f2c75c', 0.34, tCase), CASE, 2, EPA + 0.0004), choix: fam('choix', lum('m4', '#f2c75c', 0.62, tCase), CASE, 2, EPA + 0.0005), echec: fam('echec', lum('m5', '#e2342b', 0.62, tCase), CASE, 1, EPA + 0.0005), conseil: fam('conseil', lum('m6', '#7fd6a2', 0.6, tCase), CASE, 2, EPA + 0.0006), doit: fam('doit', lum('m7', '#ffa63d', 0.95, tCase), CASE, 20, EPA + 0.0003) };
+  const marques = { point: fam('point', lum('m1', '#f2c75c', 0.85, tPoint), CASE, 32, EPA + 0.0007), prise: fam('prise', lum('m2', '#ff8579', 0.9, tAnneau), CASE * 0.98, 16, EPA + 0.0007), dernier: fam('dernier', lum('m3', '#f2c75c', 0.34, tCase), CASE, 2, EPA + 0.0004), choix: fam('choix', lum('m4', '#f2c75c', 0.62, tCase), CASE, 2, EPA + 0.0005), echec: fam('echec', lum('m5', '#ef3228', 0.88, tCase), CASE, 1, EPA + 0.0008), conseil: fam('conseil', lum('m6', '#7fd6a2', 0.6, tCase), CASE, 2, EPA + 0.0006), doit: fam('doit', lum('m7', '#ffa63d', 0.95, tCase), CASE, 20, EPA + 0.0003) };
 
   // pièces
   const modeles = fabriquerPieces(scene), jeux = { staunton: [[], []] }, casters = []; let sources = jeux.staunton;
+  // Un reflet clair détache les silhouettes des cases sombres sur écran tactile.
+  let noirStaunton = mEbene;
+  if (matchMedia('(pointer:coarse)').matches && !/Oculus|Quest|Pico/i.test(navigator.userAgent)) {
+    noirStaunton = pbr('ebeneMobile', '#253043', 0, 0.32, tPieces);
+    noirStaunton.sheen.isEnabled = true;
+    noirStaunton.sheen.color = C3.FromHexString('#adc8ed').toLinearSpace();
+    noirStaunton.sheen.roughness = 0.55;
+  }
   const source = (m, mat) => { m.material = mat; m.isVisible = false; m.receiveShadows = true; m.isPickable = false; return m; };
-  for (let t = 1; t < 7; t++) for (const c of [0, 1]) sources[c][t] = source(c ? modeles[t].clone(modeles[t].name + 'N') : modeles[t], c ? mEbene : mBuis);
+  for (let t = 1; t < 7; t++) for (const c of [0, 1]) sources[c][t] = source(c ? modeles[t].clone(modeles[t].name + 'N') : modeles[t], c ? noirStaunton : mBuis);
   // le jeu sculpté n'est fabriqué qu'à la première demande, une pièce à la fois pour ne pas figer l'image
   const enCours = {}; const preparer = nom => {
     if (jeux[nom]) return Promise.resolve(); if (enCours[nom]) return enCours[nom]; const L = [[], []], mats = [pbr('plaine', '#ffffff', 0, 0.46), pbr('montagne', '#ffffff', 0, 0.46)]; for (const m of mats) m.enableSpecularAntiAliasing = true;

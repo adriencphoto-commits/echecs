@@ -942,12 +942,20 @@ function buildTable(scene) {
   const rond = (n, f) => texFrom(scene, n, 128, 128, (g, w) => { g.clearRect(0, 0, w, w); g.fillStyle = g.strokeStyle = '#fff'; f(g, w); });
   const tPoint = rond('t1', g => { g.beginPath(); g.arc(64, 64, 19, 0, 7); g.fill(); }), tAnneau = rond('t2', g => { g.lineWidth = 9; g.beginPath(); g.arc(64, 64, 54, 0, 7); g.stroke(); }), tCase = rond('t3', (g, w) => { const q = g.createRadialGradient(64, 64, 20, 64, 64, 92); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = q; g.fillRect(2, 2, w - 4, w - 4); });
   const fam = (n, mat, taille, nb, y) => { const m = MB.CreateGround(n, { width: taille, height: taille }, scene); m.material = mat; m.isVisible = false; m.isPickable = false; return Array.from({ length: nb }, (_, i) => { const p = m.createInstance(n + i); p.parent = top; p.position.y = y; p.setEnabled(false); p.isPickable = false; return p; }); };
-  const marques = { point: fam('point', lum('m1', '#f2c75c', 0.85, tPoint), CASE, 32, EPA + 0.0007), prise: fam('prise', lum('m2', '#ff8579', 0.9, tAnneau), CASE * 0.98, 16, EPA + 0.0007), dernier: fam('dernier', lum('m3', '#f2c75c', 0.34, tCase), CASE, 2, EPA + 0.0004), choix: fam('choix', lum('m4', '#f2c75c', 0.62, tCase), CASE, 2, EPA + 0.0005), echec: fam('echec', lum('m5', '#e2342b', 0.62, tCase), CASE, 1, EPA + 0.0005), conseil: fam('conseil', lum('m6', '#7fd6a2', 0.6, tCase), CASE, 2, EPA + 0.0006), doit: fam('doit', lum('m7', '#ffa63d', 0.95, tCase), CASE, 20, EPA + 0.0003) };
+  const marques = { point: fam('point', lum('m1', '#f2c75c', 0.85, tPoint), CASE, 32, EPA + 0.0007), prise: fam('prise', lum('m2', '#ff8579', 0.9, tAnneau), CASE * 0.98, 16, EPA + 0.0007), dernier: fam('dernier', lum('m3', '#f2c75c', 0.34, tCase), CASE, 2, EPA + 0.0004), choix: fam('choix', lum('m4', '#f2c75c', 0.62, tCase), CASE, 2, EPA + 0.0005), echec: fam('echec', lum('m5', '#ef3228', 0.88, tCase), CASE, 1, EPA + 0.0008), conseil: fam('conseil', lum('m6', '#7fd6a2', 0.6, tCase), CASE, 2, EPA + 0.0006), doit: fam('doit', lum('m7', '#ffa63d', 0.95, tCase), CASE, 20, EPA + 0.0003) };
 
   // pièces
   const modeles = fabriquerPieces(scene), jeux = { staunton: [[], []] }, casters = []; let sources = jeux.staunton;
+  // Un reflet clair détache les silhouettes des cases sombres sur écran tactile.
+  let noirStaunton = mEbene;
+  if (matchMedia('(pointer:coarse)').matches && !/Oculus|Quest|Pico/i.test(navigator.userAgent)) {
+    noirStaunton = pbr('ebeneMobile', '#253043', 0, 0.32, tPieces);
+    noirStaunton.sheen.isEnabled = true;
+    noirStaunton.sheen.color = C3.FromHexString('#adc8ed').toLinearSpace();
+    noirStaunton.sheen.roughness = 0.55;
+  }
   const source = (m, mat) => { m.material = mat; m.isVisible = false; m.receiveShadows = true; m.isPickable = false; return m; };
-  for (let t = 1; t < 7; t++) for (const c of [0, 1]) sources[c][t] = source(c ? modeles[t].clone(modeles[t].name + 'N') : modeles[t], c ? mEbene : mBuis);
+  for (let t = 1; t < 7; t++) for (const c of [0, 1]) sources[c][t] = source(c ? modeles[t].clone(modeles[t].name + 'N') : modeles[t], c ? noirStaunton : mBuis);
   // le jeu sculpté n'est fabriqué qu'à la première demande, une pièce à la fois pour ne pas figer l'image
   const enCours = {}; const preparer = nom => {
     if (jeux[nom]) return Promise.resolve(); if (enCours[nom]) return enCours[nom]; const L = [[], []], mats = [pbr('plaine', '#ffffff', 0, 0.46), pbr('montagne', '#ffffff', 0, 0.46)]; for (const m of mats) m.enableSpecularAntiAliasing = true;
@@ -1437,7 +1445,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202701012053' || 1, KEEP = 180000;
+const VERSION = +'202701012140' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
@@ -2662,6 +2670,12 @@ function V(x, y, z) { return V3.TransformCoordinates(new V3(x, y, z), table.top.
 /* ---------- marques sur les cases ---------- */
 let prise = null, conseilCase = null, survol = -1; // prise : pièce choisie ou tenue
 const poserM = (m, s) => { const [x, z] = lieu(s); m.position.x = x; m.position.z = z; m.setEnabled(true); };
+function consigneEchec(j) {
+  const roi = j.roi[j.trait], coups = j.legaux();
+  if (coups.every(m => de(m) === roi)) return (EN_ESPAGNOL?"Mueve el rey":'Déplace le roi');
+  if (coups.every(m => de(m) !== roi)) return (EN_ESPAGNOL?"Protege al rey":'Protège le roi');
+  return (EN_ESPAGNOL?"Mueve o protege al rey":'Déplace ou protège le roi');
+}
 function marquer() {
   const K = table.marques; for (const k in K) K[k].forEach(m => m.setEnabled(false)); Qu.marquer(); Ch.marquer(); if (aPart()) return; if (dames()) return ['jeu', 'revue', 'menu'].includes(state) ? Da.marquer(K) : undefined; if (state !== 'jeu' && state !== 'revue' && state !== 'menu') return; const j = partie.j, d = j.pile[j.pile.length - 1];
   if (cfg.aide > 0 && d) { poserM(K.dernier[0], de(d.m)); poserM(K.dernier[1], vers(d.m)); }
@@ -2691,6 +2705,7 @@ function charger(q) { // reprend une partie enregistrée ; rend faux si elle est
 function valider(m, v) {
   if (aPart()) return JP().valider(m, v); if (dames()) return Da.valider(m, v);
   const P = partie, j = P.j, c = j.trait, mien = c === P.camp, uci = j.ecrire(m), san = j.noter(m), pris = j.b[vers(m)] || drap(m) === 1; if (!v) v = vis.find(q => q.sq === de(m)); const zp = drap(m) === 1 ? vers(m) + (c ? 16 : -16) : vers(m), victime = pris ? vis.find(q => q.sq === zp && q !== v) : null; const porte = v && v.tenu; if (v) { v.tenu = ''; v.sq = vers(m); }
+  if (msg?.t === (EN_ESPAGNOL?"Jaque":'Échec')) taire();
   j.jouer(m); P.coups.push(uci); P.san.push(san); if (P.base) P.t[c] += P.inc; prise = null; survol = -1; conseilCase = null; ranger(false);
   const film = !!victime && !!victime.a && !!v && state === 'jeu' && cine.actif() && P.local !== 'face', plat = P.local === 'face' && cine.actif(); if (film) cine.lancer(v, victime, porte === 'gant');
   else if (victime && victime.a && (vivant() && cfg.cine || plat)) { if (plat) Loc.plonger(...lieu(vers(m))); const w = victime, dl = v && v.a ? Math.max(0, v.a.d - 0.03) : 0; w.a.t = -(dl + 0.20); w.a.d = 0.85; w.a.h = plat ? 0.12 : 0.20; w.a.bonds = 1; w.a.vrille = plat ? 0 : Math.random() < 0.5 ? -1 : 1; setTimeout(() => { if (w.a) { if (plat) return; w.es = 0; w.e = 0.72; exploser(w.x, EPA + 0.03, w.z); if (state !== 'accueil' && vivant()) { snd.boing(monde(w)); snd.cri(monde(w), w.type, w.noir); } } }, dl * 1000); }
@@ -2699,7 +2714,7 @@ function valider(m, v) {
   if (state === 'accueil') return; if (net.on && mien) net.tell({ k: 'coup', c: uci, n: P.coups.length, t: P.t[c] });
   marquer(); sauver(); drawDom(); boardDirty = true; const f = j.fin(), attente = film ? 0 : loin, suite = () => {
     if (P.j !== j || P.etat !== 'jeu') return; if (f) return finir(f, f === 'mat' ? c : -1);
-    if (j.echec()) { setTimeout(() => snd.echec(p), 120 + attente * 1000); { const roi = vis.find(q => q.sq === j.roi[j.trait]); if (roi) faire(roi, 'peur', 1.1, attente); } say((EN_ESPAGNOL?"Jaque":'Échec'), P.local ? (EN_ESPAGNOL?"al rey de ":'au roi des ') + nomCamp(c ^ 1).toLowerCase() : mien ? '' : replique('echec', 0.7), 1.5, mien && !P.local ? COL.mint : COL.rose); pulseAll(0.4, 60); }
+    if (j.echec()) { setTimeout(() => snd.echec(p), 120 + attente * 1000); { const roi = vis.find(q => q.sq === j.roi[j.trait]); if (roi) faire(roi, 'peur', 1.1, attente); } say((EN_ESPAGNOL?"Jaque":'Échec'), P.local || !mien ? consigneEchec(j) : '', P.local || !mien ? 3 : 1.5, mien && !P.local ? COL.mint : COL.rose); pulseAll(0.4, 60); }
     else if (pris) { const r = replique(mien ? 'perte' : 'prise', 0.35); if (r) say(who(), r, 2, EMAIL.creme); }
     if (P.local === 'passe') Loc.passer(film ? 380 : attente * 1000 + (victime && vivant() && cfg.cine ? 1250 : 430));
   };
@@ -2986,7 +3001,8 @@ function drawBoard() {
   else {
     msg = null; if (designee && echecs() && cfg.pieces === 'animaux') { const v = designee; rr(g, 4, 4, P.pw - 8, H - 8, 26); g.fillStyle = EMAIL.vert; g.fill(); tracer(g, v.type, 44, 52, 210, COL.mint); text(g, ROLE[v.type], 290, 116, 118, 400, EMAIL.creme, 'left', AFFICHE); text(g, BETE[v.type], 294, 226, 60, 400, EMAIL.doux, 'left', FONT, P.pw - 330); P.t.update(); return; }
     const [a, b] = camps(), c = partie.camp, n = partie.san, der = k => n.length ? (n[n.length - 1 - ((n.length - 1 - k) & 1)] || '').replace('colonne', 'col.').replace((EN_ESPAGNOL?"barrera":'barrière'), 'barr.') : '', val = k => partie.base ? heure(partie.t[k]) : der(k); rr(g, 4, 4, P.pw - 8, H - 8, 26); g.save(); g.clip(); g.fillStyle = a[0]; g.fillRect(0, 0, m, H); g.fillStyle = b[0]; g.fillRect(m, 0, m, H); const t = partie.j.trait === c ? 0 : 1; g.fillStyle = COL.mint; if (partie.etat === 'jeu') g.fillRect(t * m, H - 26, m, 26); g.restore();
-    text(g, (EN_ESPAGNOL?"Tú":'Toi'), 48, 78, 52, 400, a[1]); text(g, who(), m + 44, 78, 52, 400, b[1]); text(g, val(c), m / 2 - 16, 190, 128, 400, a[1], 'center', AFFICHE, m - 130); text(g, val(c ^ 1), m * 1.5 + 16, 190, 128, 400, b[1], 'center', AFFICHE, m - 130); g.beginPath(); g.arc(m, PAUSE_Y, 46, 0, 7); g.fillStyle = pauseVisee ? COL.mint : EMAIL.vert; g.fill(); g.lineWidth = 4; g.strokeStyle = EMAIL.creme; g.stroke(); g.fillStyle = pauseVisee ? EMAIL.vert : EMAIL.creme; g.fillRect(m - 16, PAUSE_Y - 20, 11, 40); g.fillRect(m + 5, PAUSE_Y - 20, 11, 40); if (partie.base) { text(g, der(c), m - 40, 78, 48, 400, a[1], 'right'); text(g, der(c ^ 1), P.pw - 44, 78, 48, 400, b[1], 'right'); }
+    const alerte = echecs() && partie.etat === 'jeu' && partie.j.echec();
+    text(g, alerte && !t ? (EN_ESPAGNOL?"Jaque":'Échec') : (EN_ESPAGNOL?"Tú":'Toi'), 48, 78, 52, 400, a[1]); text(g, alerte && t ? (EN_ESPAGNOL?"Jaque":'Échec') : who(), m + 44, 78, 52, 400, b[1]); text(g, val(c), m / 2 - 16, 190, 128, 400, a[1], 'center', AFFICHE, m - 130); text(g, val(c ^ 1), m * 1.5 + 16, 190, 128, 400, b[1], 'center', AFFICHE, m - 130); g.beginPath(); g.arc(m, PAUSE_Y, 46, 0, 7); g.fillStyle = pauseVisee ? COL.mint : EMAIL.vert; g.fill(); g.lineWidth = 4; g.strokeStyle = EMAIL.creme; g.stroke(); g.fillStyle = pauseVisee ? EMAIL.vert : EMAIL.creme; g.fillRect(m - 16, PAUSE_Y - 20, 11, 40); g.fillRect(m + 5, PAUSE_Y - 20, 11, 40); if (partie.base) { text(g, der(c), m - 40, 78, 48, 400, a[1], 'right'); text(g, der(c ^ 1), P.pw - 44, 78, 48, 400, b[1], 'right'); }
   } P.t.update();
 }
 // chaque jeu a son entrée dans la bibliothèque : …/echecs/#dames ouvre directement les dames, sans le choix du jeu
@@ -3137,6 +3153,7 @@ function update(now) {
 }
 function hud() {
   const P = partie, c = P.camp, ch = chicane(), m = ch ? 0 : P.j.materiel() * (c ? -1 : 1), nm = k => (EN_ESPAGNOL?`${P.j.r[k]} barrera${P.j.r[k] > 1 ? 's' : ''}`:`${P.j.r[k]} barrière${P.j.r[k] > 1 ? 's' : ''}`), d = [ch && nm(0) + nm(1), heure(P.t[c]), heure(P.t[c ^ 1]), m, P.j.trait, P.etat, who(), P.coups.length, net.on, cfg.pieces, cfg.jeu, P.local, P.loin && Loin.temps(P.j.trait) + Loin.peutReprendre()].join('|'); if (d === shown) return; shown = d; const sans = aPart() && !P.base, tr = P.etat === 'jeu' ? P.j.trait : -1; $('tm').textContent = sans ? tr === c ? (EN_ESPAGNOL?"por jugar":'à jouer') : '' : heure(P.t[c]); $('tb').textContent = sans ? tr === (c ^ 1) ? P.local ? (EN_ESPAGNOL?"por jugar":'à jouer') : (EN_ESPAGNOL?net.on ? 'juega' : 'está pensando':net.on ? 'joue' : 'réfléchit') : '' : heure(P.t[c ^ 1]); $('am').textContent = ch ? nm(c) : m > 0 ? '+' + m : ''; $('ab').textContent = ch ? nm(c ^ 1) : m < 0 ? '+' + -m : ''; $('nb').textContent = who(); $('nm').textContent = P.local ? nomCamp(c) : (EN_ESPAGNOL?"Tú":'Toi'); if (P.loin) { $('tm').textContent = Loin.temps(c); $('tb').textContent = Loin.temps(c ^ 1); }
+  if (echecs() && tr >= 0 && P.j.echec()) $(tr === c ? 'nm' : 'nb').textContent = (EN_ESPAGNOL?"Jaque":'Échec');
   $('tm').classList.toggle('vite', !!P.base && P.t[c] < 20); $('tb').classList.toggle('vite', !!P.base && P.t[c ^ 1] < 20); const t = P.etat === 'jeu'; document.querySelector('.eq.moi').classList.toggle('trait', t && P.j.trait === c); document.querySelector('.eq.lui').classList.toggle('trait', t && P.j.trait !== c); $('qui').hidden = !echecs() || cfg.pieces !== 'animaux'; $('souffler').hidden = net.on || !!P.local || !!P.loin; $('defaire').hidden = net.on || !!P.loin && !Loin.peutReprendre(); $('defaire').disabled = P.coups.length < (c && !P.local && !P.loin ? 2 : 1); $('souffler').disabled = P.j.trait !== c || !t;
 }
 scene.onBeforeRenderObservable.add(() => update(performance.now()));
