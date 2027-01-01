@@ -1,0 +1,83 @@
+async function preparerAR(){
+ const ua=navigator.userAgent
+ if(!navigator.xr||(/Android|iPhone/i.test(ua)&&/Mobile/i.test(ua)&&!/Quest|Oculus|Pico/i.test(ua)))return
+ if(!await navigator.xr.isSessionSupported('immersive-ar'))return
+ const script=document.createElement('script')
+ script.src='https://cdn.jsdelivr.net/npm/babylonjs@9.38.1/babylon.js'
+ script.integrity='sha384-XfXiVN6DZt3wb36Y5cmq7/BNklkkZPfLx6z/nsqk3MHwiB/bPdnEs6Yagwa9aaEq'
+ script.crossOrigin='anonymous'
+ await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.head.append(script)})
+ const B=BABYLON,engine=new B.Engine($('xr'),true,{alpha:true,xrCompatible:true,audioEngine:false})
+ const scene=new B.Scene(engine)
+ scene.clearColor=new B.Color4(0,0,0,0)
+ new B.FreeCamera('repos',B.Vector3.Zero(),scene)
+ const racine=new B.TransformNode('guéridon',scene)
+ const support=B.MeshBuilder.CreateBox('noyer',{width:.56,height:.026,depth:.79},scene)
+ support.parent=racine;support.position.y=-.014
+ const plan=B.MeshBuilder.CreatePlane('plateau',{width:.55,height:.78},scene)
+ plan.parent=racine;plan.rotation.x=Math.PI/2
+ const texture=new B.DynamicTexture('lettres',{width:1100,height:1560},scene,true)
+ const mat=plan.material=new B.StandardMaterial('jeu',scene)
+ mat.disableLighting=true;mat.emissiveTexture=texture;mat.backFaceCulling=false
+ const brun=support.material=new B.StandardMaterial('bois',scene)
+ brun.disableLighting=true;brun.emissiveColor=B.Color3.FromHexString('#773e25')
+ const xr=await scene.createDefaultXRExperienceAsync({disableDefaultUI:true,disableTeleportation:true,disablePointerSelection:true,disableNearInteraction:true,disableHandTracking:true,inputOptions:{doNotLoadControllerMeshes:true}})
+ const baseXR=xr.baseExperience,cam=baseXR.camera
+ const mains=[0,1].map(()=>{
+  const point=B.MeshBuilder.CreateSphere('viseur',{diameter:.012},scene)
+  point.material=new B.StandardMaterial('or',scene);point.material.emissiveColor=new B.Color3(1,.7,.1)
+  return {point,ok:false,ray:new B.Ray(B.Vector3.Zero(),B.Vector3.Forward())}
+ })
+ function centrer(){
+  const f=cam.getForwardRay().direction
+  racine.rotation.y=Math.atan2(f.x,f.z)
+  racine.position.set(cam.position.x+.55*Math.sin(racine.rotation.y),.76,cam.position.z+.55*Math.cos(racine.rotation.y))
+ }
+ const menu=MenuCasque({scene,mains:()=>mains,tete:()=>cam,pulse:()=>{},tic:clic,quitter:()=>baseXR.exitXRAsync(),sortie:'Quitter l’AR',panneau:[plan,support],
+ theme:{fond:'#133a2b',fond2:'#245740',texte:'#f4ecd8',doux:'#b9c9ba',filet:'#967a49',fort:'#f2c75c',surFort:'#133a2b',police:'Jost',affiche:'"Abril Fatface",serif',rond:14},
+ pret:()=>true,enJeu:()=>false,pause:()=>{},ou:p=>B.Vector3.TransformCoordinatesToRef(new B.Vector3(0,.085,.42),racine.getWorldMatrix(),p),
+ perte:()=>g.fin?'':'Tu quitteras la partie.',
+ menu:()=>({titre:'Le Mot juste',fort:{t:'Reprendre',f:()=>{}},infos:'Vise une lettre puis sa case. Joystick vertical pour la hauteur.',
+ liste:[{t:'Recentrer le plateau',f:centrer},['solo','local'].includes(mode)&&{t:'Recommencer',sur:{t:'Recommencer ?',x:'La partie en cours sera perdue.',oui:'Recommencer'},f:()=>commencer(mode)}]})})
+ let debutAR=true
+ function imageAR(){
+  if(baseXR.state!==B.WebXRState.IN_XR)return
+  if(debutAR){centrer();debutAR=false}
+  menu.avant()
+  for(const [i,h] of mains.entries()){
+   h.point.setEnabled(false)
+   const pad=xr.input.controllers[i],gp=pad?.inputSource.gamepad
+   h.ok=!!gp
+   if(!gp)continue
+   pad.getWorldPointerRayToRef(h.ray)
+   h.ro=h.ray.origin;h.rd=h.ray.direction
+   const b=gp.buttons[5]?.pressed
+   h.bDown=b&&!h.b;h.b=b
+   h.tr=gp.buttons[0]?.pressed;h.trDown=h.tr&&!h.prev;h.prev=h.tr
+   const y=gp.axes[3]||0
+   if(!menu.ouvert&&Math.abs(y)>.2)racine.position.y=Math.max(.35,Math.min(1.45,racine.position.y-y*.0004*engine.getDeltaTime()))
+  }
+  menu.image()
+  for(const h of mains)if(h.ok&&!menu.ouvert){
+   const hit=scene.pickWithRay(h.ray,m=>m===plan)
+   if(!hit.hit)continue
+   h.point.position.copyFrom(hit.pickedPoint);h.point.setEnabled(true)
+   if(h.trDown){
+    const uv=hit.getTextureCoordinates()
+    appui(uv.x*1100,(1-uv.y)*1560);drag=null
+   }
+  }
+ }
+ scene.onBeforeRenderObservable.add(imageAR)
+ baseXR.sessionManager.onXRSessionEnded.add(()=>{engine.stopRenderLoop();menu.ranger();rafraichir=()=>{};debutAR=true})
+ $('casque').hidden=false
+ $('casque').onclick=async()=>{
+  try{
+   rafraichir=()=>{texture.getContext().drawImage(table,0,0);texture.update()}
+   rafraichir()
+   await baseXR.enterXRAsync('immersive-ar','local-floor')
+   engine.runRenderLoop(()=>scene.render())
+  }catch{note='Entrée en AR impossible';dessiner()}
+ }
+}
+preparerAR().catch(()=>{$('casque').hidden=false;$('casque').textContent='AR indisponible';$('casque').disabled=true})

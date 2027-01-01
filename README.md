@@ -1,6 +1,6 @@
 # Le Guéridon AR
 
-Quatre jeux de bistrot, les échecs, les dames, le quatre à la suite et la chicane, posés sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
+Cinq jeux de bistrot, les échecs, les dames, le quatre à la suite, la chicane et Le Mot juste, posés sur ta table en réalité augmentée (Meta Quest), ou à jouer sur téléphone et ordinateur.
 
 **Jouer : https://adriencphoto-commits.github.io/echecs/**
 
@@ -31,3 +31,9 @@ Les menus suivent la même feuille de style dans tous les jeux Ludaro (source/in
 ## Espagnol
 
 Les sources restent en français. `langue.json` donne l'espagnol de chaque texte et `langue.py` fabrique la page bilingue (mode d'emploi en tête du fichier). `construire.py` s'en charge.
+
+## Le Mot juste
+
+[Jouer en français](https://adriencphoto-commits.github.io/echecs/mot/) sur écran ou en réalité mixte. Les sources de cette table sont dans `source/mot/`. La commande `python3 construire.py` assemble aussi la page avec le réseau, la voix, les polices et le style du Guéridon. Le dictionnaire est chargé depuis jsDelivr à l’ouverture.
+
+Six lettres sur une grille de 11 × 11. Chaque mot supplémentaire formé dans un coup rapporte cinq points. Mado joue seule contre toi. À deux, choisissez le même écran, une table en direct ou un lien à échanger après chaque tour. Gardez les liens différés entre vous, ils contiennent le tirage complet. Le bouton AR apparaît sur casque après le choix du mode. Vise la lettre puis sa case, règle la hauteur au joystick. B ou Y ouvre le menu.

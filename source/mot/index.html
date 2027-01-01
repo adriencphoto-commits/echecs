@@ -1,0 +1,56 @@
+<!doctype html><html lang="fr"><head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Le Mot juste · Le Guéridon</title>
+<link rel="manifest" href="../../ludaro/manifest.webmanifest">
+<script data-goatcounter="https://ludaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+/*@FONTS@*/
+/*@INTERFACE@*/
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#faecd3;background:radial-gradient(ellipse at 60% 32%,#245340,#091e18);font:17px Jost,sans-serif}
+main{min-height:100dvh;display:grid;place-items:center;align-content:center;gap:6px}
+#table{width:min(98vw,65dvh);touch-action:none;cursor:pointer;box-shadow:0 12px 38px #0008;border-radius:12px}
+.enMenu #table{transform:rotate(10deg);margin-left:34vw;pointer-events:none}
+.enMenu,.enMenu main{overflow:hidden}
+button,input,a{font:inherit;color:inherit}
+button,input{background:#154334;padding:6px 12px;border:1px solid #e8c77788;border-radius:8px;cursor:pointer}
+input{width:100%;user-select:all}
+nav{display:flex;gap:10px;justify-content:center;align-items:center}
+#menu details{margin-top:14px;color:#eddfc7;font-size:16px}
+summary{cursor:pointer;color:#f2c75c}
+#etat{color:#ffd988;font-size:16px}
+#xr{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+@media(max-width:780px){body #menu{bottom:auto;top:50%;left:50%;transform:translate(-50%,-50%);padding:16px}.enMenu #table{margin:0}}
+</style></head>
+<body class="enMenu">
+<main>
+<canvas id="table" width="1100" height="1560" aria-label="Plateau et chevalet"></canvas>
+<nav id="actions" hidden><button onclick="quitter()">Menu</button><button id="micro" hidden>Activer le micro</button><button id="casque" hidden>Poser en AR</button><button id="envoyer" hidden>Partager le lien</button><button id="rejouer" hidden>Rejouer</button></nav>
+<input hidden id="copie" readonly aria-label="Lien à envoyer">
+</main>
+<div id="menu">
+<header id="tete"><button id="arriere" onclick="location.href='../'">←</button><h1>Le Mot juste</h1><p>Le Guéridon · Jeu de lettres en français</p></header>
+<section class="modes" id="modes" hidden>
+<button onclick="commencer('solo')"><b>Contre Mado</b><span>Affronte une habituée du café</span></button>
+<button onclick="commencer('local')"><b>Même écran</b><span>Passez-vous le téléphone</span></button>
+<button onclick="salon()"><b>En direct</b><span>À deux en ligne, par lien ou par code</span></button>
+<button onclick="commencer('loin')"><b>Chacun son tour</b><span>Envoie la partie après chaque coup</span></button>
+</section>
+<section id="duo" hidden><button onclick="net.create()">Créer une table</button>
+<input id="code" inputmode="numeric" maxlength="6" placeholder="Code à six chiffres" aria-label="Code de la table">
+<button onclick="rejoindre()">Rejoindre</button>
+<button id="invite" hidden>Partager l’invitation</button>
+<button onclick="quitter()">Retour</button></section>
+<p id="etat" role="status">Ouverture du lexique français…</p>
+<button hidden id="retry" onclick="location.reload()">Réessayer</button>
+<details><summary>Comment jouer ?</summary>
+Fais glisser tes lettres ou touche une lettre puis sa case. Pose un mot horizontal ou vertical sur l’étoile, puis raccorde chaque coup au plateau. Tous les mots formés doivent figurer dans le lexique, sans accents. Touche une tuile provisoire pour la reprendre.<br>
+Les cases ×2 et ×3 multiplient la valeur de la lettre à la pose. Chaque mot supplémentaire vaut 5 points de plus. Échanger toutes tes lettres coûte un tour. La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.</details>
+<section class="pied2"><a class="lien" href="../../ludaro/">Ludaro</a><a class="lien" href="credits.html">Crédits</a></section>
+</div>
+<canvas id="xr"></canvas>
+<script>
+/*@SRC@*/
+</script></body></html>
