@@ -210,7 +210,7 @@ body:not(.casque) #menu :is(#ticket,#moncode){background:none;color:var(--ui-dou
     b.style.right = r.left > innerWidth / 2 ? innerWidth - r.left + 8 + 'px' : '';
     b.style.background = s.backgroundColor; b.style.color = s.color; b.style.borderColor = s.borderTopColor;
   };
-  if (!lien) document.querySelector('header').append(b); else document.body.append(b);
+  if (!lien) (document.querySelector('header') || document.body).append(b); else document.body.append(b);
   document.body.append(d);
   if (lien) { placer(); new ResizeObserver(placer).observe(lien); addEventListener('resize', placer); const o = new MutationObserver(placer); o.observe(document.body, { attributes: true, attributeFilter: ['data-etat'] }); if (entree) o.observe(entree, { attributes: true, attributeFilter: ['hidden'] }); }
 }
@@ -1458,7 +1458,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202701021245' || 1, KEEP = 180000;
+const VERSION = +'202701021252' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
