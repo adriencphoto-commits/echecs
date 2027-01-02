@@ -15,12 +15,13 @@ function flotte(){
  return f
 }
 function debut(){
- return {f:[flotte(),flotte()],tirs:[{},{}],prets:[false,false],tour:0,fin:false,bonus:$('bonus').checked,n:0}
+ return {amiral:$('amiral').checked,usages:[{},{}],epaves:[[],[]],renseignement:[],f:[flotte(),flotte()],tirs:[{},{}],prets:[false,false],tour:0,fin:false,bonus:$('bonus').checked,n:0}
 }
 let mode='',g=debut(),moi=0,choix=0,cache=false,note='',drag=null,effet=null,rafraichir=()=>{},audio
 const net=new Net(()=>({g,moi})),voix=new Voice(net),base=location.href.split('#')[0]
 const pose=()=>!g.prets[moi],pret=()=>g.prets.every(Boolean)
 function clic(type=0){
+ if(!sonore)return
  try{
  audio??=new AudioContext()
  audio.resume()
@@ -34,49 +35,15 @@ function clic(type=0){
  }catch{}
 }
 function commencer(m){
- mode=m;g=debut();moi=m==='direct'&&!net.host?1:0
+ expiration=0;prochaineVoix=0;arme=0;mode=m;g=debut();moi=m==='direct'&&!net.host?1:0
  if(m==='direct')g.f[1-moi]=[]
  if(m==='solo')g.prets[1]=true
  choix=0;cache=false;effet=drag=null;note=''
  $('menu').hidden=true;$('actions').hidden=false;$('micro').hidden=m!=='direct'
  document.body.className='';dessiner()
 }
-function resultat(c,i){
- const s=g.f[c].find(s=>s.includes(i))
- return !s?1:s.every(x=>x===i||g.tirs[c][x])?3:2
-}
-function appliquer(i,r){
- const a=g.tour,c=1-a
- g.tirs[c][i]=r;g.n++
- g.fin=Object.values(g.tirs[c]).filter(v=>v>1).length===17
- if(!g.fin&&(!g.bonus||r===1))g.tour=c
- g.dernier={i,r,a}
- effet={i,r,c,t:performance.now()}
- clic(r);animer(effet)
- const partie=g,tourAnimation=g.n
- setTimeout(()=>{
-  if(partie!==g||g.fin||g.n!==tourAnimation)return
-  effet=null
-  if(mode==='local'&&moi!==g.tour){cache=true;moi=g.tour;dessiner()}
-  if(mode==='solo'&&g.tour===1)tirIA()
- },1050)
-}
-function tirIA(){
- const t=g.tirs[0],libres=Array.from({length:100},(_,i)=>i).filter(i=>!t[i])
- const proches=libres.filter(i=>[i-10,i+10,i-1,i+1].some(j=>voisin(i,j)&&t[j]===2))
- const choix=proches.length?proches:libres
- const i=choix[Math.floor(Math.random()*choix.length)]
- appliquer(i,resultat(0,i))
-}
-function tirer(i){
- if(!pret()||g.fin||g.tour!==moi||!valide(i)||g.tirs[1-moi][i]||g.demande||effet)return
- if(mode==='direct'){
-  if(!net.on||net.cut)return
-  g.demande={k:'tir',n:g.n,i};net.tell(g.demande);dessiner()
- }else appliquer(i,resultat(1-moi,i))
-}
 function confirmer(){
- g.prets[moi]=true
+ bruit("moteur");g.prets[moi]=true
  if(mode==='local'){moi=1-moi;cache=true;choix=0}
  if(mode==='direct')net.setReady(true)
  note='';dessiner()
@@ -113,7 +80,7 @@ net.onChange=()=>{
 $('micro').onclick=()=>voix.toggle()
 voix.onChange=()=>{$('micro').textContent=voix.mic?'Couper le micro':'Activer le micro';note=voix.err||'';dessiner()}
 function synchroniser(){
- if(net.host)net.tell({k:'regle',bonus:g.bonus})
+ if(net.host)net.tell({k:'regle',bonus:g.bonus,amiral:g.amiral})
  net.setReady(g.prets[moi])
  if(g.demande)net.tell(g.demande)
 }
@@ -127,18 +94,18 @@ net.onEvent=(e,v)=>{
 }
 net.onMessage=m=>{
  if(m.k==='mic'||m.k==='rtc')return voix.signal(m)
- if(m.k==='regle'&&!net.host&&!g.n){g.bonus=!!m.bonus;dessiner()}
+ if(m.k==='regle'&&!net.host&&!g.n){g.amiral=!!m.amiral;g.bonus=!!m.bonus;dessiner()}
  if(!pret()||!valide(m.i))return
  // Un tir répété après une coupure reçoit exactement la même réponse.
  if(m.k==='tir'){
   if(g.reponse&&g.reponse.n===m.n&&g.reponse.i===m.i)return net.tell(g.reponse)
-  if(g.fin||g.tour===moi||g.n!==m.n||g.tirs[moi][m.i])return
-  const r=resultat(moi,m.i)
+  if(g.fin||g.tour===moi||g.n!==m.n||!possible(m.i,m.w))return
+  const r=resoudre(m.i,m.w)
   g.reponse={k:'impact',n:g.n,i:m.i,r}
-  appliquer(m.i,r);net.tell(g.reponse)
+  appliquer(m.i,m.w,r);net.tell(g.reponse)
  }
- if(m.k==='impact'&&g.demande&&m.i===g.demande.i&&m.n===g.n&&[1,2,3].includes(m.r)){
-  g.demande=null;appliquer(m.i,m.r)
+ if(m.k==='impact'&&g.demande&&m.i===g.demande.i&&m.n===g.n&&verifier(m.i,g.demande.w,m.r)){
+  const w=g.demande.w;g.demande=null;appliquer(m.i,w,m.r)
  }
 }
 const or='#f6d184',creme='#ffefd5'
@@ -185,9 +152,10 @@ function bassin(c,x,y,u,visible){
   const h=b+.2+.5*Math.sin(i*18)**2
   ctx.beginPath();ctx.moveTo(a+.23,h);ctx.bezierCurveTo(a+.4,h-.15,a+.55,h+.14,a+.74,h);ctx.stroke()
  }
+ naufrages(c)
  if(visible)g.f[c].forEach((s,k)=>{
   if(s.every(i=>g.tirs[c][i]))return
-  navire(s,k)
+  ctx.save();if(!reduit)ctx.translate(0,.026*Math.sin(secondes()*2+k));navire(s,k);ctx.restore()
  })
  if(pose()&&drag?.cible>=0){
   const p=drag.cible-drag.offset*drag.d
@@ -198,21 +166,13 @@ function bassin(c,x,y,u,visible){
   }
  }
  for(const [i,r] of Object.entries(g.tirs[c])){
+  if(enVol(c,+i))continue
   const a=i%10+.5,b=Math.floor(i/10)+.5
   rond(a,b,.24,r===1?'#e4f7ed':'#be3d25')
   if(r===1)rond(a,b,.17,'#296476')
   else {ctx.save();ctx.translate(a,b);ctx.rotate(.785);rect(-.18,-.035,.36,.07,creme,0);rect(-.035,-.18,.07,.36,creme,0);ctx.restore()}
  }
- if(effet?.c===c){
-  const {i,r,t}=effet,p=Math.min(1,(performance.now()-t)/900)
-  ctx.translate(i%10+.5,Math.floor(i/10)+.5)
-  ctx.globalAlpha=1-p
-  for(let j=0;j<20;j++){
-   const h=p*(1+j%4)*.43
-   rond(Math.cos(j*7)*h,Math.sin(j*7)*h-2*p*(1-p),.04+(r>1?.26:.1)*p,r===1?'#d2fbff':p>.48?'#3c3a36':j%2?or:'#ff5421')
-  }
-  if(r===3){ctx.rotate(.45+p);rect(-.85*(1-p),-.2,1.7*(1-p),.4,'#393c3e',.12)}
- }
+ spectacle(c,visible)
  ctx.restore()
 }
 function dessiner(){
@@ -225,7 +185,7 @@ function dessiner(){
   texte('Garde ta flotte à l’abri des regards.',550,730,46)
   bouton(230,832,640,'Je suis prêt',true);rafraichir();return
  }
- const titre=g.fin?(moi===g.tour?'Victoire !':'Défaite…'):pose()?joueur:!pret()?'En attente…':g.tour===moi?'À toi de tirer':'Tir adverse'
+ const titre=age()<430?'Feu !':g.fin?(moi===g.tour?'Victoire !':'Défaite…'):pose()?joueur:!pret()?'En attente…':g.tour===moi?'À toi de tirer':'Tir adverse'
  texte(titre,550,74,72,or,true)
  const bois=ctx.createLinearGradient(0,130,0,1130)
  ;['#a86239','#643520','#814424','#512c1c'].forEach((v,i)=>bois.addColorStop(i/3,v))
@@ -234,18 +194,16 @@ function dessiner(){
  for(const x of [68,1032])for(const y of [170,1110]){rond(x,y,15,or);rect(x-9,y-2,18,4,'#724223')}
  for(let j=0;j<10;j++){texte('ABCDEFGHIJ'[j],145+j*90,174,38);texte(j+1,65,257+j*90,34)}
  bassin(pose()?moi:1-moi,100,212,90,pose())
+ decorMarin()
  if(pose()){
   texte(note||noms[choix]+' · '+tailles[choix]+' cases',550,1201,48,or)
   texte('Glisse un navire ou touche sa nouvelle proue.',550,1265,41)
   bouton(48,1320,310,'Tourner');bouton(380,1320,310,'Mélanger');bouton(712,1320,340,'Prêt',true)
  }else{
   bassin(moi,66,1176,34,true)
-  const d=g.dernier
-  texte(mode==='local'?joueur+' · ma flotte':'Ma flotte',736,1210,46,or,true)
-  texte(note||(g.demande?'Tir en cours…':d?(d.a===moi?'Toi':'Adversaire')+' · '+coord(d.i)+' · '+['','À l’eau','Touché','Coulé'][d.r]:'En attente du premier tir'),736,1300,41)
-  texte('Navires coulés   '+Object.values(g.tirs[1-moi]).filter(r=>r===3).length+' / 5',736,1390,42,or)
+  tableauDeBord(joueur);obus()
  }
- texte(g.bonus?'Touché ? On rejoue !':'Un tir par tour',pose()?550:736,1491,37,'#bdd3bd')
+ if(pose())texte((g.amiral?'Amiral':'Classique')+' · '+(g.bonus?'Touché ? On rejoue !':'Un tir par tour'),550,1491,37,'#bdd3bd')
  rafraichir()
 }
 function caseXY(x,y){
@@ -259,7 +217,14 @@ function appui(x,y){
  clic()
  if(cache){if(x>=230&&x<=870&&y>=832&&y<=956){cache=false;dessiner()}return}
  const i=caseXY(x,y)
- if(!pose())return tirer(i)
+ if(!pose()){
+  if(g.amiral&&pret()&&moi===g.tour&&!effet&&!g.demande&&x>=446&&x<1042&&y>=1235&&y<1439){
+   const k=1+Number(x>=744)+2*Number(y>=1343)
+   if(!g.usages[moi][k])arme=arme===k?0:k
+   note='';dessiner();return
+  }
+  return tirer(i)
+ }
  const f=g.f[moi],s=f[choix],d=s[1]-s[0]
  note=''
  if(i>=0){
@@ -292,12 +257,12 @@ table.onpointermove=e=>{
 }
 table.onpointerup=e=>{if(e.isPrimary)lacher(...xy(e))}
 table.onpointercancel=()=>{drag=null;dessiner()}
-document.fonts.ready.then(dessiner)
+ambiance();document.fonts.ready.then(dessiner)
 dessiner()
 if(/^#table-\d{6}$/.test(location.hash)){salon();$('code').value=location.hash.slice(7);rejoindre()}
 function animer(e){
  if(e!==effet)return
- if(performance.now()-e.t>900)effet=null
+ if(performance.now()-e.t>(e.r===3?2000:1440))effet=null
  else requestAnimationFrame(()=>animer(e))
  dessiner()
 }

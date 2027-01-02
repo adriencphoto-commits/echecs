@@ -43,18 +43,36 @@ async function preparerAR(){
    b.material.disableLighting=true;b.material.emissiveColor=B.Color3.FromHexString(c)
   }
   bloc(0,.1,n-.44,.18,.49,'#556876')
+  bloc(0,.04,n-.38,.05,.51,'#9b4931')
+  bloc(n*.18,.68,.027,.33,.027,'#b68f51')
+  bloc(n*.18+.07,.79,.14,.08,.019,'#cd5346')
+  bloc(n*.18,.335,.51,.07,.36,'#22424c')
+  for(let i=0;i<n;i++)bloc(i-n/2+.5,.145,.09,.052,.503,'#eac576')
   bloc(0,.21,n-.48,.06,.47,'#becac0')
   bloc(n*.18,.32,.49,.2,.34,'#f9e4ba')
   bloc(n*.18,.49,.14,.18,.19,'#9b4432')
   for(let i=0;i<n-1;i++)if(i<n*.54)bloc(-n/2+.63+i,.3,.22,.11,.26,'#344654')
   return bateau
  })
+ const updateScope=longueVue(B,scene,racine,bateaux,mains,cam)
+ const projectiles=Array.from({length:3},()=>{
+  const boule=B.MeshBuilder.CreateSphere('obus',{diameter:.012,segments:6},scene)
+  boule.parent=racine;boule.material=new B.StandardMaterial('cuivre',scene)
+  boule.material.disableLighting=true;boule.material.emissiveColor=new B.Color3(1,.66,.23)
+  return boule
+ })
  function relief(){
+  const trajet=trajectoires()
+  projectiles.forEach((b,j)=>{
+   const a=trajet[j];b.setEnabled(!!a&&!menu.ouvert&&!cache)
+   if(a)b.position.set((a.x-550)*.0005,.008+a.h*.0008,(780-a.y)*.0005)
+  })
   const u=pose()?90:34,x=pose()?100:66,y=pose()?212:1176
   bateaux.forEach((b,k)=>{
    const s=g.f[moi][k],v=s[1]-s[0]===10
    b.setEnabled(!cache&&!menu.ouvert&&!s.every(i=>g.tirs[moi][i]))
    b.scaling.setAll(u*.0005)
+   b.rotation.x=reduit?0:.044*Math.sin(secondes()*1.7+k)
    b.rotation.y=v?Math.PI/2:0
    b.position.set((x+u*(s[0]%10+(v?1:s.length)/2)-550)*.0005,drag&&choix===k?.027:0,(780-y-u*(Math.floor(s[0]/10)+(v?s.length:1)/2))*.0005)
   })
@@ -64,7 +82,7 @@ async function preparerAR(){
  pret:()=>true,enJeu:()=>false,pause:()=>{},ou:p=>B.Vector3.TransformCoordinatesToRef(new B.Vector3(0,.085,.42),racine.getWorldMatrix(),p),
  perte:()=>g.fin?'':'Tu quitteras la partie.',
  menu:()=>({titre:'Bataille navale',fort:{t:'Reprendre',f:()=>{}},infos:'Gâchette pour déplacer ou tirer. Joystick vertical pour la hauteur.',
- liste:[{t:'Recentrer le plateau',f:centrer},['solo','local'].includes(mode)&&{t:'Recommencer',sur:{t:'Recommencer ?',x:'La partie en cours sera perdue.',oui:'Recommencer'},f:()=>commencer(mode)}]})})
+ liste:[{t:sonore?'Couper le son':'Activer le son',f:()=>$('son').click()},{t:'Recentrer le plateau',f:centrer},['solo','local'].includes(mode)&&{t:'Recommencer',sur:{t:'Recommencer ?',x:'La partie en cours sera perdue.',oui:'Recommencer'},f:()=>commencer(mode)}]})})
  let debutAR=true
  function imageAR(){
   if(baseXR.state!==B.WebXRState.IN_XR)return
@@ -73,7 +91,7 @@ async function preparerAR(){
   for(const [i,h] of mains.entries()){
    h.point.setEnabled(false)
    const pad=xr.input.controllers[i],gp=pad?.inputSource.gamepad
-   h.ok=!!gp
+   h.pad=gp;h.ok=!!gp
    if(!gp)continue
    pad.getWorldPointerRayToRef(h.ray)
    h.ro=h.ray.origin;h.rd=h.ray.direction
@@ -83,7 +101,10 @@ async function preparerAR(){
    const y=gp.axes[3]||0
    if(!menu.ouvert&&Math.abs(y)>.2)racine.position.y=Math.max(.35,Math.min(1.45,racine.position.y-y*.0004*engine.getDeltaTime()))
   }
-  menu.image();relief()
+  menu.image();relief();updateScope(menu.ouvert)
+  vibrer=r=>{
+   for(const h of mains)if(h.ok)h.pad?.hapticActuators?.[0]?.pulse(r===3?.85:r===2?.52:.16,r===3?185:88)?.catch?.(()=>{})
+  }
   for(const h of mains)if(h.ok&&!menu.ouvert){
    const hit=scene.pickWithRay(h.ray,m=>m===plan)
    if(!hit.hit){if(h.saisie&&!h.tr){drag=null;h.saisie=false}continue}
@@ -101,7 +122,7 @@ async function preparerAR(){
   }
  }
  scene.onBeforeRenderObservable.add(imageAR)
- baseXR.sessionManager.onXRSessionEnded.add(()=>{engine.stopRenderLoop();drag=null;menu.ranger();rafraichir=()=>{};debutAR=true})
+ baseXR.sessionManager.onXRSessionEnded.add(()=>{engine.stopRenderLoop();updateScope(true);vibrer=()=>{};drag=null;menu.ranger();rafraichir=()=>{};debutAR=true})
  $('casque').hidden=false
  $('casque').onclick=async()=>{
   try{
