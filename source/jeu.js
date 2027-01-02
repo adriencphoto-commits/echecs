@@ -42,7 +42,7 @@ const cerveau = {
   n: 0, att: new Map(), w: null,
   lancer() {
     if (this.w || this.mort) return; try {
-      const src = `const EN_ESPAGNOL=${!!window.EN_ESPAGNOL},ME=(${MOTEUR})(),MQ=(${MOTEUR4})(),MD=(${MOTEURD})(),MC=(${MOTEURC})();onmessage=e=>{const{id,q,a,g}=e.data,M=[ME,MD,MQ,MC][g];if(q==='bot')postMessage({id,r:M.coupBot(...a)});else if(q==='conseil')postMessage({id,r:M.conseil(...a)});else{M.relire(a[0],(i,s,c)=>postMessage({id,p:[i,s,c]}),a[1]);postMessage({id,r:true})}}`;
+      const src = `const LANGUE=${JSON.stringify(window.LANGUE || 'fr')},EN_ESPAGNOL=${!!window.EN_ESPAGNOL},ME=(${MOTEUR})(),MQ=(${MOTEUR4})(),MD=(${MOTEURD})(),MC=(${MOTEURC})();onmessage=e=>{const{id,q,a,g}=e.data,M=[ME,MD,MQ,MC][g];if(q==='bot')postMessage({id,r:M.coupBot(...a)});else if(q==='conseil')postMessage({id,r:M.conseil(...a)});else{M.relire(a[0],(i,s,c)=>postMessage({id,p:[i,s,c]}),a[1]);postMessage({id,r:true})}}`;
       this.w = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' }))); this.w.onmessage = e => { const x = this.att.get(e.data.id); if (!x) return; if (e.data.p) return x.suivi && x.suivi(...e.data.p); this.att.delete(e.data.id); x.ok(e.data.r); };
       this.w.onerror = () => { this.mort = true; this.w = null; for (const x of this.att.values()) x.ici(); };
     } catch (e) { this.mort = true; }

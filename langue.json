@@ -661,7 +661,12 @@
   "bouscule": "empuja a",
   "tourner": "girar",
   "{0} à {1}": "{0} a {1}",
-  "Non": "No"
+  "Non": "No",
+  "Terriers": "Terriers",
+  "Fin": "Fino",
+  "Zoom": "Zoom",
+  "Libre": "Libre",
+  "Auto": "Auto"
  },
  "extraits": [
   [
@@ -678,5 +683,9 @@
    "net.on ? 'joue' : 'réfléchit'",
    "net.on ? 'juega' : 'está pensando'"
   ]
- ]
+ ],
+ "page": {
+  "Bataille navale": "Batalla naval",
+  "Le Mot juste": "La palabra justa"
+ }
 }

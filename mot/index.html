@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head>
+<!doctype html><html lang="fr"><head><script>/* langue, la même pour tous les jeux de Ludaro */ var LANGUE = (() => { try { const l = localStorage.getItem('ludaro-langue'); return ["en", "es", "eo"].includes(l) ? l : 'fr'; } catch { return 'fr'; } })(), EN_ESPAGNOL = LANGUE === 'es'; document.documentElement.lang = LANGUE;</script>
 <meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Le Mot juste · Le Guéridon</title>
@@ -111,6 +111,45 @@ Glisse une lettre sur une autre pour les permuter. Échanger permet de choisir l
 <section class="pied2"><a class="lien" href="../../ludaro/">Ludaro</a><a class="lien" href="credits.html">Crédits</a></section>
 </div>
 <canvas id="xr"></canvas>
+<style>#langue{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:44px;padding:4px 12px;border:1.5px solid;border-radius:10px;font:600 15px/1 Jost,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#langue svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}#langue:focus-visible{outline:3px solid currentColor;outline-offset:2px}#langue[hidden],body.xr #langue,body.xr #langues{display:none}header>#langue{position:static;border:1px solid var(--bord);border-radius:24px;background:none;color:inherit;min-height:48px;padding:4px 16px}@media(max-width:700px){header>#langue{min-height:44px;height:44px;padding:3px 11px}}
+#langues{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(320px,calc(100vw - 32px));height:fit-content;max-height:min(520px,calc(100% - 32px));padding:8px;border:1.5px solid;border-radius:16px;overflow:auto;overscroll-behavior:contain;font:500 17px/1.2 Jost,system-ui,sans-serif;box-shadow:0 18px 50px #0008}#langues::backdrop{background:#0008}#langues button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:10px;cursor:pointer}#langues button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}#langues button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}#langues [aria-current]{font-weight:700;background:color-mix(in srgb,currentColor 18%,transparent)}#langues small{font-size:13px;opacity:.6;text-transform:uppercase}</style>
+<script id="deux-langues">/* menu des langues, et textes de la page */
+{
+  const LISTE = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["eo", "Esperanto"]], TOUS = {"en": {"Menu": "Menu", "Activer le micro": "Turn on the mic", "Poser en AR": "Place in AR", "Partager le lien": "Share the link", "Rejouer": "Play again", "Le Mot juste": "The Right Word", "Le Guéridon · Jeu de lettres en français": "Le Guéridon · Word game in French", "Plateau": "Board", "Rapide · 11 × 11": "Quick · 11 × 11", "Normal · 13 × 13": "Normal · 13 × 13", "Contre Mado": "Against Mado", "Facile": "Easy", "Intermédiaire": "Intermediate", "Experte": "Expert", "Affronte une habituée du café": "Take on a café regular", "Même écran": "Same screen", "Passez-vous le téléphone": "Pass the phone around", "En direct": "Live", "À deux en ligne, par lien ou par code": "Two players online, by link or code", "Chacun son tour": "Taking turns", "Envoie la partie après chaque coup": "Send the game after each move", "Créer une table": "Create a table", "Rejoindre": "Join", "Partager l’invitation": "Share the invitation", "Retour": "Back", "Ouverture du lexique français…": "Opening the French word list…", "Réessayer": "Try again", "Comment jouer ?": "How to play?", "Fais glisser tes lettres ou touche une lettre puis sa case. Pose un mot horizontal ou vertical sur l’étoile, puis raccorde chaque coup au plateau. Tous les mots formés doivent figurer dans le lexique, sans accents. Touche une tuile provisoire pour la reprendre.": "Drag your letters, or tap a letter then its square. Place a French word across or down on the star, then connect each move to the board. Every word formed must be in the word list, without accents. Tap a tile not yet confirmed to take it back.", "Les cases L multiplient la lettre, les cases M multiplient le mot, uniquement à la pose. L’étoile double le mot. Chaque croisement compte. Poser les sept lettres rapporte 35 points de plus. Les deux jokers ★ valent zéro. Choisis leur lettre à la pose.": "L squares multiply the letter, M squares multiply the word, only when placed. The star doubles the word. Every crossing counts. Placing all seven letters scores 35 extra points. The two ★ jokers are worth zero. Choose their letter when you place them.", "Glisse une lettre sur une autre pour les permuter. Échanger permet de choisir les lettres à remplacer et coûte un tour. Touche le score du coup pour le détail. En AR, utilise la gâchette pour prendre une lettre sur le chevalet et relâche-la sur sa case. Tire les lettres du sac ou touche-le pour compléter ta main. En direct, la personne qui crée la table choisit le format.": "Drag one letter onto another to swap them. Exchange lets you choose the letters to replace and costs a turn. Tap the move score for details. In AR, use the trigger to take a letter from the rack and release it on its square. Draw letters from the bag, or tap it, to refill your hand. In live play, the person creating the table chooses the format.", "La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.": "The game ends after four turns without placing, or as soon as a rack is empty. Remaining letters are deducted. In turn-by-message play, share the latest link only with your partner, it holds the whole game.", "Crédits": "Credits", "Plateau et chevalet": "Board and rack", "Lien à envoyer": "Link to send", "Code à six chiffres": "Six-digit code", "Code de la table": "Table code", "Le Mot juste · Le Guéridon": "Le Mot juste · Le Guéridon"}, "es": {"Menu": "Menú", "Activer le micro": "Activar el micrófono", "Poser en AR": "Colocar en AR", "Partager le lien": "Compartir el enlace", "Rejouer": "Jugar otra vez", "Le Mot juste": "La palabra justa", "Le Guéridon · Jeu de lettres en français": "Le Guéridon · Juego de palabras en francés", "Plateau": "Mesa", "Rapide · 11 × 11": "Rápida · 11 × 11", "Normal · 13 × 13": "Normal · 13 × 13", "Contre Mado": "Contra Mado", "Facile": "Fácil", "Intermédiaire": "Intermedia", "Experte": "Experta", "Affronte une habituée du café": "Enfréntate a una habitual del bar", "Même écran": "Misma pantalla", "Passez-vous le téléphone": "Pasaos el teléfono", "En direct": "En directo", "À deux en ligne, par lien ou par code": "Dos en línea, por enlace o código", "Chacun son tour": "Por turnos", "Envoie la partie après chaque coup": "Envía la partida tras cada jugada", "Créer une table": "Crear una mesa", "Rejoindre": "Unirme", "Partager l’invitation": "Compartir la invitación", "Retour": "Volver", "Ouverture du lexique français…": "Abriendo el léxico francés…", "Réessayer": "Reintentar", "Comment jouer ?": "¿Cómo se juega?", "Fais glisser tes lettres ou touche une lettre puis sa case. Pose un mot horizontal ou vertical sur l’étoile, puis raccorde chaque coup au plateau. Tous les mots formés doivent figurer dans le lexique, sans accents. Touche une tuile provisoire pour la reprendre.": "Arrastra tus letras o toca una letra y luego su casilla. Pon una palabra francesa en horizontal o vertical sobre la estrella y une después cada jugada al tablero. Todas las palabras formadas deben estar en el léxico, sin acentos. Toca una ficha aún sin validar para recuperarla.", "Les cases L multiplient la lettre, les cases M multiplient le mot, uniquement à la pose. L’étoile double le mot. Chaque croisement compte. Poser les sept lettres rapporte 35 points de plus. Les deux jokers ★ valent zéro. Choisis leur lettre à la pose.": "Las casillas L multiplican la letra y las M la palabra, solo al colocarlas. La estrella duplica la palabra. Cada cruce cuenta. Colocar las siete letras da 35 puntos más. Los dos comodines ★ valen cero. Elige su letra al colocarlos.", "Glisse une lettre sur une autre pour les permuter. Échanger permet de choisir les lettres à remplacer et coûte un tour. Touche le score du coup pour le détail. En AR, utilise la gâchette pour prendre une lettre sur le chevalet et relâche-la sur sa case. Tire les lettres du sac ou touche-le pour compléter ta main. En direct, la personne qui crée la table choisit le format.": "Arrastra una letra sobre otra para intercambiarlas. Cambiar permite elegir las letras que sustituir y cuesta un turno. Toca los puntos de la jugada para ver el detalle. En AR, usa el gatillo para coger una letra del atril y suéltala en su casilla. Saca letras de la bolsa, o tócala, para completar tu mano. En directo, quien crea la mesa elige el formato.", "La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.": "La partida termina tras cuatro turnos sin colocar o en cuanto un atril queda vacío. Se restan las letras sobrantes. En diferido, comparte el último enlace solo con tu compañero, contiene la partida entera.", "Crédits": "Créditos", "Plateau et chevalet": "Tablero y atril", "Lien à envoyer": "Enlace para enviar", "Code à six chiffres": "Código de seis cifras", "Code de la table": "Código de la mesa", "Le Mot juste · Le Guéridon": "Le Mot juste · Le Guéridon"}, "eo": {"Menu": "Menuo", "Activer le micro": "Ŝalti la mikrofonon", "Poser en AR": "Loki en AR", "Partager le lien": "Kunhavigi la ligilon", "Rejouer": "Reludi", "Le Mot juste": "La ĝusta vorto", "Le Guéridon · Jeu de lettres en français": "Le Guéridon · Vortludo en la franca", "Plateau": "Tabulaj", "Rapide · 11 × 11": "Rapida · 11 × 11", "Normal · 13 × 13": "Normala · 13 × 13", "Contre Mado": "Kontraŭ Mado", "Facile": "Facila", "Intermédiaire": "Meza", "Experte": "Sperta", "Affronte une habituée du café": "Alfrontu kutimulon de la drinkejo", "Même écran": "Sama ekrano", "Passez-vous le téléphone": "Pasigu la telefonon", "En direct": "Rekte", "À deux en ligne, par lien ou par code": "Duope rete, per ligilo aŭ kodo", "Chacun son tour": "Laŭvice", "Envoie la partie après chaque coup": "Sendu la partion post ĉiu movo", "Créer une table": "Krei tablon", "Rejoindre": "Aliĝi", "Partager l’invitation": "Kunhavigi la inviton", "Retour": "Reen", "Ouverture du lexique français…": "Malfermo de la franca vortlisto…", "Réessayer": "Reprovi", "Comment jouer ?": "Kiel ludi?", "Fais glisser tes lettres ou touche une lettre puis sa case. Pose un mot horizontal ou vertical sur l’étoile, puis raccorde chaque coup au plateau. Tous les mots formés doivent figurer dans le lexique, sans accents. Touche une tuile provisoire pour la reprendre.": "Trenu viajn literojn, aŭ tuŝu literon kaj poste ĝian kampon. Metu francan vorton horizontale aŭ vertikale sur la stelon, poste ligu ĉiun movon al la tabulo. Ĉiuj formitaj vortoj devas troviĝi en la vortlisto, sen supersignoj. Tuŝu ankoraŭ nekonfirmitan kahelon por repreni ĝin.", "Les cases L multiplient la lettre, les cases M multiplient le mot, uniquement à la pose. L’étoile double le mot. Chaque croisement compte. Poser les sept lettres rapporte 35 points de plus. Les deux jokers ★ valent zéro. Choisis leur lettre à la pose.": "La kampoj L multiplikas la literon, la kampoj M la vorton, nur ĉe la metado. La stelo duobligas la vorton. Ĉiu kruciĝo validas. Meti ĉiujn sep literojn donas 35 kromajn poentojn. La du ĵokeroj ★ valoras nulon. Elektu ilian literon dum la metado.", "Glisse une lettre sur une autre pour les permuter. Échanger permet de choisir les lettres à remplacer et coûte un tour. Touche le score du coup pour le détail. En AR, utilise la gâchette pour prendre une lettre sur le chevalet et relâche-la sur sa case. Tire les lettres du sac ou touche-le pour compléter ta main. En direct, la personne qui crée la table choisit le format.": "Trenu literon sur alian por interŝanĝi ilin. Interŝanĝi lasas elekti la anstataŭigotajn literojn kaj kostas vicon. Tuŝu la poentojn de la movo por detaloj. En AR, uzu la ellasilon por preni literon de la literportilo kaj lasu ĝin sur ĝian kampon. Prenu literojn el la sako, aŭ tuŝu ĝin, por kompletigi vian manon. En rekta ludo, la kreinto de la tablo elektas la formaton.", "La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.": "La partio finiĝas post kvar vicoj sen metado, aŭ tuj kiam literportilo malpleniĝas. La restantaj literoj estas deprenataj. En prokrastita ludo, kunhavigu la lastan ligilon nur kun via kunludanto, ĝi enhavas la tutan partion.", "Crédits": "Kreditoj", "Plateau et chevalet": "Tabulo kaj literportilo", "Lien à envoyer": "Sendota ligilo", "Code à six chiffres": "Sescifera kodo", "Code de la table": "Kodo de la tablo", "Le Mot juste · Le Guéridon": "Le Mot juste · Le Guéridon"}}, T = TOUS[LANGUE], net = s => s.replace(/\s+/g, ' ').trim();
+  const mettre = r => {
+    const w = document.createTreeWalker(r, 5);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.nodeType === 3) { if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue; const t = T[net(n.data)]; if (t !== undefined) n.data = n.data.match(/^\s*/)[0] + t + n.data.match(/\s*$/)[0]; }
+      else { for (const a of ['aria-label', 'title', 'placeholder', 'alt']) { const t = n.hasAttribute(a) && T[net(n.getAttribute(a))]; if (t) n.setAttribute(a, t); } if (n.content && n.nodeName === 'TEMPLATE') mettre(n.content); }
+    }
+  };
+  if (T) { mettre(document.body); if (T[document.title]) document.title = T[document.title]; }
+  const DIRE = { fr: 'Langue', en: 'Language', es: 'Idioma', eo: 'Lingvo' }[LANGUE] || 'Language';
+  const b = document.createElement('button'), d = document.createElement('dialog'), lien = document.getElementById('biblio'), entree = document.getElementById('accueil');
+  b.id = 'langue'; b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18 6-6 6-12 0-18"/></svg><span>' + LANGUE.toUpperCase() + '</span>';
+  b.setAttribute('aria-label', DIRE); b.title = DIRE; b.setAttribute('aria-haspopup', 'dialog');
+  d.id = 'langues'; d.setAttribute('aria-label', DIRE);
+  for (const [code, nom] of LISTE) {
+    const c = document.createElement('button'); c.type = 'button'; c.lang = code; c.innerHTML = '<span></span><small></small>'; c.firstChild.textContent = nom; c.lastChild.textContent = code;
+    if (code === LANGUE) c.setAttribute('aria-current', 'true');
+    c.onclick = () => { if (code === LANGUE) return d.close(); try { localStorage.setItem('ludaro-langue', code); } catch { } location.reload(); };
+    d.append(c);
+  }
+  d.onclick = e => { if (e.target === d) d.close(); };  // toucher à côté referme
+  for (const e of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'touchstart']) d.addEventListener(e, x => x.stopPropagation());
+  b.onclick = () => { const s = getComputedStyle(lien || document.body), plein = !/transparent|, 0\)$/.test(s.backgroundColor); d.style.background = plein ? s.backgroundColor : '#1e2124'; d.style.color = plein ? s.color : '#f2f0ea'; d.showModal(); };
+  // à côté de « Tous les jeux », avec ses couleurs, et seulement à l'accueil : changer de langue recharge la page
+  const placer = () => {
+    const r = lien.getBoundingClientRect(), s = getComputedStyle(lien);
+    b.hidden = !r.width || document.body.dataset.etat === 'menu' || !!(entree && entree.hidden); if (b.hidden) return;
+    b.style.right = r.left > innerWidth / 2 ? innerWidth - r.left + 8 + 'px' : '';
+    b.style.background = s.backgroundColor; b.style.color = s.color; b.style.borderColor = s.borderTopColor;
+  };
+  if (!lien) document.querySelector('header').append(b); else document.body.append(b);
+  document.body.append(d);
+  if (lien) { placer(); new ResizeObserver(placer).observe(lien); addEventListener('resize', placer); const o = new MutationObserver(placer); o.observe(document.body, { attributes: true, attributeFilter: ['data-etat'] }); if (entree) o.observe(entree, { attributes: true, attributeFilter: ['hidden'] }); }
+}
+</script>
 <script>
 /* ============================================================
    DEUX JOUEURS : liaison directe entre navigateurs (WebRTC).
@@ -138,7 +177,7 @@ const ESSAIS = {
     this.noter(e); return Math.max(0, reste);
   },
   bon() { this.noter({ t: [], fin: 0, n: 0 }); },
-  mot() { const m = Math.ceil(this.attente() / 60000); return `Trop de codes faux. Réessaie dans ${m} minute${m > 1 ? 's' : ''}.`; }
+  mot() { const m = Math.ceil(this.attente() / 60000); return (LANGUE==="en"?`Too many wrong codes. Try again in ${m} minute${m > 1 ? 's' : ''}.`:LANGUE==="es"?`Demasiados códigos erróneos. Prueba de nuevo en ${m} minuto${m > 1 ? 's' : ''}.`:LANGUE==="eo"?`Tro da malĝustaj kodoj. Reprovu post minutoj: ${m}.`:`Trop de codes faux. Réessaie dans ${m} minute${m > 1 ? 's' : ''}.`); }
 };
 const hasard = n => { const a = crypto.getRandomValues(new Uint32Array(n)); return Array.from(a); };
 
@@ -187,9 +226,9 @@ class Net {
     } catch (e) { this.error(e); }
   }
   error(e) {
-    const t = e && e.type, reste = t === 'peer-unavailable' ? ESSAIS.faux() : -1, m = e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? `Aucune table avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? ` Encore ${reste} essai${reste > 1 ? 's' : ''}.` : ''}`
-      : e.message === 'complet' ? 'Cette table est déjà complète.' : e.message === 'direct' ? 'La liaison directe n’aboutit pas. Essayez sur le même Wi-Fi.'
-      : e.message === 'vieux' ? 'Ta version du jeu est plus ancienne que celle de ton ami. Mets-la à jour, tu reviendras à sa table.' : e.message === 'ami' ? 'Ton ami a une version plus ancienne du jeu. Demande-lui de recharger sa page, puis d’ouvrir une nouvelle table.' : 'Service de mise en relation injoignable. Réessaie dans un instant.';
+    const t = e && e.type, reste = t === 'peer-unavailable' ? ESSAIS.faux() : -1, m = e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? (LANGUE==="en"?`No table with this code. Check the digits, and that your friend has the page open.${reste < 3 ? ` ${reste} attempt${reste > 1 ? 's' : ''} left.` : ''}`:LANGUE==="es"?`No hay ninguna mesa con ese código. Comprueba las cifras y que tu amigo tenga la página abierta.${reste < 3 ? ` Intentos restantes: ${reste}.` : ''}`:LANGUE==="eo"?`Neniu tablo kun ĉi tiu kodo. Kontrolu la ciferojn, kaj ke via amiko havas la paĝon malfermita.${reste < 3 ? ` Restantaj provoj: ${reste}.` : ''}`:`Aucune table avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? (LANGUE==="en"?` ${reste} attempt${reste > 1 ? 's' : ''} left.`:LANGUE==="es"?` Intentos restantes: ${reste}.`:LANGUE==="eo"?` Restantaj provoj: ${reste}.`:` Encore ${reste} essai${reste > 1 ? 's' : ''}.`) : ''}`)
+      : e.message === 'complet' ? (LANGUE==="en"?"This table is already full.":LANGUE==="es"?"Esta mesa ya está completa.":LANGUE==="eo"?"Ĉi tiu tablo jam estas plena.":'Cette table est déjà complète.') : e.message === 'direct' ? (LANGUE==="en"?"The direct connection fails. Try on the same Wi-Fi.":LANGUE==="es"?"La conexión directa no funciona. Probad con el mismo wifi.":LANGUE==="eo"?"La rekta konekto malsukcesas. Provu per la sama Wi-Fi.":'La liaison directe n’aboutit pas. Essayez sur le même Wi-Fi.')
+      : e.message === 'vieux' ? (LANGUE==="en"?"Your game version is older than your friend’s. Update it and you’ll return to their table.":LANGUE==="es"?"Tu versión del juego es más antigua que la de tu amigo. Actualízala, volverás a su mesa.":LANGUE==="eo"?"Via versio de la ludo estas pli malnova ol tiu de via amiko. Ĝisdatigu ĝin kaj vi revenos al lia tablo.":'Ta version du jeu est plus ancienne que celle de ton ami. Mets-la à jour, tu reviendras à sa table.') : e.message === 'ami' ? (LANGUE==="en"?"Your friend has an older version. Ask them to reload the page, then open a new table.":LANGUE==="es"?"Tu amigo tiene una versión más antigua del juego. Pídele que recargue su página y abra una mesa nueva.":LANGUE==="eo"?"Via amiko havas pli malnovan version de la ludo. Petu lin reŝargi la paĝon, poste malfermi novan tablon.":'Ton ami a une version plus ancienne du jeu. Demande-lui de recharger sa page, puis d’ouvrir une nouvelle table.') : (LANGUE==="en"?"Matchmaking service unreachable. Try again in a moment.":LANGUE==="es"?"El servicio de conexión no responde. Prueba de nuevo en un momento.":LANGUE==="eo"?"La konekta servo ne respondas. Reprovu post momento.":'Service de mise en relation injoignable. Réessaie dans un instant.');
     const c = this.code; this.close(true); this.old = e.message === 'vieux'; this.oldCode = c; this.err = m; this.set('erreur'); this.err = '';
   }
   link(c) {
@@ -204,7 +243,7 @@ class Net {
         const v = +(c.metadata || {}).v || 0;
         if (v !== VERSION) { // l'ami doit recharger ; la table reste ouverte
           c.send({ k: 'version', v: VERSION }); setTimeout(() => c.close(), 500); this.conn = this.fast = null;
-          if (v > VERSION) return this.error(new Error('vieux')); this.note = 'Ton ami avait une version plus ancienne du jeu. Il doit recharger sa page, puis revenir avec le même code.'; return this.set(this.on ? this.status : 'attente');
+          if (v > VERSION) return this.error(new Error('vieux')); this.note = (LANGUE==="en"?"Your friend had an older version. They must reload the page, then come back with the same code.":LANGUE==="es"?"Tu amigo tenía una versión más antigua del juego. Debe recargar su página y volver con el mismo código.":LANGUE==="eo"?"Via amiko havis pli malnovan version. Li devas reŝargi la paĝon kaj reveni kun la sama kodo.":'Ton ami avait une version plus ancienne du jeu. Il doit recharger sa page, puis revenir avec le même code.'); return this.set(this.on ? this.status : 'attente');
         }
         c.send({ k: 'bonjour', v: VERSION, j: this.jeton }); this.settled();
       } else { clearTimeout(this.hello); this.hello = setTimeout(() => { if (mine() && !this.on) this.error(new Error('ami')); }, 5000); }
@@ -284,7 +323,7 @@ class Voice {
     if (!this.stream) {
       this.asking = true;
       try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-      catch (e) { this.err = 'Micro refusé. Autorise-le dans les réglages du navigateur.'; this.onChange(); return; } finally { this.asking = false; }
+      catch (e) { this.err = (LANGUE==="en"?"Microphone blocked. Allow it in your browser settings.":LANGUE==="es"?"Micrófono denegado. Autorízalo en los ajustes del navegador.":LANGUE==="eo"?"Mikrofono rifuzita. Permesu ĝin en la agordoj de la retumilo.":'Micro refusé. Autorise-le dans les réglages du navigateur.'); this.onChange(); return; } finally { this.asking = false; }
       if (!this.net.on) return this.quit();
       this.mic = true; this.attach();
     } else this.mic = !this.mic;
@@ -462,9 +501,9 @@ const Fete = (() => {
     }],
     mot: [() => {
       confettis(couleurs, 34);
-      const M = typeof EN_ESPAGNOL !== 'undefined' && EN_ESPAGNOL ? '¡BRAVO!' : 'BRAVO'; [...M].forEach((c, i) => { const x = (i - (M.length - 1) / 2) * Math.min(0.38, 1.9 / M.length), d = 0.15 + i * 0.16, a = al(-2, 2); acteur(['lettre', c], Math.min(0.36, 1.8 / M.length), t => { if (t < d) return null; const u = lisse((t - d) / 0.55), h = t > 1.7 ? rebond(t - i * 0.11, 0.2, 0.6) : 0; return [a + (x - a) * u, 0.65 + (1 - u) * 0.9 + h, (1 - u) * 7 + Math.sin(t * 4 + i) * 0.07, 1]; }); });
+      const M = { es: '¡BRAVO!', eo: 'BRAVE' }[window.LANGUE] || 'BRAVO'; [...M].forEach((c, i) => { const x = (i - (M.length - 1) / 2) * Math.min(0.38, 1.9 / M.length), d = 0.15 + i * 0.16, a = al(-2, 2); acteur(['lettre', c], Math.min(0.36, 1.8 / M.length), t => { if (t < d) return null; const u = lisse((t - d) / 0.55), h = t > 1.7 ? rebond(t - i * 0.11, 0.2, 0.6) : 0; return [a + (x - a) * u, 0.65 + (1 - u) * 0.9 + h, (1 - u) * 7 + Math.sin(t * 4 + i) * 0.07, 1]; }); });
     }, () => {
-      const M = typeof EN_ESPAGNOL !== 'undefined' && EN_ESPAGNOL ? 'VAYA' : 'OUPS'; [...M].forEach((c, i) => { const x = (i - 1.5) * 0.42, fin = i === M.length - 1; acteur(['lettre', c], 0.38, t => { const d = 0.2 + i * 0.22, u = clamp((t - d) / 0.4); if (t < d) return null; if (fin && t > 2.1) { const v = t - 2.1, y = 0.65 - 1.6 * v * v; return y > 0.17 ? [x + v * 0.2, y, v * 3, 1] : [x + 0.12, 0.17, 1.9, 1]; } return [x, 0.65 + (1 - u * u) * 0.8, fin ? Math.sin(t * 9) * 0.12 * clamp(t - 1.2) : 0, 1]; }); });
+      const M = { en: 'OOPS', es: 'VAYA', eo: 'HOVE' }[window.LANGUE] || 'OUPS'; [...M].forEach((c, i) => { const x = (i - 1.5) * 0.42, fin = i === M.length - 1; acteur(['lettre', c], 0.38, t => { const d = 0.2 + i * 0.22, u = clamp((t - d) / 0.4); if (t < d) return null; if (fin && t > 2.1) { const v = t - 2.1, y = 0.65 - 1.6 * v * v; return y > 0.17 ? [x + v * 0.2, y, v * 3, 1] : [x + 0.12, 0.17, 1.9, 1]; } return [x, 0.65 + (1 - u * u) * 0.8, fin ? Math.sin(t * 9) * 0.12 * clamp(t - 1.2) : 0, 1]; }); });
     }],
     navale: [() => {
       for (let k = 0; k < 5; k++) { const x = [-0.7, 0.65, 0, -0.35, 0.5][k], y = [1.05, 1.15, 1.3, 0.9, 0.95][k], d = 0.4 + k * 0.5, c = couleurs[k]; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; acteur(['etoile', c], 0.17, t => { const u = t - d; return u < 0 || u > 1.3 ? null : [x + Math.cos(a) * 0.5 * (1 - Math.exp(-u * 3)), y + Math.sin(a) * 0.5 * (1 - Math.exp(-u * 3)) - u * u * 0.14, u * 3, clamp((1.3 - u) * 2)]; }); } }
@@ -620,7 +659,7 @@ const valeur=(l,s)=>!s.n?ancienneValeur(l):l==='*'||l!==l.toUpperCase()?0:
  'KQWXYZ'.includes(l)?8:'JHFV'.includes(l)?5:'BCMPG'.includes(l)?3:'D'.includes(l)?2:1
 function debut(n=11){
  const t=melange(lettres(n))
- return {n,h:[],grille:Array(n*n).fill(''),mains:[t.slice(0,7),t.slice(7,14)],pioche:t.slice(14),points:[0,0],tour:0,passes:0,fin:false,info:'Commence sur l’étoile',dernier:[]}
+ return {n,h:[],grille:Array(n*n).fill(''),mains:[t.slice(0,7),t.slice(7,14)],pioche:t.slice(14),points:[0,0],tour:0,passes:0,fin:false,info:(LANGUE==="en"?"Start on the star":LANGUE==="es"?"Empieza en la estrella":LANGUE==="eo"?"Komencu sur la stelo":'Commence sur l’étoile'),dernier:[]}
 }
 function bonus(i,s){
  const n=taille(s),m=n>>1,a=Math.abs(i%n-m),b=Math.abs(Math.floor(i/n)-m)
@@ -654,7 +693,7 @@ function compter(s,b,cases){
  const liste=[...mots.values()].sort((a,b)=>b.mot.length-a.mot.length)
  const prime=s.n?(cases.length===7?35:0):5*Math.max(0,liste.length-1)
  const score=liste.reduce((a,m)=>a+m.score,0)+prime
- const erreur=!liste.length?'Deux lettres minimum':refus.size?liste.filter(m=>!dico.has(m.mot)).map(m=>m.mot).join(', ')+' hors lexique':''
+ const erreur=!liste.length?(LANGUE==="en"?"Two letters minimum":LANGUE==="es"?"Dos letras como mínimo":LANGUE==="eo"?"Minimume du literoj":'Deux lettres minimum'):refus.size?liste.filter(m=>!dico.has(m.mot)).map(m=>m.mot).join(', ')+(LANGUE==="en"?" is not in the word list":LANGUE==="es"?" no está en el léxico":LANGUE==="eo"?" ne estas en la vortlisto":' hors lexique'):''
  return {grille:b,nom:liste[0]?.mot,score,prime,liste,refus,erreur}
 }
 // Chaque clé est l’indice réel de la lettre, même après rangement du chevalet.
@@ -662,35 +701,35 @@ function compter(s,b,cases){
 function calcul(s,c){
  const main=s.mains[s.tour%2],b=s.grille.slice(),cases=[],n=taille(s),centre=n*n>>1
  for(const [k,v] of Object.entries(c)){
-  if(!/^[0-6]$/.test(k)||!main[k])return {erreur:'Lettre indisponible'}
+  if(!/^[0-6]$/.test(k)||!main[k])return {erreur:(LANGUE==="en"?"Letter not available":LANGUE==="es"?"Letra no disponible":LANGUE==="eo"?"Litero ne disponebla":'Lettre indisponible')}
   let l=main[k],i=v
   if(l==='*'){
-   if(!Array.isArray(v)||v.length!==2||typeof v[1]!=='string'||!/^[A-Z]$/.test(v[1]))return {erreur:'Choisis ton joker'}
+   if(!Array.isArray(v)||v.length!==2||typeof v[1]!=='string'||!/^[A-Z]$/.test(v[1]))return {erreur:(LANGUE==="en"?"Choose your joker":LANGUE==="es"?"Elige tu comodín":LANGUE==="eo"?"Elektu vian ĵokeron":'Choisis ton joker')}
    i=v[0];l=v[1].toLowerCase()
   }
-  if(!Number.isInteger(i)||i<0||i>=n*n||b[i])return {erreur:'Case indisponible'}
+  if(!Number.isInteger(i)||i<0||i>=n*n||b[i])return {erreur:(LANGUE==="en"?"Square not available":LANGUE==="es"?"Casilla no disponible":LANGUE==="eo"?"Kampo ne disponebla":'Case indisponible')}
   b[i]=l;cases.push(i)
  }
- if(!cases.length)return {erreur:'Pose une lettre'}
+ if(!cases.length)return {erreur:(LANGUE==="en"?"Place a letter":LANGUE==="es"?"Pon una letra":LANGUE==="eo"?"Metu literon":'Pose une lettre')}
  const p=cases[0],d=cases.every(i=>i%n===p%n)?n:1
- if(d===1&&!cases.every(i=>Math.floor(i/n)===Math.floor(p/n)))return {erreur:'Aligne tes lettres'}
- for(let i=Math.min(...cases);i<=Math.max(...cases);i+=d)if(!b[i])return {erreur:'Comble les espaces'}
- if(!b[centre])return {erreur:'Passe par l’étoile'}
- if(s.grille[centre]&&!cases.some(i=>[1,-1,n,-n].some(j=>s.grille[voisin(i,j,n)])))return {erreur:'Relie ton mot aux autres'}
+ if(d===1&&!cases.every(i=>Math.floor(i/n)===Math.floor(p/n)))return {erreur:(LANGUE==="en"?"Line up your letters":LANGUE==="es"?"Alinea tus letras":LANGUE==="eo"?"Vicigu viajn literojn":'Aligne tes lettres')}
+ for(let i=Math.min(...cases);i<=Math.max(...cases);i+=d)if(!b[i])return {erreur:(LANGUE==="en"?"Fill the gaps":LANGUE==="es"?"Rellena los huecos":LANGUE==="eo"?"Plenigu la truojn":'Comble les espaces')}
+ if(!b[centre])return {erreur:(LANGUE==="en"?"Go through the star":LANGUE==="es"?"Pasa por la estrella":LANGUE==="eo"?"Pasu tra la stelo":'Passe par l’étoile')}
+ if(s.grille[centre]&&!cases.some(i=>[1,-1,n,-n].some(j=>s.grille[voisin(i,j,n)])))return {erreur:(LANGUE==="en"?"Connect your word to the others":LANGUE==="es"?"Une tu palabra a las demás":LANGUE==="eo"?"Ligu vian vorton al la aliaj":'Relie ton mot aux autres')}
  return {...compter(s,b,cases),cases}
 }
 function jouer(s,c){
- if(s.fin)return 'Partie terminée'
+ if(s.fin)return (LANGUE==="en"?"Game over":LANGUE==="es"?"Partida terminada":LANGUE==="eo"?"Partio finita":'Partie terminée')
  const p=s.tour%2,main=s.mains[p]
  if(c===null||c==='echange'||Array.isArray(c)){
   if(c!==null){
    const ids=c==='echange'?[...main].map((_,i)=>i):c
-   if(!ids.length||new Set(ids).size!==ids.length||ids.some(i=>!Number.isInteger(i)||!main[i]))return 'Choisis tes lettres'
-   if(s.pioche.length<ids.length)return 'Pioche insuffisante'
+   if(!ids.length||new Set(ids).size!==ids.length||ids.some(i=>!Number.isInteger(i)||!main[i]))return (LANGUE==="en"?"Choose your letters":LANGUE==="es"?"Elige tus letras":LANGUE==="eo"?"Elektu viajn literojn":'Choisis tes lettres')
+   if(s.pioche.length<ids.length)return (LANGUE==="en"?"Not enough tiles in the bag":LANGUE==="es"?"No quedan suficientes fichas":LANGUE==="eo"?"Ne sufiĉas literoj en la sako":'Pioche insuffisante')
    s.mains[p]=[...main].filter((_,i)=>!ids.includes(i)).join('')+s.pioche.slice(0,ids.length)
    s.pioche=melange(s.pioche.slice(ids.length)+ids.map(i=>main[i]).join(''))
   }
-  s.info=c?'Chevalet échangé':'Tour passé';s.passes++;s.dernier=[]
+  s.info=c?(LANGUE==="en"?"Rack exchanged":LANGUE==="es"?"Letras cambiadas":LANGUE==="eo"?"Literoj interŝanĝitaj":'Chevalet échangé'):(LANGUE==="en"?"Turn passed":LANGUE==="es"?"Turno pasado":LANGUE==="eo"?"Vico preterlasita":'Tour passé');s.passes++;s.dernier=[]
   s.h?.push(c?'e':'p')
  }else{
   const r=calcul(s,c)
@@ -711,11 +750,11 @@ function journal(s){
  if(!s.h)return [s.info]
  const b=Array(s.grille.length).fill('')
  return s.h.map((c,t)=>{
-  let msg=c==='p'?'Passe':'Échange'
+  let msg=c==='p'?(LANGUE==="en"?"Pass":LANGUE==="es"?"Pase":LANGUE==="eo"?"Paso":'Passe'):(LANGUE==="en"?"Exchange":LANGUE==="es"?"Cambiar":LANGUE==="eo"?"Interŝanĝi":'Échange')
   if(Array.isArray(c)){
    for(const i of c)b[i]=s.grille[i]
    const r=compter(s,b,c)
-   msg=r.liste.map(m=>m.mot+' '+m.score).join(' + ')+(r.prime?' + prime '+r.prime:'')+' = '+r.score
+   msg=r.liste.map(m=>m.mot+' '+m.score).join(' + ')+(r.prime?(LANGUE==="en"?" + bonus ":LANGUE==="es"?" + prima ":LANGUE==="eo"?" + premio ":' + prime ')+r.prime:'')+' = '+r.score
   }
   return (t+1)+' · J'+(t%2+1)+'   '+msg
  })
@@ -853,51 +892,51 @@ function bouton(t,x,y,w,h,or=false){
 }
 function details(){
  const r=calcul(g,pose)
- if(panneau==='points')return r.liste?[...r.liste.map(m=>m.mot+'   '+m.score+' pts'),...(r.prime?['Prime   +'+r.prime]:[]),'Total   '+r.score+' pts']:[r.erreur]
+ if(panneau==='points')return r.liste?[...r.liste.map(m=>m.mot+'   '+m.score+' pts'),...(r.prime?[(LANGUE==="en"?"Bonus   +":LANGUE==="es"?"Prima   +":LANGUE==="eo"?"Premio   +":'Prime   +')+r.prime]:[]),(LANGUE==="en"?"Total   ":LANGUE==="es"?"Total   ":LANGUE==="eo"?"Sumo   ":'Total   ')+r.score+' pts']:[r.erreur]
  return journal(g).reverse()
 }
 function afficherPanneau(){
  bloc(35,148,1030,1012,18,'#0c2e27')
  if(joker){
-  texte('Quelle lettre pour le joker ?',550,255,56,'#ffda80')
+  texte((LANGUE==="en"?"Which letter for the joker?":LANGUE==="es"?"¿Qué letra para el comodín?":LANGUE==="eo"?"Kiun literon por la ĵokero?":'Quelle lettre pour le joker ?'),550,255,56,'#ffda80')
   Array.from(alphabet).forEach((l,i)=>bouton(l,60+i%6*164,360+Math.floor(i/6)*126,150,112))
  }else{
   const lignes=details()
-  texte(panneau==='points'?'Détail du coup':'Historique · '+(page+1)+' / '+Math.max(1,Math.ceil(lignes.length/9)),550,225,52,'#ffda80')
-  if(!lignes.length)texte('Aucun coup joué',550,600,48)
+  texte(panneau==='points'?(LANGUE==="en"?"Move details":LANGUE==="es"?"Detalle de la jugada":LANGUE==="eo"?"Detaloj de la movo":'Détail du coup'):(LANGUE==="en"?"History · ":LANGUE==="es"?"Historial · ":LANGUE==="eo"?"Historio · ":'Historique · ')+(page+1)+' / '+Math.max(1,Math.ceil(lignes.length/9)),550,225,52,'#ffda80')
+  if(!lignes.length)texte((LANGUE==="en"?"No move played":LANGUE==="es"?"Ninguna jugada":LANGUE==="eo"?"Neniu movo farita":'Aucun coup joué'),550,600,48)
   lignes.slice(page*9,page*9+9).forEach((s,i)=>texte(s,550,320+i*78,41))
   if(page)bouton('←',70,1025,225,100)
   if((page+1)*9<lignes.length)bouton('→',805,1025,225,100)
  }
- bouton(joker?'Annuler':'Fermer',350,1025,400,100,true)
+ bouton(joker?(LANGUE==="en"?"Cancel":LANGUE==="es"?"Cancelar":LANGUE==="eo"?"Nuligi":'Annuler'):(LANGUE==="en"?"Close":LANGUE==="es"?"Cerrar":LANGUE==="eo"?"Fermi":'Fermer'),350,1025,400,100,true)
 }
 function dessiner(){
  ctx.drawImage(bois,0,0)
  const p=g.tour%2,main=mainVue(),n=taille(g),pas=1012/n
- const noms=mode==='local'?['Joueur 1','Joueur 2']:moi?['Ami','Toi']:['Toi',mode==='solo'?'Mado':'Ami']
+ const noms=mode==='local'?[(LANGUE==="en"?"Player 1":LANGUE==="es"?"Jugador 1":LANGUE==="eo"?"Ludanto 1":'Joueur 1'),(LANGUE==="en"?"Player 2":LANGUE==="es"?"Jugador 2":LANGUE==="eo"?"Ludanto 2":'Joueur 2')]:moi?[(LANGUE==="en"?"Friend":LANGUE==="es"?"Amigo":LANGUE==="eo"?"Amiko":'Ami'),(LANGUE==="en"?"You":LANGUE==="es"?"Tú":LANGUE==="eo"?"Vi":'Toi')]:[(LANGUE==="en"?"You":LANGUE==="es"?"Tú":LANGUE==="eo"?"Vi":'Toi'),mode==='solo'?'Mado':(LANGUE==="en"?"Friend":LANGUE==="es"?"Amigo":LANGUE==="eo"?"Amiko":'Ami')]
  for(let i=0;i<2;i++){
   const x=i?757:330,c=p===i?'#ffda80':'#dfdac4'
   texte(noms[i],x,58,33,c);texte(g.points[i],x,104,48,c)
  }
- bouton('Mélanger',38,42,170,82);bouton('Historique',875,42,188,82)
- texte('Sac · '+g.pioche.length,550,84,37,'#b9c9ba')
+ bouton((LANGUE==="en"?"Shuffle":LANGUE==="es"?"Mezclar":LANGUE==="eo"?"Miksi":'Mélanger'),38,42,170,82);bouton((LANGUE==="en"?"History":LANGUE==="es"?"Historial":LANGUE==="eo"?"Historio":'Historique'),875,42,188,82)
+ texte((LANGUE==="en"?"Bag · ":LANGUE==="es"?"Bolsa · ":LANGUE==="eo"?"Sako · ":'Sac · ')+g.pioche.length,550,84,37,'#b9c9ba')
  const r=calcul(g,pose)
  function caseTuile(i,l,s){tuile(l,47+i%n*pas,149+Math.floor(i/n)*pas,pas-6,r.refus?.has(i)?'refus':s)}
  g.grille.forEach((l,i)=>{if(l)caseTuile(i,l,g.dernier.includes(i)?'dernier':'')})
  for(const [k,v] of Object.entries(pose))caseTuile(indiceCase(v),Array.isArray(v)?v[1].toLowerCase():main[k],'actif')
  if(!cache&&!immersif)ordre.forEach((k,j)=>{if(visible(k)&&!(drag?.bouge&&drag.k===k))tuile(main[k],xMain(j)-59,1280-(choix===k||echange?.has(k)?18:0),118,choix===k||echange?.has(k)?'actif':'')})
- let msg=note||(Object.keys(pose).length?r.erreur||r.nom+' · '+r.score+' pts   › Détail':g.info+'  ·  '+(actif()?'À toi de jouer':noms[p]+' joue…'))
- if(echange)msg=note||'Sélectionne les lettres à échanger · '+echange.size
- if(aTirer&&!cache&&actif())msg='Pioche dans le sac · '+aTirer+' à tirer'
- if(g.fin)msg=g.points[0]===g.points[1]?'Égalité !':(noms[+(g.points[1]>g.points[0])]==='Toi'?'Tu gagnes !':noms[+(g.points[1]>g.points[0])]+' gagne !')
+ let msg=note||(Object.keys(pose).length?r.erreur||r.nom+' · '+r.score+(LANGUE==="en"?" pts   › Details":LANGUE==="es"?" pts   › Detalle":LANGUE==="eo"?" poentoj   › Detaloj":' pts   › Détail'):g.info+'  ·  '+(actif()?(LANGUE==="en"?"Your turn":LANGUE==="es"?"Te toca jugar":LANGUE==="eo"?"Estas via vico":'À toi de jouer'):noms[p]+(LANGUE==="en"?" is playing…":LANGUE==="es"?" juega…":LANGUE==="eo"?" ludas…":' joue…')))
+ if(echange)msg=note||(LANGUE==="en"?"Select the letters to exchange · ":LANGUE==="es"?"Selecciona las letras que cambiar · ":LANGUE==="eo"?"Elektu la interŝanĝotajn literojn · ":'Sélectionne les lettres à échanger · ')+echange.size
+ if(aTirer&&!cache&&actif())msg=(LANGUE==="en"?"Draw from the bag · ":LANGUE==="es"?"Roba de la bolsa · ":LANGUE==="eo"?"Prenu el la sako · ":'Pioche dans le sac · ')+aTirer+(LANGUE==="en"?" to draw":LANGUE==="es"?" por robar":LANGUE==="eo"?" prenendaj":' à tirer')
+ if(g.fin)msg=g.points[0]===g.points[1]?(LANGUE==="en"?"Draw!":LANGUE==="es"?"¡Empate!":LANGUE==="eo"?"Egaleco!":'Égalité !'):(noms[+(g.points[1]>g.points[0])]===(LANGUE==="en"?"You":LANGUE==="es"?"Tú":LANGUE==="eo"?"Vi":'Toi')?(LANGUE==="en"?"You win!":LANGUE==="es"?"¡Ganas!":LANGUE==="eo"?"Vi gajnas!":'Tu gagnes !'):noms[+(g.points[1]>g.points[0])]+(LANGUE==="en"?" wins!":LANGUE==="es"?"!":LANGUE==="eo"?" gajnas!":' gagne !'))
  texte(msg,550,1218,44,'#ffdf95')
- const boutons=echange?['Annuler','Tout','','Échanger']:['Rappeler','Échanger','Passer','Valider']
+ const boutons=echange?[(LANGUE==="en"?"Cancel":LANGUE==="es"?"Cancelar":LANGUE==="eo"?"Nuligi":'Annuler'),(LANGUE==="en"?"All":LANGUE==="es"?"Todo":LANGUE==="eo"?"Ĉio":'Tout'),'',(LANGUE==="en"?"Swap":LANGUE==="es"?"Intercambiar":LANGUE==="eo"?"Interŝanĝi":'Échanger')]:[(LANGUE==="en"?"Recall":LANGUE==="es"?"Recuperar":LANGUE==="eo"?"Revoki":'Rappeler'),(LANGUE==="en"?"Swap":LANGUE==="es"?"Intercambiar":LANGUE==="eo"?"Interŝanĝi":'Échanger'),(LANGUE==="en"?"Skip":LANGUE==="es"?"Saltar":LANGUE==="eo"?"Preterpasi":'Passer'),(LANGUE==="en"?"Confirm":LANGUE==="es"?"Validar":LANGUE==="eo"?"Konfirmi":'Valider')]
  boutons.forEach((s,i)=>{if(s)bouton(s,40+257*i,1430,248,94,i===3)})
  if(panneau||joker)afficherPanneau()
  if(cache){
   bloc(24,24,1052,1512,15,'#0e382b')
-  texte('Au joueur '+(p+1),550,690,90,'#ffd582','Abril Fatface')
-  texte('Touche pour voir tes lettres',550,840,56)
+  texte((LANGUE==="en"?"Player to move: ":LANGUE==="es"?"Le toca a ":LANGUE==="eo"?"Nun ludas ":'Au joueur ')+(p+1),550,690,90,'#ffd582','Abril Fatface')
+  texte((LANGUE==="en"?"Tap to see your letters":LANGUE==="es"?"Toca para ver tus letras":LANGUE==="eo"?"Tuŝu por vidi viajn literojn":'Touche pour voir tes lettres'),550,840,56)
  }
  if(drag?.bouge&&!immersif)tuile(main[drag.k],drag.x-65,drag.y-130,130,'actif')
  $('rejouer').hidden=!g.fin||!['solo','local'].includes(mode)
@@ -940,7 +979,7 @@ function appui(x,y){
    if(n===3){envoi([...echange]);return}
   }else if(n===2){
    if(confirme===2){confirme=-1;envoi(null);return}
-   confirme=2;note='Encore une fois pour passer'
+   confirme=2;note=(LANGUE==="en"?"Tap again to pass":LANGUE==="es"?"Toca otra vez para pasar":LANGUE==="eo"?"Tuŝu denove por preterlasi":'Encore une fois pour passer')
   }else{
    confirme=-1
    if(n===0||n===1){pose={};choix=-1;if(n===1)echange=new Set()}
@@ -997,7 +1036,7 @@ const net=new Net(()=>g),base=location.href.split('#')[0]
 const voix=new Voice(net)
 $('micro').onclick=()=>voix.toggle()
 voix.onChange=()=>{
- $('micro').textContent=voix.mic?'Couper le micro':'Activer le micro'
+ $('micro').textContent=voix.mic?(LANGUE==="en"?"Mute mic":LANGUE==="es"?"Cerrar el micro":LANGUE==="eo"?"Malŝalti la mikrofonon":'Couper le micro'):(LANGUE==="en"?"Turn on the mic":LANGUE==="es"?"Activar el micrófono":LANGUE==="eo"?"Ŝalti la mikrofonon":'Activer le micro')
  if(voix.err){note=voix.err;dessiner()}
 }
 function commencer(m,partie=debut(+$("format").value),camp=0){
@@ -1013,18 +1052,18 @@ function quitter(){
 }
 $('rejouer').onclick=()=>commencer(mode)
 function salon(){
- $('modes').hidden=true;$('duo').hidden=false;$('etat').textContent='Crée une table ou indique le code reçu.'
+ $('modes').hidden=true;$('duo').hidden=false;$('etat').textContent=(LANGUE==="en"?"Create a table or enter the code you were given.":LANGUE==="es"?"Crea una mesa o escribe el código recibido.":LANGUE==="eo"?"Kreu tablon aŭ enmetu la ricevitan kodon.":'Crée une table ou indique le code reçu.')
 }
 function rejoindre(){
  if(/^\d{6}$/.test($('code').value))net.join($('code').value)
- else $('etat').textContent='Entre six chiffres.'
+ else $('etat').textContent=(LANGUE==="en"?"Enter six digits.":LANGUE==="es"?"Escribe seis cifras.":LANGUE==="eo"?"Enmetu ses ciferojn.":'Entre six chiffres.')
 }
 async function partager(url){
  try{
-  if(navigator.share)return await navigator.share({title:'Le Mot juste',url})
+  if(navigator.share)return await navigator.share({title:(LANGUE==="en"?"The Right Word":LANGUE==="es"?"La palabra justa":LANGUE==="eo"?"La ĝusta vorto":'Le Mot juste'),url})
   await navigator.clipboard.writeText(url)
-  if(mode){note='Lien copié · envoie-le à ton ami';dessiner()}
-  else $('etat').textContent='Invitation copiée · code '+net.code
+  if(mode){note=(LANGUE==="en"?"Link copied · send it to your friend":LANGUE==="es"?"Enlace copiado · envíaselo a tu amigo":LANGUE==="eo"?"Ligilo kopiita · sendu ĝin al via amiko":'Lien copié · envoie-le à ton ami');dessiner()}
+  else $('etat').textContent=(LANGUE==="en"?"Invitation copied · code ":LANGUE==="es"?"Invitación copiada · código ":LANGUE==="eo"?"Invito kopiita · kodo ":'Invitation copiée · code ')+net.code
  }catch(e){
   if(e.name==='AbortError')return
   const el=$('copie');(mode?$('actions'):$('duo')).after(el);el.value=url;el.hidden=false;el.select()
@@ -1033,7 +1072,7 @@ async function partager(url){
 $('invite').onclick=()=>partager(base+'#table-'+net.code)
 net.onChange=()=>{
  $('invite').hidden=net.status!=='attente'
- $('etat').textContent=net.err||net.note||(net.status==='attente'?'Code de la table · '+net.code:'Connexion…')
+ $('etat').textContent=net.err||net.note||(net.status==='attente'?(LANGUE==="en"?"Table code · ":LANGUE==="es"?"Código de la mesa · ":LANGUE==="eo"?"Kodo de la tablo · ":'Code de la table · ')+net.code:(LANGUE==="en"?"Connecting…":LANGUE==="es"?"Conectando…":LANGUE==="eo"?"Konektiĝo…":'Connexion…'))
 }
 function synchroniser(){
  // L'invité ne reçoit que son chevalet et la taille de la pioche.
@@ -1044,7 +1083,7 @@ net.onEvent=e=>{
  if(e==='retour'){voix.back();note='';if(net.host)synchroniser();dessiner()}
  if(e==='coupe')voix.cut()
  if(e==='parti')voix.quit()
- if(e==='coupe'||e==='parti'){note=e==='coupe'?'Reconnexion…':'Ton ami est parti';dessiner()}
+ if(e==='coupe'||e==='parti'){note=e==='coupe'?(LANGUE==="en"?"Reconnecting…":LANGUE==="es"?"Reconectando…":LANGUE==="eo"?"Rekonektiĝo…":'Reconnexion…'):(LANGUE==="en"?"Your friend has left":LANGUE==="es"?"Tu amigo se ha ido":LANGUE==="eo"?"Via amiko foriris":'Ton ami est parti');dessiner()}
 }
 net.onMessage=m=>{
  if(m.k==='mic'||m.k==='rtc')return voix.signal(m)
@@ -1070,7 +1109,7 @@ function envoi(c){
  if(mode==='direct')synchroniser()
  if(mode==='local'&&!g.fin)cache=true
  if(mode==='loin'){
-  $('envoyer').hidden=false;note='Envoie le lien à ton ami'
+  $('envoyer').hidden=false;note=(LANGUE==="en"?"Send the link to your friend":LANGUE==="es"?"Envía el enlace a tu amigo":LANGUE==="eo"?"Sendu la ligilon al via amiko":'Envoie le lien à ton ami')
   const lien=location.origin+location.pathname.replace(/index[.]html$/,'')+(g.n?'#3'+coderPartie(g):'#2'+coderTour(g))
   $('envoyer').onclick=()=>partager(lien)
  }
@@ -1115,7 +1154,7 @@ function lirePartie(hash){
   if(s.fin)throw Error()
   const t=flux[j++]
   if(t==='e'||t==='p'){
-   s.info=t==='e'?'Chevalet échangé':'Tour passé';s.passes++;s.dernier=[];s.h.push(t)
+   s.info=t==='e'?(LANGUE==="en"?"Rack exchanged":LANGUE==="es"?"Letras cambiadas":LANGUE==="eo"?"Literoj interŝanĝitaj":'Chevalet échangé'):(LANGUE==="en"?"Turn passed":LANGUE==="es"?"Turno pasado":LANGUE==="eo"?"Vico preterlasita":'Tour passé');s.passes++;s.dernier=[];s.h.push(t)
   }else{
    const nb=t.charCodeAt(0),cases=[]
    if(nb<1||nb>7)throw Error()
@@ -1140,7 +1179,7 @@ function lirePartie(hash){
 // Les lettres restent dans l'ordre exact des chevalets et de la pioche.
 function coderTour(s){
  const grille=s.grille.map(l=>l||'_').join('').replace(/_+/g,v=>v.length)
- const info=s.info==='Tour passé'?'p':s.info==='Chevalet échangé'?'e':s.info.replace('  +','-')
+ const info=s.info===(LANGUE==="en"?"Turn passed":LANGUE==="es"?"Turno pasado":LANGUE==="eo"?"Vico preterlasita":'Tour passé')?'p':s.info===(LANGUE==="en"?"Rack exchanged":LANGUE==="es"?"Letras cambiadas":LANGUE==="eo"?"Literoj interŝanĝitaj":'Chevalet échangé')?'e':s.info.replace('  +','-')
  const dernier=s.dernier.map(i=>i.toString(36).padStart(2,'0')).join('')
  return [s.tour,s.passes,+s.fin,...s.points,info,dernier,grille,...s.mains,s.pioche].join('~')+'_'
 }
@@ -1162,7 +1201,7 @@ function lireTour(hash){
   else grille.push(v)
  }
  const dernier=(cases.match(/../g)||[]).map(v=>parseInt(v,36))
- const info=msg==='p'?'Tour passé':msg==='e'?'Chevalet échangé':msg.replace('-','  +')
+ const info=msg==='p'?(LANGUE==="en"?"Turn passed":LANGUE==="es"?"Turno pasado":LANGUE==="eo"?"Vico preterlasita":'Tour passé'):msg==='e'?(LANGUE==="en"?"Rack exchanged":LANGUE==="es"?"Letras cambiadas":LANGUE==="eo"?"Literoj interŝanĝitaj":'Chevalet échangé'):msg.replace('-','  +')
  const s={grille,mains:[m1,m2],pioche,points:[+a,+b],tour:+tour,passes:+passes,fin:fin==='1',info,dernier}
  if(dernier.some(i=>!grille[i])||coderTour(s)!==hash.slice(2))throw Error()
  return s
@@ -1180,7 +1219,7 @@ async function ouvrir(){
   charger(await rep.json())
   if(!dico.has('MAISON'))throw Error()
  }catch{
-  $('etat').textContent='Lexique indisponible. Vérifie ta connexion.';$('retry').hidden=false;return
+  $('etat').textContent=(LANGUE==="en"?"Word list unavailable. Check your connection.":LANGUE==="es"?"Léxico no disponible. Revisa tu conexión.":LANGUE==="eo"?"Vortlisto ne disponebla. Kontrolu vian konekton.":'Lexique indisponible. Vérifie ta connexion.');$('retry').hidden=false;return
  }
  $('etat').textContent='';$('modes').hidden=false
  if(/^#table-\d{6}$/.test(location.hash)){salon();$('code').value=location.hash.slice(7);rejoindre()}
@@ -1189,7 +1228,7 @@ async function ouvrir(){
    const s=lireTour(location.hash)
    if(!valide(s))throw Error()
    commencer('loin',s,s.tour%2)
-  }catch{$('etat').textContent='Lien incomplet. Redemande le dernier coup.'}
+  }catch{$('etat').textContent=(LANGUE==="en"?"Incomplete link. Ask for the last move again.":LANGUE==="es"?"Enlace incompleto. Vuelve a pedir la última jugada.":LANGUE==="eo"?"Nekompleta ligilo. Repetu pri la lasta movo.":'Lien incomplet. Redemande le dernier coup.')}
  }
 }
 ouvrir()
@@ -1220,7 +1259,7 @@ function MenuCasque(o) {
   const couper = (g, s, t, w) => { g.font = `400 ${t}px ${T.police}`; const L = ['']; for (const m of String(s || '').split(' ')) { const q = (L[L.length - 1] + ' ' + m).trim(); if (g.measureText(q).width > w && L[L.length - 1]) L.push(m); else L[L.length - 1] = q; } return L; };
   function dessinerPastille() {
     const g = pastille.g, c = chaudP !== null; g.clearRect(0, 0, 560, 224); plaque(g, 8, 8, 544, 208, 104); g.fillStyle = c ? T.fort : T.fond; g.fill(); g.lineWidth = 8; g.strokeStyle = c ? T.fort : T.texte; g.stroke(); const q = c ? T.surFort : T.texte;
-    g.fillStyle = q; for (const y of [78, 106, 134]) { plaque(g, 92, y, 88, 12, 6); g.fill(); } ecrire(g, 'Menu', 222, 116, 104, q, 'left', T.police, 600, 270); pastille.t.update();
+    g.fillStyle = q; for (const y of [78, 106, 134]) { plaque(g, 92, y, 88, 12, 6); g.fill(); } ecrire(g, (LANGUE==="en"?"Menu":LANGUE==="es"?"Menú":LANGUE==="eo"?"Menuo":'Menu'), 222, 116, 104, q, 'left', T.police, 600, 270); pastille.t.update();
   }
   function bouton(x, y, w, h, q, i) {
     const g = panneau.g, c = E.some(e => e.chaud === i), plein = q.fort || c; plaque(g, x, y, w, h, T.rond ?? 16); g.fillStyle = plein ? T.fort : T.fond2; g.fill(); g.lineWidth = c ? 12 : 3; g.strokeStyle = c ? T.rayon : plein ? T.fort : T.filet; g.stroke();
@@ -1228,7 +1267,7 @@ function MenuCasque(o) {
   }
   function dessiner() {
     const g = panneau.g, M = o.menu(), X = 64, w = W - X * 2, ec = 18; g.clearRect(0, 0, W, HT); zones = [];
-    const texte = couper(g, page ? page.x : M.infos, 40, w), fort = page ? null : M.fort || { t: 'Fermer le menu', f: fermer }, liste = page ? [] : (M.liste || []).filter(Boolean), rangs = Math.ceil(liste.length / 2), sorties = page ? [{ t: 'Annuler', f: () => { page = null; return true; } }, { t: page.oui, f: page.f, fort: 1 }] : [...(chez() ? [{ t: 'Autres jeux', f: ailleurs }] : []), { t: nomSortie(), f: sortir }];
+    const texte = couper(g, page ? page.x : M.infos, 40, w), fort = page ? null : M.fort || { t: (LANGUE==="en"?"Close menu":LANGUE==="es"?"Cerrar el menú":LANGUE==="eo"?"Fermi la menuon":'Fermer le menu'), f: fermer }, liste = page ? [] : (M.liste || []).filter(Boolean), rangs = Math.ceil(liste.length / 2), sorties = page ? [{ t: (LANGUE==="en"?"Cancel":LANGUE==="es"?"Cancelar":LANGUE==="eo"?"Nuligi":'Annuler'), f: () => { page = null; return true; } }, { t: page.oui, f: page.f, fort: 1 }] : [...(chez() ? [{ t: (LANGUE==="en"?"Other games":LANGUE==="es"?"Otros juegos":LANGUE==="eo"?"Aliaj ludoj":'Autres jeux'), f: ailleurs }] : []), { t: nomSortie(), f: sortir }];
     const hT = texte[0] ? texte.length * 52 + 26 : 0, H = 150 + hT + (fort ? 124 + ec : 0) + rangs * (104 + ec) + (page ? 0 : 34) + 112 + 64; y0 = Math.max(0, (HT - H) / 2); y1 = y0 + H;
     plaque(g, 4, y0 + 4, W - 8, H - 8, 44); g.fillStyle = T.fond; g.fill(); g.lineWidth = 6; g.strokeStyle = T.filet; g.stroke(); let y = y0 + 90; ecrire(g, page ? page.t : M.titre, X, y, 78, T.titre || T.texte, 'left', T.affiche, T.graisse || 400, w); y += 74;
     for (const l of texte) if (l) { ecrire(g, l, X, y + 10, 40, T.doux, 'left', T.police, 400); y += 52; } if (texte[0]) y += 26;
@@ -1238,12 +1277,12 @@ function MenuCasque(o) {
   const signer = () => { const M = o.menu(); return [M.titre, M.infos, M.fort && M.fort.t, ...(M.liste || []).filter(Boolean).map(q => q.t)].join('|'); };
 
   /* ---------- actions ---------- */
-  const nomSortie = () => typeof o.sortie === 'function' ? o.sortie() : o.sortie || 'Quitter l’AR';
+  const nomSortie = () => typeof o.sortie === 'function' ? o.sortie() : o.sortie || (LANGUE==="en"?"Leave AR":LANGUE==="es"?"Salir de la RA":LANGUE==="eo"?"Eliri el AR":'Quitter l’AR');
   const chez = () => /\.github\.io$/.test(location.hostname);
   const quitter = () => { fini(); return Promise.resolve(o.quitter()).catch(() => { }); };
   const demander = (q, f) => { page = { t: q.t, x: q.x, oui: q.oui, f }; return true; };
-  function sortir() { const p = o.perte && o.perte(false); return p ? demander({ t: nomSortie() + ' ?', x: p, oui: 'Oui, quitter' }, () => { quitter(); }) : void quitter(); }
-  function ailleurs() { const p = o.perte && o.perte(true), f = () => { quitter().then(() => { location.href = '../'; }); }; return p ? demander({ t: 'Changer de jeu ?', x: p, oui: 'Oui, changer' }, f) : f(); }
+  function sortir() { const p = o.perte && o.perte(false); return p ? demander({ t: nomSortie() + ' ?', x: p, oui: (LANGUE==="en"?"Yes, leave":LANGUE==="es"?"Sí, salir":LANGUE==="eo"?"Jes, eliri":'Oui, quitter') }, () => { quitter(); }) : void quitter(); }
+  function ailleurs() { const p = o.perte && o.perte(true), f = () => { quitter().then(() => { location.href = '../'; }); }; return p ? demander({ t: (LANGUE==="en"?"Switch games?":LANGUE==="es"?"¿Cambiar de juego?":LANGUE==="eo"?"Ĉu ŝanĝi ludon?":'Changer de jeu ?'), x: p, oui: (LANGUE==="en"?"Yes, switch":LANGUE==="es"?"Sí, cambiar":LANGUE==="eo"?"Jes, ŝanĝi":'Oui, changer') }, f) : f(); }
   function choisir(q) { if (q.sur) return demander(q.sur, q.f); return q.f(); }
   const mettreEnPause = () => { if (o.enJeu()) o.pause(); };
   function ouvrir() { if (ouvert) return; ouvert = true; page = null; loin = 0; for (const e of E) { e.chaud = null; e.verrou = true; } if (chaudP !== null) { chaudP = null; dessinerPastille(); } pastille.m.setEnabled(false); mettreEnPause(); cacherJeu(true); placer(); cle = signer(); dessiner(); panneau.m.setEnabled(true); if (o.tic) o.tic(); }
@@ -1417,12 +1456,12 @@ async function preparerAR(){
   racine.rotation.y=Math.atan2(f.x,f.z)
   racine.position.set(cam.position.x+.55*Math.sin(racine.rotation.y),.76,cam.position.z+.55*Math.cos(racine.rotation.y))
  }
- const menu=MenuCasque({scene,mains:()=>mains,tete:()=>cam,pulse:()=>{},tic:clic,quitter:()=>baseXR.exitXRAsync(),sortie:'Quitter l’AR',panneau:[plan,support,accessoires],
+ const menu=MenuCasque({scene,mains:()=>mains,tete:()=>cam,pulse:()=>{},tic:clic,quitter:()=>baseXR.exitXRAsync(),sortie:(LANGUE==="en"?"Leave AR":LANGUE==="es"?"Salir de la RA":LANGUE==="eo"?"Eliri el AR":'Quitter l’AR'),panneau:[plan,support,accessoires],
  theme:{fond:'#133a2b',fond2:'#245740',texte:'#f4ecd8',doux:'#b9c9ba',filet:'#967a49',fort:'#f2c75c',surFort:'#133a2b',police:'Jost',affiche:'"Abril Fatface",serif',rond:14},
  pret:()=>true,enJeu:()=>false,pause:()=>{},ou:p=>B.Vector3.TransformCoordinatesToRef(new B.Vector3(0,.085,.42),racine.getWorldMatrix(),p),
- perte:()=>g.fin?'':'Tu quitteras la partie.',
- menu:()=>({titre:'Le Mot juste',fort:{t:'Reprendre',f:()=>{}},infos:'Gâchette pour tirer du sac et déposer les lettres. Joystick vertical pour la hauteur.',
- liste:[{t:'Recentrer le plateau',f:centrer},['solo','local'].includes(mode)&&{t:'Recommencer',sur:{t:'Recommencer ?',x:'La partie en cours sera perdue.',oui:'Recommencer'},f:()=>commencer(mode)}]})})
+ perte:()=>g.fin?'':(LANGUE==="en"?"You will leave the game.":LANGUE==="es"?"Saldrás de la partida.":LANGUE==="eo"?"Vi forlasos la partion.":'Tu quitteras la partie.'),
+ menu:()=>({titre:(LANGUE==="en"?"The Right Word":LANGUE==="es"?"La palabra justa":LANGUE==="eo"?"La ĝusta vorto":'Le Mot juste'),fort:{t:(LANGUE==="en"?"Resume":LANGUE==="es"?"Seguir":LANGUE==="eo"?"Daŭrigi":'Reprendre'),f:()=>{}},infos:(LANGUE==="en"?"Trigger to draw from the bag and place letters. Vertical joystick for the height.":LANGUE==="es"?"Gatillo para sacar de la bolsa y colocar las letras. Joystick vertical para la altura.":LANGUE==="eo"?"Ellasilo por preni el la sako kaj meti la literojn. Vertikala stirstangeto por la alto.":'Gâchette pour tirer du sac et déposer les lettres. Joystick vertical pour la hauteur.'),
+ liste:[{t:(LANGUE==="en"?"Recentre the board":LANGUE==="es"?"Recentrar el tablero":LANGUE==="eo"?"Recentrigi la tabulon":'Recentrer le plateau'),f:centrer},['solo','local'].includes(mode)&&{t:(LANGUE==="en"?"Restart":LANGUE==="es"?"Empezar de nuevo":LANGUE==="eo"?"Rekomenci":'Recommencer'),sur:{t:(LANGUE==="en"?"Restart?":LANGUE==="es"?"¿Empezar de nuevo?":LANGUE==="eo"?"Ĉu rekomenci?":'Recommencer ?'),x:(LANGUE==="en"?"The current game will be lost.":LANGUE==="es"?"Se perderá la partida en curso.":LANGUE==="eo"?"La nuna partio perdiĝos.":'La partie en cours sera perdue.'),oui:(LANGUE==="en"?"Restart":LANGUE==="es"?"Empezar de nuevo":LANGUE==="eo"?"Rekomenci":'Recommencer')},f:()=>commencer(mode)}]})})
  let debutAR=true
  function imageAR(){
   if(baseXR.state!==B.WebXRState.IN_XR)return
@@ -1455,9 +1494,9 @@ async function preparerAR(){
    await baseXR.enterXRAsync('immersive-ar','local-floor')
    immersif=true;aTirer=actif()&&!Object.keys(pose).length&&!echange?mainVue().length:0;dessiner()
    engine.runRenderLoop(()=>scene.render())
-  }catch{note='Entrée en AR impossible';dessiner()}
+  }catch{note=(LANGUE==="en"?"Could not enter AR":LANGUE==="es"?"No se pudo entrar en AR":LANGUE==="eo"?"Ne eblis eniri en AR":'Entrée en AR impossible');dessiner()}
  }
 }
-preparerAR().catch(()=>{$('casque').hidden=false;$('casque').textContent='AR indisponible';$('casque').disabled=true})
+preparerAR().catch(()=>{$('casque').hidden=false;$('casque').textContent=(LANGUE==="en"?"AR not available":LANGUE==="es"?"AR no disponible":LANGUE==="eo"?"AR ne disponebla":'AR indisponible');$('casque').disabled=true})
 
 </script></body></html>

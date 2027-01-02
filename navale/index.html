@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><head>
+<!doctype html><html lang="fr"><head><script>/* langue, la même pour tous les jeux de Ludaro */ var LANGUE = (() => { try { const l = localStorage.getItem('ludaro-langue'); return ["en", "es", "eo"].includes(l) ? l : 'fr'; } catch { return 'fr'; } })(), EN_ESPAGNOL = LANGUE === 'es'; document.documentElement.lang = LANGUE;</script>
 <meta charset="utf-8"><meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Bataille navale · Le Guéridon</title>
@@ -108,6 +108,45 @@ Place tes cinq navires sans les superposer. Glisse un navire ou sélectionne-le 
 <section class="pied2"><a class="lien" href="../../ludaro/">Ludaro</a><a class="lien" href="credits.html">Crédits</a></section>
 </div>
 <canvas id="xr"></canvas>
+<style>#langue{position:fixed;z-index:30;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));display:inline-flex;align-items:center;justify-content:center;gap:6px;box-sizing:border-box;min-height:44px;padding:4px 12px;border:1.5px solid;border-radius:10px;font:600 15px/1 Jost,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}#langue svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}#langue:focus-visible{outline:3px solid currentColor;outline-offset:2px}#langue[hidden],body.xr #langue,body.xr #langues{display:none}header>#langue{position:static;border:1px solid var(--bord);border-radius:24px;background:none;color:inherit;min-height:48px;padding:4px 16px}@media(max-width:700px){header>#langue{min-height:44px;height:44px;padding:3px 11px}}
+#langues{position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(320px,calc(100vw - 32px));height:fit-content;max-height:min(520px,calc(100% - 32px));padding:8px;border:1.5px solid;border-radius:16px;overflow:auto;overscroll-behavior:contain;font:500 17px/1.2 Jost,system-ui,sans-serif;box-shadow:0 18px 50px #0008}#langues::backdrop{background:#0008}#langues button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0 14px;border-radius:10px;cursor:pointer}#langues button:hover{background:color-mix(in srgb,currentColor 14%,transparent)}#langues button:focus-visible{outline:2px solid currentColor;outline-offset:-2px}#langues [aria-current]{font-weight:700;background:color-mix(in srgb,currentColor 18%,transparent)}#langues small{font-size:13px;opacity:.6;text-transform:uppercase}</style>
+<script id="deux-langues">/* menu des langues, et textes de la page */
+{
+  const LISTE = [["fr", "Français"], ["en", "English"], ["es", "Español"], ["eo", "Esperanto"]], TOUS = {"en": {"Menu": "Menu", "Activer le micro": "Turn on the mic", "Poser en AR": "Place in AR", "Son activé": "Sound on", "Partager le lien": "Share the link", "Rejouer": "Play again", "Bataille navale": "Battleship", "Le Guéridon · Deux flottes · 10 × 10 cases": "Le Guéridon · Two fleets · 10 × 10 squares", "Contre Mado · Solo": "Against Mado · Solo", "Affronte une habituée du café": "Take on a café regular", "Même écran": "Same screen", "Passez-vous le téléphone": "Pass the phone around", "En direct": "Live", "À deux en ligne, par lien ou par code": "Two players online, by link or code", "Amiral · 4 capacités par joueur": "Admiral · 4 abilities per player", "Rejouer après un tir réussi": "Fire again after a hit", "Créer une table": "Create a table", "Rejoindre": "Join", "Partager l’invitation": "Share the invitation", "Retour": "Back", "Réessayer": "Try again", "Comment jouer ?": "How to play?", "Place tes cinq navires sans les superposer. Glisse un navire ou sélectionne-le puis vise sa nouvelle proue. Utilise Tourner pour changer son orientation. En AR, utilise la gâchette.": "Place your five ships without overlapping. Drag a ship, or select it then aim at its new bow. Use Rotate to change its orientation. In AR, use the trigger.", "Après le départ, vise le grand bassin pour tirer. Le petit montre ta flotte. Croix rouge pour un impact, cercle blanc pour un tir à l’eau. Coule les cinq navires adverses pour gagner. Par défaut, chacun tire une fois à tour de rôle. En ligne, l’hôte choisit la règle.": "Once started, aim at the large basin to fire. The small one shows your fleet. Red cross for a hit, white circle for a miss. Sink all five enemy ships to win. By default, each player fires once in turn. Online, the host chooses the rule.", "Amiral": "Admiral", "· Choisis une capacité puis vise. Retouche le bouton pour annuler. Chaque capacité sert une fois. Le sonar compte les cases occupées dans un carré de 3 × 3. L’avion signale un navire encore à flot sur une ligne. Ces deux actions passent la main. La salve couvre trois cases horizontales. La torpille part de gauche et s’arrête au premier impact sur une case intacte. Au bord, la zone se décale vers l’intérieur.": "· Choose an ability then aim. Tap the button again to cancel. Each ability works once. The sonar counts the occupied squares in a 3 × 3 area. The plane reports a ship still afloat in a row. Both actions pass the turn. The salvo covers three squares across. The torpedo starts from the left and stops at the first hit on an intact square. At the edge, the area shifts inwards.", "En AR, vise la longue-vue à droite et maintiens la gâchette pour la porter à ton œil. Relâche pour la reposer.": "In AR, aim at the spyglass on the right and hold the trigger to raise it to your eye. Let go to put it down.", "Crédits": "Credits", "Bassin de jeu et carte de la flotte": "Playing basin and fleet map", "Lien à envoyer": "Link to send", "Code à six chiffres": "Six-digit code", "Code de la table": "Table code", "Bataille navale · Le Guéridon": "Sea battle · Le Guéridon"}, "es": {"Menu": "Menú", "Activer le micro": "Activar el micrófono", "Poser en AR": "Colocar en AR", "Son activé": "Sonido activado", "Partager le lien": "Compartir el enlace", "Rejouer": "Jugar otra vez", "Bataille navale": "Batalla naval", "Le Guéridon · Deux flottes · 10 × 10 cases": "Le Guéridon · Dos flotas · 10 × 10 casillas", "Contre Mado · Solo": "Contra Mado · Solo", "Affronte une habituée du café": "Enfréntate a una habitual del bar", "Même écran": "Misma pantalla", "Passez-vous le téléphone": "Pasaos el teléfono", "En direct": "En directo", "À deux en ligne, par lien ou par code": "Dos en línea, por enlace o código", "Amiral · 4 capacités par joueur": "Almirante · 4 habilidades por jugador", "Rejouer après un tir réussi": "Repetir tras un acierto", "Créer une table": "Crear una mesa", "Rejoindre": "Unirme", "Partager l’invitation": "Compartir la invitación", "Retour": "Volver", "Réessayer": "Reintentar", "Comment jouer ?": "¿Cómo se juega?", "Place tes cinq navires sans les superposer. Glisse un navire ou sélectionne-le puis vise sa nouvelle proue. Utilise Tourner pour changer son orientation. En AR, utilise la gâchette.": "Coloca tus cinco barcos sin superponerlos. Arrastra un barco o selecciónalo y apunta a su nueva proa. Usa Girar para cambiar su orientación. En AR, usa el gatillo.", "Après le départ, vise le grand bassin pour tirer. Le petit montre ta flotte. Croix rouge pour un impact, cercle blanc pour un tir à l’eau. Coule les cinq navires adverses pour gagner. Par défaut, chacun tire une fois à tour de rôle. En ligne, l’hôte choisit la règle.": "Tras la salida, apunta al estanque grande para disparar. El pequeño muestra tu flota. Cruz roja para un impacto, círculo blanco para agua. Hunde los cinco barcos rivales para ganar. Por defecto, cada uno dispara una vez por turno. En línea, el anfitrión elige la regla.", "Amiral": "Almirante", "· Choisis une capacité puis vise. Retouche le bouton pour annuler. Chaque capacité sert une fois. Le sonar compte les cases occupées dans un carré de 3 × 3. L’avion signale un navire encore à flot sur une ligne. Ces deux actions passent la main. La salve couvre trois cases horizontales. La torpille part de gauche et s’arrête au premier impact sur une case intacte. Au bord, la zone se décale vers l’intérieur.": "· Elige una habilidad y apunta. Vuelve a tocar el botón para cancelar. Cada habilidad sirve una vez. El sonar cuenta las casillas ocupadas en un cuadrado de 3 × 3. El avión avisa de un barco aún a flote en una fila. Ambas acciones ceden el turno. La salva cubre tres casillas en horizontal. El torpedo sale por la izquierda y se detiene en el primer impacto en una casilla intacta. En el borde, la zona se desplaza hacia dentro.", "En AR, vise la longue-vue à droite et maintiens la gâchette pour la porter à ton œil. Relâche pour la reposer.": "En AR, apunta al catalejo de la derecha y mantén el gatillo para llevártelo al ojo. Suelta para dejarlo.", "Crédits": "Créditos", "Bassin de jeu et carte de la flotte": "Estanque de juego y mapa de la flota", "Lien à envoyer": "Enlace para enviar", "Code à six chiffres": "Código de seis cifras", "Code de la table": "Código de la mesa", "Bataille navale · Le Guéridon": "Batalla naval · Le Guéridon"}, "eo": {"Menu": "Menuo", "Activer le micro": "Ŝalti la mikrofonon", "Poser en AR": "Loki en AR", "Son activé": "Sono ŝaltita", "Partager le lien": "Kunhavigi la ligilon", "Rejouer": "Reludi", "Bataille navale": "Ŝipbatalo", "Le Guéridon · Deux flottes · 10 × 10 cases": "Le Guéridon · Du flotoj · 10 × 10 kampoj", "Contre Mado · Solo": "Kontraŭ Mado · Sole", "Affronte une habituée du café": "Alfrontu kutimulon de la drinkejo", "Même écran": "Sama ekrano", "Passez-vous le téléphone": "Pasigu la telefonon", "En direct": "Rekte", "À deux en ligne, par lien ou par code": "Duope rete, per ligilo aŭ kodo", "Amiral · 4 capacités par joueur": "Admiralo · 4 kapabloj por ludanto", "Rejouer après un tir réussi": "Repafi post trafo", "Créer une table": "Krei tablon", "Rejoindre": "Aliĝi", "Partager l’invitation": "Kunhavigi la inviton", "Retour": "Reen", "Réessayer": "Reprovi", "Comment jouer ?": "Kiel ludi?", "Place tes cinq navires sans les superposer. Glisse un navire ou sélectionne-le puis vise sa nouvelle proue. Utilise Tourner pour changer son orientation. En AR, utilise la gâchette.": "Metu viajn kvin ŝipojn sen surmeti ilin unu sur alian. Trenu ŝipon, aŭ elektu ĝin kaj celu ĝian novan pruon. Uzu Turni por ŝanĝi ĝian direkton. En AR, uzu la ellasilon.", "Après le départ, vise le grand bassin pour tirer. Le petit montre ta flotte. Croix rouge pour un impact, cercle blanc pour un tir à l’eau. Coule les cinq navires adverses pour gagner. Par défaut, chacun tire une fois à tour de rôle. En ligne, l’hôte choisit la règle.": "Post la komenco, celu la grandan basenon por pafi. La malgranda montras vian floton. Ruĝa kruco por trafo, blanka cirklo por maltrafo. Sinkigu la kvin kontraŭajn ŝipojn por gajni. Defaŭlte, ĉiu pafas unufoje laŭvice. Rete, la gastiganto elektas la regulon.", "Amiral": "Admiralo", "· Choisis une capacité puis vise. Retouche le bouton pour annuler. Chaque capacité sert une fois. Le sonar compte les cases occupées dans un carré de 3 × 3. L’avion signale un navire encore à flot sur une ligne. Ces deux actions passent la main. La salve couvre trois cases horizontales. La torpille part de gauche et s’arrête au premier impact sur une case intacte. Au bord, la zone se décale vers l’intérieur.": "· Elektu kapablon kaj poste celu. Retuŝu la butonon por nuligi. Ĉiu kapablo uzeblas unufoje. La sonaro nombras la okupitajn kampojn en kvadrato de 3 × 3. La aviadilo signalas ankoraŭ flosantan ŝipon en linio. Ambaŭ agoj fordonas la vicon. La salvo kovras tri horizontalajn kampojn. La torpedo ekas de maldekstre kaj haltas ĉe la unua trafo de sendifekta kampo. Ĉe la rando, la zono ŝoviĝas internen.", "En AR, vise la longue-vue à droite et maintiens la gâchette pour la porter à ton œil. Relâche pour la reposer.": "En AR, celu la longvidilon dekstre kaj tenu la ellasilon premita por porti ĝin al via okulo. Lasu por remeti ĝin.", "Crédits": "Kreditoj", "Bassin de jeu et carte de la flotte": "Ludbaseno kaj mapo de la floto", "Lien à envoyer": "Sendota ligilo", "Code à six chiffres": "Sescifera kodo", "Code de la table": "Kodo de la tablo", "Bataille navale · Le Guéridon": "Ŝipbatalo · Le Guéridon"}}, T = TOUS[LANGUE], net = s => s.replace(/\s+/g, ' ').trim();
+  const mettre = r => {
+    const w = document.createTreeWalker(r, 5);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (n.nodeType === 3) { if (/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue; const t = T[net(n.data)]; if (t !== undefined) n.data = n.data.match(/^\s*/)[0] + t + n.data.match(/\s*$/)[0]; }
+      else { for (const a of ['aria-label', 'title', 'placeholder', 'alt']) { const t = n.hasAttribute(a) && T[net(n.getAttribute(a))]; if (t) n.setAttribute(a, t); } if (n.content && n.nodeName === 'TEMPLATE') mettre(n.content); }
+    }
+  };
+  if (T) { mettre(document.body); if (T[document.title]) document.title = T[document.title]; }
+  const DIRE = { fr: 'Langue', en: 'Language', es: 'Idioma', eo: 'Lingvo' }[LANGUE] || 'Language';
+  const b = document.createElement('button'), d = document.createElement('dialog'), lien = document.getElementById('biblio'), entree = document.getElementById('accueil');
+  b.id = 'langue'; b.type = 'button'; b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-6 6-6 12 0 18 6-6 6-12 0-18"/></svg><span>' + LANGUE.toUpperCase() + '</span>';
+  b.setAttribute('aria-label', DIRE); b.title = DIRE; b.setAttribute('aria-haspopup', 'dialog');
+  d.id = 'langues'; d.setAttribute('aria-label', DIRE);
+  for (const [code, nom] of LISTE) {
+    const c = document.createElement('button'); c.type = 'button'; c.lang = code; c.innerHTML = '<span></span><small></small>'; c.firstChild.textContent = nom; c.lastChild.textContent = code;
+    if (code === LANGUE) c.setAttribute('aria-current', 'true');
+    c.onclick = () => { if (code === LANGUE) return d.close(); try { localStorage.setItem('ludaro-langue', code); } catch { } location.reload(); };
+    d.append(c);
+  }
+  d.onclick = e => { if (e.target === d) d.close(); };  // toucher à côté referme
+  for (const e of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'touchstart']) d.addEventListener(e, x => x.stopPropagation());
+  b.onclick = () => { const s = getComputedStyle(lien || document.body), plein = !/transparent|, 0\)$/.test(s.backgroundColor); d.style.background = plein ? s.backgroundColor : '#1e2124'; d.style.color = plein ? s.color : '#f2f0ea'; d.showModal(); };
+  // à côté de « Tous les jeux », avec ses couleurs, et seulement à l'accueil : changer de langue recharge la page
+  const placer = () => {
+    const r = lien.getBoundingClientRect(), s = getComputedStyle(lien);
+    b.hidden = !r.width || document.body.dataset.etat === 'menu' || !!(entree && entree.hidden); if (b.hidden) return;
+    b.style.right = r.left > innerWidth / 2 ? innerWidth - r.left + 8 + 'px' : '';
+    b.style.background = s.backgroundColor; b.style.color = s.color; b.style.borderColor = s.borderTopColor;
+  };
+  if (!lien) document.querySelector('header').append(b); else document.body.append(b);
+  document.body.append(d);
+  if (lien) { placer(); new ResizeObserver(placer).observe(lien); addEventListener('resize', placer); const o = new MutationObserver(placer); o.observe(document.body, { attributes: true, attributeFilter: ['data-etat'] }); if (entree) o.observe(entree, { attributes: true, attributeFilter: ['hidden'] }); }
+}
+</script>
 <script>
 /* ============================================================
    DEUX JOUEURS : liaison directe entre navigateurs (WebRTC).
@@ -135,7 +174,7 @@ const ESSAIS = {
     this.noter(e); return Math.max(0, reste);
   },
   bon() { this.noter({ t: [], fin: 0, n: 0 }); },
-  mot() { const m = Math.ceil(this.attente() / 60000); return `Trop de codes faux. Réessaie dans ${m} minute${m > 1 ? 's' : ''}.`; }
+  mot() { const m = Math.ceil(this.attente() / 60000); return (LANGUE==="en"?`Too many wrong codes. Try again in ${m} minute${m > 1 ? 's' : ''}.`:LANGUE==="es"?`Demasiados códigos erróneos. Prueba de nuevo en ${m} minuto${m > 1 ? 's' : ''}.`:LANGUE==="eo"?`Tro da malĝustaj kodoj. Reprovu post minutoj: ${m}.`:`Trop de codes faux. Réessaie dans ${m} minute${m > 1 ? 's' : ''}.`); }
 };
 const hasard = n => { const a = crypto.getRandomValues(new Uint32Array(n)); return Array.from(a); };
 
@@ -184,9 +223,9 @@ class Net {
     } catch (e) { this.error(e); }
   }
   error(e) {
-    const t = e && e.type, reste = t === 'peer-unavailable' ? ESSAIS.faux() : -1, m = e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? `Aucune table avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? ` Encore ${reste} essai${reste > 1 ? 's' : ''}.` : ''}`
-      : e.message === 'complet' ? 'Cette table est déjà complète.' : e.message === 'direct' ? 'La liaison directe n’aboutit pas. Essayez sur le même Wi-Fi.'
-      : e.message === 'vieux' ? 'Ta version du jeu est plus ancienne que celle de ton ami. Mets-la à jour, tu reviendras à sa table.' : e.message === 'ami' ? 'Ton ami a une version plus ancienne du jeu. Demande-lui de recharger sa page, puis d’ouvrir une nouvelle table.' : 'Service de mise en relation injoignable. Réessaie dans un instant.';
+    const t = e && e.type, reste = t === 'peer-unavailable' ? ESSAIS.faux() : -1, m = e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? (LANGUE==="en"?`No table with this code. Check the digits, and that your friend has the page open.${reste < 3 ? ` ${reste} attempt${reste > 1 ? 's' : ''} left.` : ''}`:LANGUE==="es"?`No hay ninguna mesa con ese código. Comprueba las cifras y que tu amigo tenga la página abierta.${reste < 3 ? ` Intentos restantes: ${reste}.` : ''}`:LANGUE==="eo"?`Neniu tablo kun ĉi tiu kodo. Kontrolu la ciferojn, kaj ke via amiko havas la paĝon malfermita.${reste < 3 ? ` Restantaj provoj: ${reste}.` : ''}`:`Aucune table avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? (LANGUE==="en"?` ${reste} attempt${reste > 1 ? 's' : ''} left.`:LANGUE==="es"?` Intentos restantes: ${reste}.`:LANGUE==="eo"?` Restantaj provoj: ${reste}.`:` Encore ${reste} essai${reste > 1 ? 's' : ''}.`) : ''}`)
+      : e.message === 'complet' ? (LANGUE==="en"?"This table is already full.":LANGUE==="es"?"Esta mesa ya está completa.":LANGUE==="eo"?"Ĉi tiu tablo jam estas plena.":'Cette table est déjà complète.') : e.message === 'direct' ? (LANGUE==="en"?"The direct connection fails. Try on the same Wi-Fi.":LANGUE==="es"?"La conexión directa no funciona. Probad con el mismo wifi.":LANGUE==="eo"?"La rekta konekto malsukcesas. Provu per la sama Wi-Fi.":'La liaison directe n’aboutit pas. Essayez sur le même Wi-Fi.')
+      : e.message === 'vieux' ? (LANGUE==="en"?"Your game version is older than your friend’s. Update it and you’ll return to their table.":LANGUE==="es"?"Tu versión del juego es más antigua que la de tu amigo. Actualízala, volverás a su mesa.":LANGUE==="eo"?"Via versio de la ludo estas pli malnova ol tiu de via amiko. Ĝisdatigu ĝin kaj vi revenos al lia tablo.":'Ta version du jeu est plus ancienne que celle de ton ami. Mets-la à jour, tu reviendras à sa table.') : e.message === 'ami' ? (LANGUE==="en"?"Your friend has an older version. Ask them to reload the page, then open a new table.":LANGUE==="es"?"Tu amigo tiene una versión más antigua del juego. Pídele que recargue su página y abra una mesa nueva.":LANGUE==="eo"?"Via amiko havas pli malnovan version de la ludo. Petu lin reŝargi la paĝon, poste malfermi novan tablon.":'Ton ami a une version plus ancienne du jeu. Demande-lui de recharger sa page, puis d’ouvrir une nouvelle table.') : (LANGUE==="en"?"Matchmaking service unreachable. Try again in a moment.":LANGUE==="es"?"El servicio de conexión no responde. Prueba de nuevo en un momento.":LANGUE==="eo"?"La konekta servo ne respondas. Reprovu post momento.":'Service de mise en relation injoignable. Réessaie dans un instant.');
     const c = this.code; this.close(true); this.old = e.message === 'vieux'; this.oldCode = c; this.err = m; this.set('erreur'); this.err = '';
   }
   link(c) {
@@ -201,7 +240,7 @@ class Net {
         const v = +(c.metadata || {}).v || 0;
         if (v !== VERSION) { // l'ami doit recharger ; la table reste ouverte
           c.send({ k: 'version', v: VERSION }); setTimeout(() => c.close(), 500); this.conn = this.fast = null;
-          if (v > VERSION) return this.error(new Error('vieux')); this.note = 'Ton ami avait une version plus ancienne du jeu. Il doit recharger sa page, puis revenir avec le même code.'; return this.set(this.on ? this.status : 'attente');
+          if (v > VERSION) return this.error(new Error('vieux')); this.note = (LANGUE==="en"?"Your friend had an older version. They must reload the page, then come back with the same code.":LANGUE==="es"?"Tu amigo tenía una versión más antigua del juego. Debe recargar su página y volver con el mismo código.":LANGUE==="eo"?"Via amiko havis pli malnovan version. Li devas reŝargi la paĝon kaj reveni kun la sama kodo.":'Ton ami avait une version plus ancienne du jeu. Il doit recharger sa page, puis revenir avec le même code.'); return this.set(this.on ? this.status : 'attente');
         }
         c.send({ k: 'bonjour', v: VERSION, j: this.jeton }); this.settled();
       } else { clearTimeout(this.hello); this.hello = setTimeout(() => { if (mine() && !this.on) this.error(new Error('ami')); }, 5000); }
@@ -282,7 +321,7 @@ class Voice {
     if (!this.stream) {
       this.asking = true;
       try { this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); }
-      catch (e) { this.err = 'Micro refusé. Autorise-le dans les réglages du navigateur.'; this.onChange(); return; } finally { this.asking = false; }
+      catch (e) { this.err = (LANGUE==="en"?"Microphone blocked. Allow it in your browser settings.":LANGUE==="es"?"Micrófono denegado. Autorízalo en los ajustes del navegador.":LANGUE==="eo"?"Mikrofono rifuzita. Permesu ĝin en la agordoj de la retumilo.":'Micro refusé. Autorise-le dans les réglages du navigateur.'); this.onChange(); return; } finally { this.asking = false; }
       if (!this.net.on) return this.quit();
       this.mic = true; this.attach();
     } else this.mic = !this.mic;
@@ -460,9 +499,9 @@ const Fete = (() => {
     }],
     mot: [() => {
       confettis(couleurs, 34);
-      const M = typeof EN_ESPAGNOL !== 'undefined' && EN_ESPAGNOL ? '¡BRAVO!' : 'BRAVO'; [...M].forEach((c, i) => { const x = (i - (M.length - 1) / 2) * Math.min(0.38, 1.9 / M.length), d = 0.15 + i * 0.16, a = al(-2, 2); acteur(['lettre', c], Math.min(0.36, 1.8 / M.length), t => { if (t < d) return null; const u = lisse((t - d) / 0.55), h = t > 1.7 ? rebond(t - i * 0.11, 0.2, 0.6) : 0; return [a + (x - a) * u, 0.65 + (1 - u) * 0.9 + h, (1 - u) * 7 + Math.sin(t * 4 + i) * 0.07, 1]; }); });
+      const M = { es: '¡BRAVO!', eo: 'BRAVE' }[window.LANGUE] || 'BRAVO'; [...M].forEach((c, i) => { const x = (i - (M.length - 1) / 2) * Math.min(0.38, 1.9 / M.length), d = 0.15 + i * 0.16, a = al(-2, 2); acteur(['lettre', c], Math.min(0.36, 1.8 / M.length), t => { if (t < d) return null; const u = lisse((t - d) / 0.55), h = t > 1.7 ? rebond(t - i * 0.11, 0.2, 0.6) : 0; return [a + (x - a) * u, 0.65 + (1 - u) * 0.9 + h, (1 - u) * 7 + Math.sin(t * 4 + i) * 0.07, 1]; }); });
     }, () => {
-      const M = typeof EN_ESPAGNOL !== 'undefined' && EN_ESPAGNOL ? 'VAYA' : 'OUPS'; [...M].forEach((c, i) => { const x = (i - 1.5) * 0.42, fin = i === M.length - 1; acteur(['lettre', c], 0.38, t => { const d = 0.2 + i * 0.22, u = clamp((t - d) / 0.4); if (t < d) return null; if (fin && t > 2.1) { const v = t - 2.1, y = 0.65 - 1.6 * v * v; return y > 0.17 ? [x + v * 0.2, y, v * 3, 1] : [x + 0.12, 0.17, 1.9, 1]; } return [x, 0.65 + (1 - u * u) * 0.8, fin ? Math.sin(t * 9) * 0.12 * clamp(t - 1.2) : 0, 1]; }); });
+      const M = { en: 'OOPS', es: 'VAYA', eo: 'HOVE' }[window.LANGUE] || 'OUPS'; [...M].forEach((c, i) => { const x = (i - 1.5) * 0.42, fin = i === M.length - 1; acteur(['lettre', c], 0.38, t => { const d = 0.2 + i * 0.22, u = clamp((t - d) / 0.4); if (t < d) return null; if (fin && t > 2.1) { const v = t - 2.1, y = 0.65 - 1.6 * v * v; return y > 0.17 ? [x + v * 0.2, y, v * 3, 1] : [x + 0.12, 0.17, 1.9, 1]; } return [x, 0.65 + (1 - u * u) * 0.8, fin ? Math.sin(t * 9) * 0.12 * clamp(t - 1.2) : 0, 1]; }); });
     }],
     navale: [() => {
       for (let k = 0; k < 5; k++) { const x = [-0.7, 0.65, 0, -0.35, 0.5][k], y = [1.05, 1.15, 1.3, 0.9, 0.95][k], d = 0.4 + k * 0.5, c = couleurs[k]; for (let i = 0; i < 12; i++) { const a = i * TAU / 12; acteur(['etoile', c], 0.17, t => { const u = t - d; return u < 0 || u > 1.3 ? null : [x + Math.cos(a) * 0.5 * (1 - Math.exp(-u * 3)), y + Math.sin(a) * 0.5 * (1 - Math.exp(-u * 3)) - u * u * 0.14, u * 3, clamp((1.3 - u) * 2)]; }); } }
@@ -614,7 +653,7 @@ function MenuCasque(o) {
   const couper = (g, s, t, w) => { g.font = `400 ${t}px ${T.police}`; const L = ['']; for (const m of String(s || '').split(' ')) { const q = (L[L.length - 1] + ' ' + m).trim(); if (g.measureText(q).width > w && L[L.length - 1]) L.push(m); else L[L.length - 1] = q; } return L; };
   function dessinerPastille() {
     const g = pastille.g, c = chaudP !== null; g.clearRect(0, 0, 560, 224); plaque(g, 8, 8, 544, 208, 104); g.fillStyle = c ? T.fort : T.fond; g.fill(); g.lineWidth = 8; g.strokeStyle = c ? T.fort : T.texte; g.stroke(); const q = c ? T.surFort : T.texte;
-    g.fillStyle = q; for (const y of [78, 106, 134]) { plaque(g, 92, y, 88, 12, 6); g.fill(); } ecrire(g, 'Menu', 222, 116, 104, q, 'left', T.police, 600, 270); pastille.t.update();
+    g.fillStyle = q; for (const y of [78, 106, 134]) { plaque(g, 92, y, 88, 12, 6); g.fill(); } ecrire(g, (LANGUE==="en"?"Menu":LANGUE==="es"?"Menú":LANGUE==="eo"?"Menuo":'Menu'), 222, 116, 104, q, 'left', T.police, 600, 270); pastille.t.update();
   }
   function bouton(x, y, w, h, q, i) {
     const g = panneau.g, c = E.some(e => e.chaud === i), plein = q.fort || c; plaque(g, x, y, w, h, T.rond ?? 16); g.fillStyle = plein ? T.fort : T.fond2; g.fill(); g.lineWidth = c ? 12 : 3; g.strokeStyle = c ? T.rayon : plein ? T.fort : T.filet; g.stroke();
@@ -622,7 +661,7 @@ function MenuCasque(o) {
   }
   function dessiner() {
     const g = panneau.g, M = o.menu(), X = 64, w = W - X * 2, ec = 18; g.clearRect(0, 0, W, HT); zones = [];
-    const texte = couper(g, page ? page.x : M.infos, 40, w), fort = page ? null : M.fort || { t: 'Fermer le menu', f: fermer }, liste = page ? [] : (M.liste || []).filter(Boolean), rangs = Math.ceil(liste.length / 2), sorties = page ? [{ t: 'Annuler', f: () => { page = null; return true; } }, { t: page.oui, f: page.f, fort: 1 }] : [...(chez() ? [{ t: 'Autres jeux', f: ailleurs }] : []), { t: nomSortie(), f: sortir }];
+    const texte = couper(g, page ? page.x : M.infos, 40, w), fort = page ? null : M.fort || { t: (LANGUE==="en"?"Close menu":LANGUE==="es"?"Cerrar el menú":LANGUE==="eo"?"Fermi la menuon":'Fermer le menu'), f: fermer }, liste = page ? [] : (M.liste || []).filter(Boolean), rangs = Math.ceil(liste.length / 2), sorties = page ? [{ t: (LANGUE==="en"?"Cancel":LANGUE==="es"?"Cancelar":LANGUE==="eo"?"Nuligi":'Annuler'), f: () => { page = null; return true; } }, { t: page.oui, f: page.f, fort: 1 }] : [...(chez() ? [{ t: (LANGUE==="en"?"Other games":LANGUE==="es"?"Otros juegos":LANGUE==="eo"?"Aliaj ludoj":'Autres jeux'), f: ailleurs }] : []), { t: nomSortie(), f: sortir }];
     const hT = texte[0] ? texte.length * 52 + 26 : 0, H = 150 + hT + (fort ? 124 + ec : 0) + rangs * (104 + ec) + (page ? 0 : 34) + 112 + 64; y0 = Math.max(0, (HT - H) / 2); y1 = y0 + H;
     plaque(g, 4, y0 + 4, W - 8, H - 8, 44); g.fillStyle = T.fond; g.fill(); g.lineWidth = 6; g.strokeStyle = T.filet; g.stroke(); let y = y0 + 90; ecrire(g, page ? page.t : M.titre, X, y, 78, T.titre || T.texte, 'left', T.affiche, T.graisse || 400, w); y += 74;
     for (const l of texte) if (l) { ecrire(g, l, X, y + 10, 40, T.doux, 'left', T.police, 400); y += 52; } if (texte[0]) y += 26;
@@ -632,12 +671,12 @@ function MenuCasque(o) {
   const signer = () => { const M = o.menu(); return [M.titre, M.infos, M.fort && M.fort.t, ...(M.liste || []).filter(Boolean).map(q => q.t)].join('|'); };
 
   /* ---------- actions ---------- */
-  const nomSortie = () => typeof o.sortie === 'function' ? o.sortie() : o.sortie || 'Quitter l’AR';
+  const nomSortie = () => typeof o.sortie === 'function' ? o.sortie() : o.sortie || (LANGUE==="en"?"Leave AR":LANGUE==="es"?"Salir de la RA":LANGUE==="eo"?"Eliri el AR":'Quitter l’AR');
   const chez = () => /\.github\.io$/.test(location.hostname);
   const quitter = () => { fini(); return Promise.resolve(o.quitter()).catch(() => { }); };
   const demander = (q, f) => { page = { t: q.t, x: q.x, oui: q.oui, f }; return true; };
-  function sortir() { const p = o.perte && o.perte(false); return p ? demander({ t: nomSortie() + ' ?', x: p, oui: 'Oui, quitter' }, () => { quitter(); }) : void quitter(); }
-  function ailleurs() { const p = o.perte && o.perte(true), f = () => { quitter().then(() => { location.href = '../'; }); }; return p ? demander({ t: 'Changer de jeu ?', x: p, oui: 'Oui, changer' }, f) : f(); }
+  function sortir() { const p = o.perte && o.perte(false); return p ? demander({ t: nomSortie() + ' ?', x: p, oui: (LANGUE==="en"?"Yes, leave":LANGUE==="es"?"Sí, salir":LANGUE==="eo"?"Jes, eliri":'Oui, quitter') }, () => { quitter(); }) : void quitter(); }
+  function ailleurs() { const p = o.perte && o.perte(true), f = () => { quitter().then(() => { location.href = '../'; }); }; return p ? demander({ t: (LANGUE==="en"?"Switch games?":LANGUE==="es"?"¿Cambiar de juego?":LANGUE==="eo"?"Ĉu ŝanĝi ludon?":'Changer de jeu ?'), x: p, oui: (LANGUE==="en"?"Yes, switch":LANGUE==="es"?"Sí, cambiar":LANGUE==="eo"?"Jes, ŝanĝi":'Oui, changer') }, f) : f(); }
   function choisir(q) { if (q.sur) return demander(q.sur, q.f); return q.f(); }
   const mettreEnPause = () => { if (o.enJeu()) o.pause(); };
   function ouvrir() { if (ouvert) return; ouvert = true; page = null; loin = 0; for (const e of E) { e.chaud = null; e.verrou = true; } if (chaudP !== null) { chaudP = null; dessinerPastille(); } pastille.m.setEnabled(false); mettreEnPause(); cacherJeu(true); placer(); cle = signer(); dessiner(); panneau.m.setEnabled(true); if (o.tic) o.tic(); }
@@ -687,8 +726,8 @@ function MenuCasque(o) {
 }
 
 // Les deux navigateurs connaissent les actions, seul le défenseur résout la cible.
-const armes=['Canon','Sonar','Salve','Avion','Torpille']
-const aide=['','Centre du carré 3 × 3','Trois cases horizontales','Inspecte une ligne','De gauche à droite']
+const armes=[(LANGUE==="en"?"Cannon":LANGUE==="es"?"Cañón":LANGUE==="eo"?"Kanono":'Canon'),(LANGUE==="en"?"Sonar":LANGUE==="es"?"Sonar":LANGUE==="eo"?"Sonaro":'Sonar'),(LANGUE==="en"?"Salvo":LANGUE==="es"?"Salva":LANGUE==="eo"?"Salvo":'Salve'),(LANGUE==="en"?"Plane":LANGUE==="es"?"Avión":LANGUE==="eo"?"Aviadilo":'Avion'),(LANGUE==="en"?"Torpedo":LANGUE==="es"?"Torpedo":LANGUE==="eo"?"Torpedo":'Torpille')]
+const aide=['',(LANGUE==="en"?"Centre of the 3 × 3 square":LANGUE==="es"?"Centro del cuadrado 3 × 3":LANGUE==="eo"?"Centro de la kvadrato 3 × 3":'Centre du carré 3 × 3'),(LANGUE==="en"?"Three squares across":LANGUE==="es"?"Tres casillas en horizontal":LANGUE==="eo"?"Tri horizontalaj kampoj":'Trois cases horizontales'),(LANGUE==="en"?"Inspects a row":LANGUE==="es"?"Inspecciona una fila":LANGUE==="eo"?"Esploras linion":'Inspecte une ligne'),(LANGUE==="en"?"Left to right":LANGUE==="es"?"De izquierda a derecha":LANGUE==="eo"?"De maldekstre dekstren":'De gauche à droite')]
 let arme=0,vibrer=()=>{},prochaineVoix=0
 function zone(i,w){
  const ligne=Math.floor(i/10)*10
@@ -742,8 +781,8 @@ function appliquer(i,w,resultat){
   if(h.r===3)g.epaves[c].push(h.epave)
  }
  const r=Math.max(0,...coups.map(h=>h.r))
- const bilan=w===1?'Sonar '+coord(zone(i,w)[4])+' · '+info+'/9':w===3?'Ligne '+(1+Math.floor(i/10))+(info?' · Navire détecté':' · Libre'):
-   (w?armes[w]:coord(i))+' · '+['','À l’eau','Touché','Coulé'][r]+(w===2?' ('+coups.filter(h=>h.r>1).length+')':'')
+ const bilan=w===1?(LANGUE==="en"?"Sonar ":LANGUE==="es"?"Sonar ":LANGUE==="eo"?"Sonaro ":'Sonar ')+coord(zone(i,w)[4])+' · '+info+'/9':w===3?(LANGUE==="en"?"Row ":LANGUE==="es"?"Fila ":LANGUE==="eo"?"Linio ":'Ligne ')+(1+Math.floor(i/10))+(info?(LANGUE==="en"?" · Ship detected":LANGUE==="es"?" · Barco detectado":LANGUE==="eo"?" · Ŝipo detektita":' · Navire détecté'):(LANGUE==="en"?" · Free":LANGUE==="es"?" · Libre":LANGUE==="eo"?" · Libera":' · Libre')):
+   (w?armes[w]:coord(i))+' · '+['',(LANGUE==="en"?"Miss":LANGUE==="es"?"Agua":LANGUE==="eo"?"En la akvon":'À l’eau'),(LANGUE==="en"?"Hit":LANGUE==="es"?"Tocado":LANGUE==="eo"?"Trafita":'Touché'),(LANGUE==="en"?"Sunk":LANGUE==="es"?"Hundido":LANGUE==="eo"?"Sinkigita":'Coulé')][r]+(w===2?' ('+coups.filter(h=>h.r>1).length+')':'')
  if(!r)g.renseignement[a]={bilan,cases:zone(i,w),info}
  g.dernier={i,w,r,a,bilan}
  g.fin=Object.values(g.tirs[c]).filter(v=>v>1).length===17
@@ -783,7 +822,7 @@ function tirIA(){
 }
 function tirer(i){
  if(!pret()||g.fin||g.tour!==moi||!valide(i)||g.demande||effet)return
- if(!possible(i,arme)){note='Déjà visé';dessiner();return}
+ if(!possible(i,arme)){note=(LANGUE==="en"?"Already targeted":LANGUE==="es"?"Ya atacada":LANGUE==="eo"?"Jam celita":'Déjà visé');dessiner();return}
  if(mode==='direct'){
   if(!net.on||net.cut)return
   g.demande={k:'tir',n:g.n,i,w:arme};net.tell(g.demande);dessiner()
@@ -791,13 +830,13 @@ function tirer(i){
 }
 function tableauDeBord(joueur){
  const d=g.dernier,intel=g.renseignement[moi]
- const bilan=age()<430?"En approche…":d?(d.a===moi?d.bilan:d.r?'Adversaire · '+d.bilan:'Adversaire · '+armes[d.w]):'Vise le grand bassin'
+ const bilan=age()<430?(LANGUE==="en"?"Approaching…":LANGUE==="es"?"Acercándose…":LANGUE==="eo"?"Alproksimiĝas…":"En approche…"):d?(d.a===moi?d.bilan:d.r?(LANGUE==="en"?"Opponent · ":LANGUE==="es"?"Rival · ":LANGUE==="eo"?"Kontraŭulo · ":'Adversaire · ')+d.bilan:(LANGUE==="en"?"Opponent · ":LANGUE==="es"?"Rival · ":LANGUE==="eo"?"Kontraŭulo · ":'Adversaire · ')+armes[d.w]):(LANGUE==="en"?"Aim at the large basin":LANGUE==="es"?"Apunta al estanque grande":LANGUE==="eo"?"Celu la grandan basenon":'Vise le grand bassin')
  const score=g.epaves[1-moi].length+' / 5'
  ctx.save();ctx.translate(744,0);ctx.scale(.96,1)
  function ligne(s,y,t,c=creme){
   ctx.font='600 '+t+'px Jost';ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,0,y,612)
  }
- ligne(note||(g.demande?'Envoi…':arme?aide[arme]:bilan),1191,46,or)
+ ligne(note||(g.demande?(LANGUE==="en"?"Sending…":LANGUE==="es"?"Enviando…":LANGUE==="eo"?"Sendado…":'Envoi…'):arme?aide[arme]:bilan),1191,46,or)
  if(g.amiral){
   for(let k=1;k<=4;k++){
    const x=(k%2?-310:6),y=k<=2?1235:1343,pris=g.usages[moi][k]
@@ -805,11 +844,11 @@ function tableauDeBord(joueur){
    ctx.fillStyle=pris?'#aabbb4':arme===k?'#143b2e':creme
    ctx.font='600 43px Jost';ctx.fillText(armes[k]+(pris?' ✓':''),x+152,y+50)
   }
-  ligne((intel?.bilan||'Amiral')+'   ·   ⚓ '+score,1491,36)
+  ligne((intel?.bilan||(LANGUE==="en"?"Admiral":LANGUE==="es"?"Almirante":LANGUE==="eo"?"Admiralo":'Amiral'))+'   ·   ⚓ '+score,1491,36)
  }else{
-  ligne(mode==='local'?joueur+' · ma flotte':'Ma flotte',1290,48)
-  ligne('Navires coulés   '+score,1388,44,or)
-  ligne(g.bonus?'Touché ? On rejoue !':'Un tir par tour',1491,39)
+  ligne(mode==='local'?joueur+(LANGUE==="en"?" · my fleet":LANGUE==="es"?" · mi flota":LANGUE==="eo"?" · mia floto":' · ma flotte'):(LANGUE==="en"?"My fleet":LANGUE==="es"?"Mi flota":LANGUE==="eo"?"Mia floto":'Ma flotte'),1290,48)
+  ligne((LANGUE==="en"?"Ships sunk   ":LANGUE==="es"?"Barcos hundidos   ":LANGUE==="eo"?"Sinkigitaj ŝipoj   ":'Navires coulés   ')+score,1388,44,or)
+  ligne(g.bonus?(LANGUE==="en"?"Hit? Go again!":LANGUE==="es"?"¿Tocado? ¡Repites!":LANGUE==="eo"?"Trafo? Ni reludas!":'Touché ? On rejoue !'):(LANGUE==="en"?"One shot per turn":LANGUE==="es"?"Un disparo por turno":LANGUE==="eo"?"Unu pafo po vico":'Un tir par tour'),1491,39)
  }
  ctx.restore()
 }
@@ -822,7 +861,7 @@ const reduit=matchMedia('(prefers-reduced-motion: reduce)').matches
 function ambiance(){
  $('son').onclick=()=>{
   sonore=!sonore
-  $('son').textContent=sonore?'Son activé':'Son coupé'
+  $('son').textContent=sonore?(LANGUE==="en"?"Sound on":LANGUE==="es"?"Sonido activado":LANGUE==="eo"?"Sono ŝaltita":'Son activé'):(LANGUE==="en"?"Sound off":LANGUE==="es"?"Sonido desactivado":LANGUE==="eo"?"Sono malŝaltita":'Son coupé')
   if(!sonore)window.speechSynthesis?.cancel()
   else clic()
  }
@@ -865,14 +904,14 @@ function bruit(nom){
 function capitaine(r,a){
  if(secondes()<prochaineVoix||r!==3&&g.n%5!==1)return
  const moiTire=moi===a
- const phrases=moiTire?['','Vous essayez de tuer les poissons ?','Touché ! Rechargez les canons !','Un de moins, moussaillon !']:
- ['','Même pas mouillés !','On prend l’eau, capitaine !','Mon café ! Vous avez coulé mon navire !']
+ const phrases=moiTire?['',(LANGUE==="en"?"Are you trying to kill the fish?":LANGUE==="es"?"¿Intentáis matar a los peces?":LANGUE==="eo"?"Ĉu vi provas mortigi la fiŝojn?":'Vous essayez de tuer les poissons ?'),(LANGUE==="en"?"Hit! Reload the cannons!":LANGUE==="es"?"¡Tocado! ¡Recargad los cañones!":LANGUE==="eo"?"Trafo! Reŝargu la kanonojn!":'Touché ! Rechargez les canons !'),(LANGUE==="en"?"One down, sailor!":LANGUE==="es"?"¡Uno menos, grumete!":LANGUE==="eo"?"Unu malpli, ŝipknabo!":'Un de moins, moussaillon !')]:
+ ['',(LANGUE==="en"?"Didn’t even get wet!":LANGUE==="es"?"¡Ni nos hemos mojado!":LANGUE==="eo"?"Eĉ ne malsekiĝis!":'Même pas mouillés !'),(LANGUE==="en"?"We’re taking on water, captain!":LANGUE==="es"?"¡Hacemos agua, capitán!":LANGUE==="eo"?"Ni enprenas akvon, kapitano!":'On prend l’eau, capitaine !'),(LANGUE==="en"?"My coffee! You sank my ship!":LANGUE==="es"?"¡Mi café! ¡Habéis hundido mi barco!":LANGUE==="eo"?"Mia kafo! Vi sinkigis mian ŝipon!":'Mon café ! Vous avez coulé mon navire !')]
  legende=phrases[r];expiration=secondes()+2.8;prochaineVoix=secondes()+17
  if(sonore&&window.speechSynthesis){
-  const voixFR=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('fr'))
+  const langue=window.LANGUE||'fr',voixFR=speechSynthesis.getVoices().filter(v=>v.lang.startsWith(langue))
   if(!voixFR.length)return
   const u=new SpeechSynthesisUtterance(legende)
-  u.lang='fr-FR';u.voice=voixFR.find(v=>/Thomas|Henri|Paul|Daniel|Jacques/i.test(v.name))||voixFR[0]
+  u.lang={fr:'fr-FR',en:'en-GB',es:'es-ES',eo:'eo'}[langue]||langue;u.voice=voixFR.find(v=>/Thomas|Henri|Paul|Daniel|Jacques/i.test(v.name))||voixFR[0]
   u.pitch=.78;u.rate=1.03;u.volume=.85;speechSynthesis.speak(u)
  }
 }
@@ -977,7 +1016,7 @@ function obus(){
 }
 
 const $=id=>document.getElementById(id),table=$('table'),ctx=table.getContext('2d')
-const tailles=[5,4,3,3,2], noms=['Porte-avions','Cuirassé','Croiseur','Sous-marin','Patrouilleur']
+const tailles=[5,4,3,3,2], noms=[(LANGUE==="en"?"Aircraft carrier":LANGUE==="es"?"Portaaviones":LANGUE==="eo"?"Aviadilŝipo":'Porte-avions'),(LANGUE==="en"?"Battleship":LANGUE==="es"?"Acorazado":LANGUE==="eo"?"Kirasŝipo":'Cuirassé'),(LANGUE==="en"?"Cruiser":LANGUE==="es"?"Crucero":LANGUE==="eo"?"Krozŝipo":'Croiseur'),(LANGUE==="en"?"Submarine":LANGUE==="es"?"Submarino":LANGUE==="eo"?"Submarŝipo":'Sous-marin'),(LANGUE==="en"?"Patrol boat":LANGUE==="es"?"Patrullero":LANGUE==="eo"?"Patrolŝipo":'Patrouilleur')]
 const valide=i=>Number.isInteger(i)&&i>=0&&i<100
 const coord=i=>'ABCDEFGHIJ'[i%10]+(1+Math.floor(i/10))
 const voisin=(a,b)=>valide(b)&&(Math.abs(a-b)===10||Math.abs(a-b)===1&&Math.floor(a/10)===Math.floor(b/10))
@@ -1033,18 +1072,18 @@ function quitter(){
 }
 $('rejouer').onclick=()=>commencer(mode)
 function salon(){
- $('modes').hidden=true;$('duo').hidden=false;$('etat').textContent='Crée une table ou indique le code reçu.'
+ $('modes').hidden=true;$('duo').hidden=false;$('etat').textContent=(LANGUE==="en"?"Create a table or enter the code you were given.":LANGUE==="es"?"Crea una mesa o escribe el código recibido.":LANGUE==="eo"?"Kreu tablon aŭ enmetu la ricevitan kodon.":'Crée une table ou indique le code reçu.')
 }
 function rejoindre(){
  if(/^\d{6}$/.test($('code').value))net.join($('code').value)
- else $('etat').textContent='Entre six chiffres.'
+ else $('etat').textContent=(LANGUE==="en"?"Enter six digits.":LANGUE==="es"?"Escribe seis cifras.":LANGUE==="eo"?"Enmetu ses ciferojn.":'Entre six chiffres.')
 }
 async function partager(url){
  try{
-  if(navigator.share)return await navigator.share({title:'Bataille navale',url})
+  if(navigator.share)return await navigator.share({title:(LANGUE==="en"?"Battleship":LANGUE==="es"?"Batalla naval":LANGUE==="eo"?"Ŝipbatalo":'Bataille navale'),url})
   await navigator.clipboard.writeText(url)
-  if(mode){note='Lien copié · envoie-le à ton ami';dessiner()}
-  else $('etat').textContent='Invitation copiée · code '+net.code
+  if(mode){note=(LANGUE==="en"?"Link copied · send it to your friend":LANGUE==="es"?"Enlace copiado · envíaselo a tu amigo":LANGUE==="eo"?"Ligilo kopiita · sendu ĝin al via amiko":'Lien copié · envoie-le à ton ami');dessiner()}
+  else $('etat').textContent=(LANGUE==="en"?"Invitation copied · code ":LANGUE==="es"?"Invitación copiada · código ":LANGUE==="eo"?"Invito kopiita · kodo ":'Invitation copiée · code ')+net.code
  }catch(e){
   if(e.name==='AbortError')return
   const el=$('copie');(mode?$('actions'):$('duo')).after(el);el.value=url;el.hidden=false;el.select()
@@ -1053,10 +1092,10 @@ async function partager(url){
 $('invite').onclick=()=>partager(base+'#table-'+net.code)
 net.onChange=()=>{
  $('invite').hidden=net.status!=='attente'
- $('etat').textContent=net.err||net.note||(net.status==='attente'?'Code de la table · '+net.code:'Connexion…')
+ $('etat').textContent=net.err||net.note||(net.status==='attente'?(LANGUE==="en"?"Table code · ":LANGUE==="es"?"Código de la mesa · ":LANGUE==="eo"?"Kodo de la tablo · ":'Code de la table · ')+net.code:(LANGUE==="en"?"Connecting…":LANGUE==="es"?"Conectando…":LANGUE==="eo"?"Konektiĝo…":'Connexion…'))
 }
 $('micro').onclick=()=>voix.toggle()
-voix.onChange=()=>{$('micro').textContent=voix.mic?'Couper le micro':'Activer le micro';note=voix.err||'';dessiner()}
+voix.onChange=()=>{$('micro').textContent=voix.mic?(LANGUE==="en"?"Mute mic":LANGUE==="es"?"Cerrar el micro":LANGUE==="eo"?"Malŝalti la mikrofonon":'Couper le micro'):(LANGUE==="en"?"Turn on the mic":LANGUE==="es"?"Activar el micrófono":LANGUE==="eo"?"Ŝalti la mikrofonon":'Activer le micro');note=voix.err||'';dessiner()}
 function synchroniser(){
  if(net.host)net.tell({k:'regle',bonus:g.bonus,amiral:g.amiral})
  net.setReady(g.prets[moi])
@@ -1066,8 +1105,8 @@ net.onEvent=(e,v)=>{
  if(e==='connecte'){commencer('direct');synchroniser()}
  if(e==='pret')g.prets[1-moi]=!!v
  if(e==='retour'){voix.back();note='';synchroniser()}
- if(e==='coupe'){voix.cut();note='Reconnexion…'}
- if(e==='parti'){voix.quit();note='Ton ami est parti'}
+ if(e==='coupe'){voix.cut();note=(LANGUE==="en"?"Reconnecting…":LANGUE==="es"?"Reconectando…":LANGUE==="eo"?"Rekonektiĝo…":'Reconnexion…')}
+ if(e==='parti'){voix.quit();note=(LANGUE==="en"?"Your friend has left":LANGUE==="es"?"Tu amigo se ha ido":LANGUE==="eo"?"Via amiko foriris":'Ton ami est parti')}
  dessiner()
 }
 net.onMessage=m=>{
@@ -1156,16 +1195,16 @@ function bassin(c,x,y,u,visible){
 function dessiner(){
  rect(0,0,1100,1560,'#10382d',0)
  rect(10,10,1080,1540,'#bd9656',26);rect(14,14,1072,1532,'#113829',24)
- const joueur=mode==='local'?'Joueur '+(moi+1):'Bataille navale'
+ const joueur=mode==='local'?(LANGUE==="en"?"Player ":LANGUE==="es"?"Jugador ":LANGUE==="eo"?"Ludanto ":'Joueur ')+(moi+1):(LANGUE==="en"?"Battleship":LANGUE==="es"?"Batalla naval":LANGUE==="eo"?"Ŝipbatalo":'Bataille navale')
  $('rejouer').hidden=!g.fin||mode==='direct'
  if(cache){
-  texte('À toi, '+joueur.toLowerCase(),550,610,78,or,true)
-  texte('Garde ta flotte à l’abri des regards.',550,730,46)
-  bouton(230,832,640,'Je suis prêt',true);rafraichir();return
+  texte((LANGUE==="en"?"Your turn, ":LANGUE==="es"?"Te toca, ":LANGUE==="eo"?"Via vico, ":'À toi, ')+joueur.toLowerCase(),550,610,78,or,true)
+  texte((LANGUE==="en"?"Keep your fleet out of sight.":LANGUE==="es"?"Mantén tu flota oculta.":LANGUE==="eo"?"Gardu vian floton for de rigardoj.":'Garde ta flotte à l’abri des regards.'),550,730,46)
+  bouton(230,832,640,(LANGUE==="en"?"I’m ready":LANGUE==="es"?"Estoy listo":LANGUE==="eo"?"Mi pretas":'Je suis prêt'),true);rafraichir();return
  }
  const fini=!!g.fin&&age()>=430
  if(fini!==feteFaite&&(fini||!g.fin)){feteFaite=fini;if(!fini)Fete.stop();else Fete.lancer({jeu:'navale',gagne:mode==='local'||moi===g.tour,xr:enCasque,scene:sceneAR,devant:.8,taille:.3,dossier:'../sons/'})}
- const titre=age()<430?'Feu !':g.fin?(moi===g.tour?'Victoire !':'Défaite…'):pose()?joueur:!pret()?'En attente…':g.tour===moi?'À toi de tirer':'Tir adverse'
+ const titre=age()<430?(LANGUE==="en"?"Fire!":LANGUE==="es"?"¡Fuego!":LANGUE==="eo"?"Pafu!":'Feu !'):g.fin?(moi===g.tour?(LANGUE==="en"?"Victory!":LANGUE==="es"?"¡Victoria!":LANGUE==="eo"?"Venko!":'Victoire !'):(LANGUE==="en"?"Defeat…":LANGUE==="es"?"Derrota…":LANGUE==="eo"?"Malvenko…":'Défaite…')):pose()?joueur:!pret()?(LANGUE==="en"?"Waiting…":LANGUE==="es"?"Esperando…":LANGUE==="eo"?"Atendante…":'En attente…'):g.tour===moi?(LANGUE==="en"?"Your turn to fire":LANGUE==="es"?"Te toca disparar":LANGUE==="eo"?"Vi pafas":'À toi de tirer'):(LANGUE==="en"?"Enemy fire":LANGUE==="es"?"Disparo rival":LANGUE==="eo"?"Pafo de la kontraŭulo":'Tir adverse')
  texte(titre,550,74,72,or,true)
  const bois=ctx.createLinearGradient(0,130,0,1130)
  ;['#a86239','#643520','#814424','#512c1c'].forEach((v,i)=>bois.addColorStop(i/3,v))
@@ -1176,21 +1215,21 @@ function dessiner(){
  bassin(pose()?moi:1-moi,100,212,90,pose())
  decorMarin()
  if(pose()){
-  texte(note||noms[choix]+' · '+tailles[choix]+' cases',550,1201,48,or)
-  texte('Glisse un navire ou touche sa nouvelle proue.',550,1265,41)
-  bouton(48,1320,310,'Tourner');bouton(380,1320,310,'Mélanger');bouton(712,1320,340,'Prêt',true)
+  texte(note||noms[choix]+' · '+tailles[choix]+(LANGUE==="en"?" squares":LANGUE==="es"?" casillas":LANGUE==="eo"?" kampoj":' cases'),550,1201,48,or)
+  texte((LANGUE==="en"?"Drag a ship or tap its new bow.":LANGUE==="es"?"Arrastra un barco o toca su nueva proa.":LANGUE==="eo"?"Trenu ŝipon aŭ tuŝu ĝian novan pruon.":'Glisse un navire ou touche sa nouvelle proue.'),550,1265,41)
+  bouton(48,1320,310,(LANGUE==="en"?"Rotate":LANGUE==="es"?"Girar":LANGUE==="eo"?"Turni":'Tourner'));bouton(380,1320,310,(LANGUE==="en"?"Shuffle":LANGUE==="es"?"Mezclar":LANGUE==="eo"?"Miksi":'Mélanger'));bouton(712,1320,340,(LANGUE==="en"?"Ready":LANGUE==="es"?"Listo":LANGUE==="eo"?"Preta":'Prêt'),true)
  }else{
   bassin(moi,66,1176,34,true)
   tableauDeBord(joueur);obus()
  }
- if(pose())texte((g.amiral?'Amiral':'Classique')+' · '+(g.bonus?'Touché ? On rejoue !':'Un tir par tour'),550,1491,37,'#bdd3bd')
+ if(pose())texte((g.amiral?(LANGUE==="en"?"Admiral":LANGUE==="es"?"Almirante":LANGUE==="eo"?"Admiralo":'Amiral'):(LANGUE==="en"?"Classic":LANGUE==="es"?"Clásico":LANGUE==="eo"?"Klasika":'Classique'))+' · '+(g.bonus?(LANGUE==="en"?"Hit? Go again!":LANGUE==="es"?"¿Tocado? ¡Repites!":LANGUE==="eo"?"Trafo? Ni reludas!":'Touché ? On rejoue !'):(LANGUE==="en"?"One shot per turn":LANGUE==="es"?"Un disparo por turno":LANGUE==="eo"?"Unu pafo po vico":'Un tir par tour')),550,1491,37,'#bdd3bd')
  rafraichir()
 }
 function caseXY(x,y){
  return x>=100&&x<1000&&y>=212&&y<1112?Math.floor((x-100)/90)+10*Math.floor((y-212)/90):-1
 }
 function deplacer(p,d){
- note=placer(g.f[moi],choix,p,d)?'':'Place le navire sur des cases libres'
+ note=placer(g.f[moi],choix,p,d)?'':(LANGUE==="en"?"Put the ship on free squares":LANGUE==="es"?"Coloca el barco en casillas libres":LANGUE==="eo"?"Metu la ŝipon sur liberajn kampojn":'Place le navire sur des cases libres')
 }
 function appui(x,y){
  if(!mode||g.fin)return
@@ -1222,7 +1261,7 @@ function lacher(x,y){
  if(!drag)return
  const i=caseXY(x,y),{offset,d}=drag
  if(i>=0&&i!==drag.i){
-  if(d===1&&i%10<offset)note='Hors du bassin'
+  if(d===1&&i%10<offset)note=(LANGUE==="en"?"Outside the basin":LANGUE==="es"?"Fuera del estanque":LANGUE==="eo"?"Ekster la baseno":'Hors du bassin')
   else deplacer(i-offset*d,d)
  }
  drag=null;dessiner()
@@ -1249,7 +1288,7 @@ function animer(e){
 
 // Optique indépendante de la caméra XR : aucune translation imposée au joueur.
 function longueVue(B,scene,racine,bateaux,mains,cam){
- const tube=new B.TransformNode('Longue-vue',scene),laiton='#e0b766'
+ const tube=new B.TransformNode((LANGUE==="en"?"Spyglass":LANGUE==="es"?"Catalejo":LANGUE==="eo"?"Longvidilo":'Longue-vue'),scene),laiton='#e0b766'
  function mat(c){
   const m=new B.StandardMaterial('émail',scene)
   m.disableLighting=true;m.emissiveColor=B.Color3.FromHexString(c)
@@ -1436,12 +1475,12 @@ async function preparerAR(){
    b.position.set((x+u*(s[0]%10+(v?1:s.length)/2)-550)*.0005,drag&&choix===k?.027:0,(780-y-u*(Math.floor(s[0]/10)+(v?s.length:1)/2))*.0005)
   })
  }
- const menu=MenuCasque({scene,mains:()=>mains,tete:()=>cam,pulse:()=>{},tic:clic,quitter:()=>baseXR.exitXRAsync(),sortie:'Quitter l’AR',panneau:[plan,support],
+ const menu=MenuCasque({scene,mains:()=>mains,tete:()=>cam,pulse:()=>{},tic:clic,quitter:()=>baseXR.exitXRAsync(),sortie:(LANGUE==="en"?"Leave AR":LANGUE==="es"?"Salir de la RA":LANGUE==="eo"?"Eliri el AR":'Quitter l’AR'),panneau:[plan,support],
  theme:{fond:'#133a2b',fond2:'#245740',texte:'#f4ecd8',doux:'#b9c9ba',filet:'#967a49',fort:'#f2c75c',surFort:'#133a2b',police:'Jost',affiche:'"Abril Fatface",serif',rond:14},
  pret:()=>true,enJeu:()=>false,pause:()=>{},ou:p=>B.Vector3.TransformCoordinatesToRef(new B.Vector3(0,.085,.42),racine.getWorldMatrix(),p),
- perte:()=>g.fin?'':'Tu quitteras la partie.',
- menu:()=>({titre:'Bataille navale',fort:{t:'Reprendre',f:()=>{}},infos:'Gâchette pour déplacer ou tirer. Joystick vertical pour la hauteur.',
- liste:[{t:sonore?'Couper le son':'Activer le son',f:()=>$('son').click()},{t:'Recentrer le plateau',f:centrer},['solo','local'].includes(mode)&&{t:'Recommencer',sur:{t:'Recommencer ?',x:'La partie en cours sera perdue.',oui:'Recommencer'},f:()=>commencer(mode)}]})})
+ perte:()=>g.fin?'':(LANGUE==="en"?"You will leave the game.":LANGUE==="es"?"Saldrás de la partida.":LANGUE==="eo"?"Vi forlasos la partion.":'Tu quitteras la partie.'),
+ menu:()=>({titre:(LANGUE==="en"?"Battleship":LANGUE==="es"?"Batalla naval":LANGUE==="eo"?"Ŝipbatalo":'Bataille navale'),fort:{t:(LANGUE==="en"?"Resume":LANGUE==="es"?"Seguir":LANGUE==="eo"?"Daŭrigi":'Reprendre'),f:()=>{}},infos:(LANGUE==="en"?"Trigger to move or fire. Vertical joystick for the height.":LANGUE==="es"?"Gatillo para mover o disparar. Joystick vertical para la altura.":LANGUE==="eo"?"Ellasilo por movi aŭ pafi. Vertikala stirstangeto por la alto.":'Gâchette pour déplacer ou tirer. Joystick vertical pour la hauteur.'),
+ liste:[{t:sonore?(LANGUE==="en"?"Mute":LANGUE==="es"?"Quitar el sonido":LANGUE==="eo"?"Silentigi":'Couper le son'):(LANGUE==="en"?"Turn sound on":LANGUE==="es"?"Activar el sonido":LANGUE==="eo"?"Ŝalti la sonon":'Activer le son'),f:()=>$('son').click()},{t:(LANGUE==="en"?"Recentre the board":LANGUE==="es"?"Recentrar el tablero":LANGUE==="eo"?"Recentrigi la tabulon":'Recentrer le plateau'),f:centrer},['solo','local'].includes(mode)&&{t:(LANGUE==="en"?"Restart":LANGUE==="es"?"Empezar de nuevo":LANGUE==="eo"?"Rekomenci":'Recommencer'),sur:{t:(LANGUE==="en"?"Restart?":LANGUE==="es"?"¿Empezar de nuevo?":LANGUE==="eo"?"Ĉu rekomenci?":'Recommencer ?'),x:(LANGUE==="en"?"The current game will be lost.":LANGUE==="es"?"Se perderá la partida en curso.":LANGUE==="eo"?"La nuna partio perdiĝos.":'La partie en cours sera perdue.'),oui:(LANGUE==="en"?"Restart":LANGUE==="es"?"Empezar de nuevo":LANGUE==="eo"?"Rekomenci":'Recommencer')},f:()=>commencer(mode)}]})})
  let debutAR=true
  function imageAR(){
   if(baseXR.state!==B.WebXRState.IN_XR)return
@@ -1489,9 +1528,9 @@ async function preparerAR(){
    rafraichir()
    await baseXR.enterXRAsync('immersive-ar','local-floor');enCasque=true
    engine.runRenderLoop(()=>scene.render())
-  }catch{note='Entrée en AR impossible';dessiner()}
+  }catch{note=(LANGUE==="en"?"Could not enter AR":LANGUE==="es"?"No se pudo entrar en AR":LANGUE==="eo"?"Ne eblis eniri en AR":'Entrée en AR impossible');dessiner()}
  }
 }
-preparerAR().catch(()=>{$('casque').hidden=false;$('casque').textContent='AR indisponible';$('casque').disabled=true})
+preparerAR().catch(()=>{$('casque').hidden=false;$('casque').textContent=(LANGUE==="en"?"AR not available":LANGUE==="es"?"AR no disponible":LANGUE==="eo"?"AR ne disponebla":'AR indisponible');$('casque').disabled=true})
 
 </script></body></html>

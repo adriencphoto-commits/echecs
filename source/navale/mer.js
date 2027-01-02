@@ -53,10 +53,10 @@ function capitaine(r,a){
  ['','Même pas mouillés !','On prend l’eau, capitaine !','Mon café ! Vous avez coulé mon navire !']
  legende=phrases[r];expiration=secondes()+2.8;prochaineVoix=secondes()+17
  if(sonore&&window.speechSynthesis){
-  const voixFR=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('fr'))
+  const langue=window.LANGUE||'fr',voixFR=speechSynthesis.getVoices().filter(v=>v.lang.startsWith(langue))
   if(!voixFR.length)return
   const u=new SpeechSynthesisUtterance(legende)
-  u.lang='fr-FR';u.voice=voixFR.find(v=>/Thomas|Henri|Paul|Daniel|Jacques/i.test(v.name))||voixFR[0]
+  u.lang={fr:'fr-FR',en:'en-GB',es:'es-ES',eo:'eo'}[langue]||langue;u.voice=voixFR.find(v=>/Thomas|Henri|Paul|Daniel|Jacques/i.test(v.name))||voixFR[0]
   u.pitch=.78;u.rate=1.03;u.volume=.85;speechSynthesis.speak(u)
  }
 }
