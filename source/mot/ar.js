@@ -8,7 +8,7 @@ async function preparerAR(){
  script.crossOrigin='anonymous'
  await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.head.append(script)})
  const B=BABYLON,engine=new B.Engine($('xr'),true,{alpha:true,xrCompatible:true,audioEngine:false})
- const scene=new B.Scene(engine)
+ const scene=new B.Scene(engine);sceneAR=scene
  scene.clearColor=new B.Color4(0,0,0,0)
  new B.FreeCamera('repos',B.Vector3.Zero(),scene)
  const racine=new B.TransformNode('guéridon',scene)

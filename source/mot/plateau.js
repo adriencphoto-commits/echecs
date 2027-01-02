@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),table=$('table'),ctx=table.getContext('2d')
-let g=debut(),mode='',moi=0,pose={},choix=-1,cache=false,note='',attente=false,drag=null,rafraichir=()=>{}
+let g=debut(),mode='',moi=0,pose={},choix=-1,cache=false,note='',attente=false,drag=null,rafraichir=()=>{},feteFaite=false,sceneAR=null
 function actif(){
  return !cache&&!g.fin&&!attente&&(mode==='local'||g.tour%2===moi)&&
  (mode!=='direct'||net.on&&!net.cut)
@@ -111,6 +111,7 @@ function dessiner(){
  }
  if(drag?.bouge&&!immersif)tuile(main[drag.k],drag.x-65,drag.y-130,130,'actif')
  $('rejouer').hidden=!g.fin||!['solo','local'].includes(mode)
+ if(!!g.fin!==feteFaite){feteFaite=!!g.fin;if(!g.fin)Fete.stop();else if(g.points[0]!==g.points[1])Fete.lancer({jeu:'mot',gagne:mode==='local'||+(g.points[1]>g.points[0])===moi,xr:immersif,scene:sceneAR,devant:.8,taille:.3,dossier:'../sons/'})}
  rafraichir()
 }
 function position(x,y){
