@@ -88,187 +88,77 @@ summary{cursor:pointer;color:#f2c75c}
 <section class="modes" id="modes" hidden>
 <button onclick="commencer('solo')"><b>Contre Mado</b><span>Affronte une habituée du café</span></button>
 <button onclick="commencer('local')"><b>Même écran</b><span>Passez-vous le téléphone</span></button>
-<button onclick="salon()"><b>En direct</b><span>À deux en ligne, par lien ou par code</span></button>
+<button onclick="salon()"><b>En direct</b><span>De deux à quatre en ligne, par lien ou par code</span></button>
 <button onclick="commencer('loin')"><b>Chacun son tour</b><span>Envoie la partie après chaque coup</span></button>
 </section>
-<section id="duo" hidden><button onclick="net.create()">Créer une table</button>
+<section id="duo" hidden><div id="identite"></div><div id="connexion"><button onclick="net.create()">Créer une table</button>
 <input id="code" inputmode="numeric" maxlength="6" placeholder="Code à six chiffres" aria-label="Code de la table">
-<button onclick="rejoindre()">Rejoindre</button>
+<button onclick="rejoindre()">Rejoindre</button></div>
+<div id="places" aria-live="polite"></div><div id="demandes"></div><button id="depart" hidden>Lancer la partie</button>
 <button id="invite" hidden>Partager l’invitation</button>
 <button onclick="quitter()">Retour</button></section>
 <p id="etat" role="status">Ouverture du lexique français…</p>
 <button hidden id="retry" onclick="location.reload()">Réessayer</button>
 <details><summary>Comment jouer ?</summary>
 Fais glisser tes lettres ou touche une lettre puis sa case. Pose un mot horizontal ou vertical sur l’étoile, puis raccorde chaque coup au plateau. Tous les mots formés doivent figurer dans le lexique, sans accents. Touche une tuile provisoire pour la reprendre.<br>
-Les cases ×2 et ×3 multiplient la valeur de la lettre à la pose. Chaque mot supplémentaire vaut 5 points de plus. Échanger toutes tes lettres coûte un tour. La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.</details>
+Les cases ×2 et ×3 multiplient la valeur de la lettre à la pose. Chaque mot supplémentaire vaut 5 points de plus. Échanger toutes tes lettres coûte un tour. La partie finit après deux tours sans pose par joueur ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.</details>
 <section class="pied2"><a class="lien" href="../../ludaro/">Ludaro</a><a class="lien" href="credits.html">Crédits</a></section>
 </div>
 <canvas id="xr"></canvas>
 <script>
+const VERSION = '202701020004', PROTO = 2;
 /* ============================================================
-   DEUX JOUEURS : liaison directe entre navigateurs (WebRTC).
-   PeerJS ne sert qu'à se trouver avec un code à 6 chiffres.
-   Les coups passent par un canal sûr et chaque joueur vérifie
-   qu'ils sont légaux ; les gestes passent par un canal rapide.
+   L'IDENTITÉ : un prénom, une couleur, un couvre-chef.
+   Gardés dans le navigateur, communs à tous les jeux du site.
+   Fichier identique dans chaque jeu.
    ============================================================ */
-const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +1 || 1, KEEP = 180000;
-const PREFIX = 'ludaro-mot-v1-', PK = 30;
+const Id = (() => {
+  const CLE = 'ludaro-moi', COUL = [['rouge', '#b3262e'], ['orange', '#d2691e'], ['jaune', '#e0ab2e'], ['vert', '#2f7d4f'], ['bleu', '#1f57b8'], ['violet', '#6d3a8f']], CHEFS = [['beret', 'Béret'], ['casquette', 'Casquette'], ['bonnet', 'Bonnet'], ['melon', 'Melon']];
+  // tout ce qui vient de l'autre appareil est ramené à des valeurs connues
+  const propre = m => ({ nom: String((m && m.nom) || '').normalize('NFC').replace(/[^\p{L}\p{N} '’.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12), c: Math.min(COUL.length - 1, Math.max(0, m && m.c | 0)), h: CHEFS.some(q => q[0] === (m && m.h)) ? m.h : 'beret' });
+  let s = null; try { s = JSON.parse(localStorage.getItem(CLE) || 'null'); } catch (e) { }
+  const moi = propre(s || { c: Math.floor(Math.random() * COUL.length), h: CHEFS[Math.floor(Math.random() * CHEFS.length)][0] });
+  const garder = () => { try { localStorage.setItem(CLE, JSON.stringify(moi)); } catch (e) { } }; if (!s) garder();
+  const hex = q => COUL[(q || moi).c][1], accord = q => CHEFS.find(x => x[0] === q.h)[1].toLowerCase() + ' ' + (q.h === 'casquette' ? { vert: 'verte', bleu: 'bleue', violet: 'violette' }[COUL[q.c][0]] || COUL[q.c][0] : COUL[q.c][0]);
 
-/* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
-const ESSAIS = {
-  MAX: 5, FENETRE: 6e5, PAUSE: 3e5, PLAFOND: 36e5, cle: 'ludaro-essais', mem: null,
-  lire() {
-    let e = this.mem; const now = Date.now(); try { e = JSON.parse(localStorage.getItem(this.cle) || 'null') || e; } catch (x) { } e = e || {};
-    const fin = Math.min(+e.fin || 0, now + this.PLAFOND);
-    return { t: (Array.isArray(e.t) ? e.t : []).filter(x => x <= now && now - x < this.FENETRE), fin, n: now - fin < 864e5 ? Math.min(+e.n || 0, 9) : 0 };
-  },
-  noter(e) { this.mem = e; try { localStorage.setItem(this.cle, JSON.stringify(e)); } catch (x) { } },
-  attente() { return Math.max(0, this.lire().fin - Date.now()); },
-  faux() { // rend le nombre d'essais qui restent
-    const e = this.lire(); e.t.push(Date.now()); const reste = this.MAX - e.t.length;
-    if (reste <= 0) { e.fin = Date.now() + Math.min(this.PLAFOND, this.PAUSE * 2 ** e.n); e.n++; e.t = []; }
-    this.noter(e); return Math.max(0, reste);
-  },
-  bon() { this.noter({ t: [], fin: 0, n: 0 }); },
-  mot() { const m = Math.ceil(this.attente() / 60000); return `Trop de codes faux. Réessaie dans ${m} minute${m > 1 ? 's' : ''}.`; }
-};
-const hasard = n => { const a = crypto.getRandomValues(new Uint32Array(n)); return Array.from(a); };
+  /* le petit formulaire, posé dans la page de chaque jeu ; change() est appelé à chaque retouche */
+  function champs(boite, change) {
+    if (!boite) return; if (!champs.css) { champs.css = document.head.appendChild(document.createElement('style')); champs.css.textContent = '.identite summary{cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline;text-underline-offset:4px}.identite div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.identite input{width:100%;-webkit-user-select:text;user-select:text;letter-spacing:0!important;text-transform:none!important;font-size:18px!important;font-weight:400!important}.identite .c button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55)}.identite .c button[aria-pressed=true]{outline:3px solid currentColor;outline-offset:2px}.identite .h button{flex:1 1 40%;min-height:44px}.identite .h button[aria-pressed=true]{box-shadow:inset 0 0 0 3px currentColor;font-weight:600}'; }
+    const el = (t, o) => Object.assign(document.createElement(t), o), d = el('details', { className: 'identite', open: !moi.nom }), r = el('summary'), n = el('input', { type: 'text', maxLength: 12, placeholder: 'Ton prénom', value: moi.nom, autocomplete: 'off', spellcheck: false }), c = el('div', { className: 'c' }), h = el('div', { className: 'h' }); n.setAttribute('aria-label', 'Ton prénom'); c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Ta couleur'); h.setAttribute('role', 'group'); h.setAttribute('aria-label', 'Ton couvre-chef');
+    const voir = () => { r.textContent = `${moi.nom || 'Toi'}, ${accord(moi)}`; for (const [i, b] of [...c.children].entries()) b.setAttribute('aria-pressed', i === moi.c); for (const [i, b] of [...h.children].entries()) b.setAttribute('aria-pressed', CHEFS[i][0] === moi.h); }, maj = () => { garder(); voir(); change && change(); };
+    COUL.forEach(([l, x], i) => { const b = el('button', { type: 'button' }); b.style.background = x; b.setAttribute('aria-label', l); b.onclick = () => { moi.c = i; maj(); }; c.append(b); }); CHEFS.forEach(([k, l]) => { const b = el('button', { type: 'button', textContent: l }); b.onclick = () => { moi.h = k; maj(); }; h.append(b); });
+    n.oninput = () => { moi.nom = propre({ nom: n.value }).nom; maj(); }; n.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); n.blur(); d.open = false; } }; const l = el('div'); l.append(n); d.append(r, l, c, h); boite.replaceChildren(d); voir();
+  }
 
-class Net {
-  constructor(etat) { // etat() : la partie en cours, pour la retrouver après une coupure
-    this.etat = etat; this.on = false; this.host = false; this.status = ''; this.code = ''; this.cut = 0; this.note = ''; this.jeton = ''; this.old = false; this.garde = null;
-    this.onChange = () => { }; this.onEvent = () => { }; this.onMessage = () => { }; this.reset();
+  /* les couvre-chefs, taillés pour un crâne de 16 cm centré en (0, -0.015, 0.07), visage vers -z */
+  function chapeaux(scene, parent, mk) {
+    const B = BABYLON, M = B.MeshBuilder, n = new B.TransformNode('couvre-chef', scene), tissu = mk('tissu du chapeau', '#b3262e', 0.85), noir = mk('ruban', '#15191d', 0.6), clair = mk('pompon', '#f2ead8', 0.95), G = {}; n.parent = parent;
+    const pose = (g, m, mt, x, y, z) => { m.material = mt; m.parent = g; m.position.set(x, y, z); m.isPickable = false; return m; }, groupe = k => { const g = G[k] = new B.TransformNode(k, scene); g.parent = n; return g; }, calotte = (g, l, h, p, y, mt = tissu) => pose(g, M.CreateSphere('calotte', { diameterX: l, diameterY: h, diameterZ: p, segments: 18, slice: 0.5 }, scene), mt, 0, y, 0.072);
+    { const g = groupe('beret'); pose(g, M.CreateSphere('beret', { diameterX: 0.215, diameterY: 0.115, diameterZ: 0.245, segments: 18 }, scene), tissu, 0.010, 0.084, 0.078).rotation.z = -0.14; pose(g, M.CreateCylinder('queue', { height: 0.024, diameter: 0.008 }, scene), tissu, 0.018, 0.147, 0.078); }
+    { const g = groupe('casquette'); calotte(g, 0.182, 0.215, 0.218, 0.030); const v = pose(g, M.CreateCylinder('visière de casquette', { height: 0.009, diameter: 0.172, tessellation: 32 }, scene), noir, 0, 0.049, -0.022); v.rotation.x = 0.10; pose(g, M.CreateSphere('bouton', { diameter: 0.014, segments: 8 }, scene), noir, 0, 0.138, 0.072); }
+    { const g = groupe('bonnet'); calotte(g, 0.184, 0.235, 0.222, 0.030); const t = pose(g, M.CreateTorus('revers', { diameter: 0.178, thickness: 0.038, tessellation: 28 }, scene), tissu, 0, 0.040, 0.072); t.scaling.set(1, 1.15, 1.18); pose(g, M.CreateSphere('pompon', { diameter: 0.062, segments: 10 }, scene), clair, 0, 0.166, 0.072); }
+    { const g = groupe('melon'); calotte(g, 0.186, 0.265, 0.224, 0.036); const b = pose(g, M.CreateTorus('bord', { diameter: 0.232, thickness: 0.026, tessellation: 32 }, scene), tissu, 0, 0.044, 0.072); b.scaling.set(1, 0.55, 1.14); const r = pose(g, M.CreateCylinder('ruban', { height: 0.026, diameterBottom: 0.188, diameterTop: 0.184, tessellation: 28 }, scene), noir, 0, 0.060, 0.072); r.scaling.z = 1.2; }
+    return { n, tissu, G, mettre(q) { for (const k in G) G[k].setEnabled(k === q.h); tissu.albedoColor = B.Color3.FromHexString(hex(q)).toLinearSpace(); } };
   }
-  reset() { this.seq = 0; this.rseq = -1; this.ready = this.peerReady = false; this.last = 0; this.pose = null; }
 
-  /* ---------- connexion ---------- */
-  lib() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = PEER_LIB; s.integrity = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('lib')); document.head.append(s); }); }
-  set(st) { this.status = st; this.onChange(); }
-  async open(id) {
-    await this.lib();
-    return new Promise((ok, no) => {
-      const p = new Peer(id, window.PEER_OPT || {}), t = setTimeout(() => { p.destroy(); no(new Error('delai')); }, 12000); this.peer = p;
-      p.on('open', () => { clearTimeout(t); ok(p); });
-      p.on('error', e => { clearTimeout(t); no(e); if (this.peer === p && this.fail) this.fail(e); });
-      p.on('disconnected', () => { if (this.peer === p && !p.destroyed) setTimeout(() => { try { if (p.disconnected && !p.destroyed) p.reconnect(); } catch (e) { } }, 800); });
-      p.on('connection', c => this.incoming(c));
-    });
+  /* la plaque au-dessus de la tête : le prénom, dans sa couleur ; elle se tourne vers toi */
+  function plaque(scene, parent, police = 'system-ui, sans-serif', k = 1) {
+    const B = BABYLON, W = 0.30 * k, H = 0.075 * k, t = new B.DynamicTexture('prénom', { width: 512, height: 128 }, scene, true), m = B.MeshBuilder.CreatePlane('prénom', { width: W, height: H, sideOrientation: B.Mesh.DOUBLESIDE }, scene), a = new B.StandardMaterial('prénom', scene), inv = new B.Matrix(), c = new B.Vector3(); t.hasAlpha = true;
+    a.disableLighting = true; a.emissiveTexture = t; a.opacityTexture = t; a.diffuseColor = a.specularColor = a.emissiveColor = B.Color3.Black(); a.backFaceCulling = false; a.fogEnabled = false; a.imageProcessingConfiguration = new B.ImageProcessingConfiguration(); const uv = m.getVerticesData('uv'), pos = m.getVerticesData('position'), nor = m.getVerticesData('normal'); for (let i = 0; i < uv.length / 2; i++) uv[i * 2] = nor[i * 3 + 2] > 0 ? pos[i * 3] / W + 0.5 : 0.5 - pos[i * 3] / W; m.setVerticesData('uv', uv); m.material = a; m.parent = parent; m.isPickable = false; m.setEnabled(false); let vu = '';
+    return { m, ecrire(q) { const cle = q ? q.nom + q.c : ''; if (cle === vu) return; vu = cle; m.nom = q && q.nom; const g = t.getContext(); g.clearRect(0, 0, 512, 128); if (m.nom) { g.font = `600 64px ${police}`; const l = Math.min(500, g.measureText(q.nom).width + 64), x = 256 - l / 2; g.fillStyle = hex(q); g.beginPath(); g.moveTo(x + 52, 12); g.arcTo(x + l, 12, x + l, 116, 52); g.arcTo(x + l, 116, x, 116, 52); g.arcTo(x, 116, x, 12, 52); g.arcTo(x, 12, x + l, 12, 52); g.fill(); g.fillStyle = q.c === 2 ? '#1c1408' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.nom, 256, 68, 440); } t.update(); },
+      placer(on, x, y, z) { on = !!(on && m.nom); m.setEnabled(on); if (!on) return; m.position.set(x, y, z); const cam = scene.activeCamera; if (m.parent) { m.parent.computeWorldMatrix(true).invertToRef(inv); B.Vector3.TransformCoordinatesToRef(cam.globalPosition, inv, c); } else c.copyFrom(cam.globalPosition); m.rotation.y = Math.atan2(c.x - x, c.z - z); } };
   }
-  async create() {
-    this.close(true); this.host = true; this.note = ''; this.jeton = hasard(4).map(x => x.toString(36)).join(''); this.set('ouverture');
-    for (let k = 0; k < 4; k++) {
-      const code = String(hasard(1)[0] % 1e6).padStart(6, '0');
-      try { await this.open(PREFIX + code); this.code = code; this.set('attente'); return; }
-      catch (e) { if (this.peer) this.peer.destroy(); if (e.type !== 'unavailable-id') { this.error(e); return; } }
-    }
-    this.error(new Error('code'));
-  }
-  incoming(c) { // côté hôte
-    const m = c.metadata || {};
-    if (!this.host) return c.close();
-    if (!(m.j && m.j === this.jeton) && (this.on || this.conn)) { c.on('open', () => { c.send({ k: 'complet' }); setTimeout(() => c.close(), 400); }); return; }
-    this.link(c);
-  }
-  async join(code) {
-    if (ESSAIS.attente()) return this.error(new Error('pause')); this.close(true); this.host = false; this.code = code; this.jeton = ''; this.old = false; this.set('recherche');
-    try {
-      const p = await this.open(undefined);
-      this.fail = e => { if (!this.on) this.error(e); };
-      this.link(p.connect(PREFIX + code, { reliable: true, serialization: 'json', metadata: { v: VERSION } }));
-      this.timer = setTimeout(() => { if (!this.on) this.error(new Error('direct')); }, 15000);
-    } catch (e) { this.error(e); }
-  }
-  error(e) {
-    const t = e && e.type, reste = t === 'peer-unavailable' ? ESSAIS.faux() : -1, m = e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? `Aucune table avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? ` Encore ${reste} essai${reste > 1 ? 's' : ''}.` : ''}`
-      : e.message === 'complet' ? 'Cette table est déjà complète.' : e.message === 'direct' ? 'La liaison directe n’aboutit pas. Essayez sur le même Wi-Fi.'
-      : e.message === 'vieux' ? 'Ta version du jeu est plus ancienne que celle de ton ami. Mets-la à jour, tu reviendras à sa table.' : e.message === 'ami' ? 'Ton ami a une version plus ancienne du jeu. Demande-lui de recharger sa page, puis d’ouvrir une nouvelle table.' : 'Service de mise en relation injoignable. Réessaie dans un instant.';
-    const c = this.code; this.close(true); this.old = e.message === 'vieux'; this.oldCode = c; this.err = m; this.set('erreur'); this.err = '';
-  }
-  link(c) {
-    const prev = this.conn; this.conn = c; if (prev && prev !== c) try { prev.close(); } catch (e) { }
-    const mine = () => this.conn === c;
-    c.on('open', () => {
-      if (!mine()) return;
-      // canal rapide, sans renvoi des paquets perdus : seule la dernière position compte
-      const f = this.fast = c.peerConnection.createDataChannel('direct', { negotiated: true, id: 77, ordered: false, maxRetransmits: 0 });
-      f.binaryType = 'arraybuffer'; f.onmessage = e => { if (mine() && this.on && e.data instanceof ArrayBuffer && e.data.byteLength === PK * 4) this.receive(new Float32Array(e.data)); };
-      if (this.host) {
-        const v = +(c.metadata || {}).v || 0;
-        if (v !== VERSION) { // l'ami doit recharger ; la table reste ouverte
-          c.send({ k: 'version', v: VERSION }); setTimeout(() => c.close(), 500); this.conn = this.fast = null;
-          if (v > VERSION) return this.error(new Error('vieux')); this.note = 'Ton ami avait une version plus ancienne du jeu. Il doit recharger sa page, puis revenir avec le même code.'; return this.set(this.on ? this.status : 'attente');
-        }
-        c.send({ k: 'bonjour', v: VERSION, j: this.jeton }); this.settled();
-      } else { clearTimeout(this.hello); this.hello = setTimeout(() => { if (mine() && !this.on) this.error(new Error('ami')); }, 5000); }
-    });
-    c.on('data', m => { if (!mine()) return; this.last = performance.now(); if (m && typeof m === 'object') this.greet(m) || (this.on && (m.k === 'pret' ? (this.peerReady = !!m.v, this.onEvent('pret', this.peerReady)) : m.k !== 'vie' && this.onMessage(m))); });
-    c.on('close', () => { if (mine()) this.on ? this.drop() : (this.conn = null); }); c.on('error', () => { if (mine() && this.on) this.drop(); });
-  }
-  greet(m) { // premiers messages, avant la partie
-    if (m.k === 'bonjour' && !this.host) {
-      clearTimeout(this.hello); if (+m.v !== VERSION) { this.error(new Error(+m.v > VERSION ? 'vieux' : 'ami')); return true; }
-      ESSAIS.bon(); this.jeton = String(m.j || ''); this.settled(); return true;
-    }
-    if (m.k === 'version') { this.error(new Error(+m.v > VERSION ? 'vieux' : 'ami')); return true; }
-    if (m.k === 'complet') { this.error(new Error('complet')); return true; }
-    if (m.k === 'adieu') { this.gone(); return true; }
-    return false;
-  }
-  settled() {
-    const again = this.on; clearTimeout(this.timer); this.reset(); this.fail = null; this.cut = 0; this.note = ''; this.on = true; this.last = this.tick = performance.now();
-    clearInterval(this.beat); this.beat = setInterval(() => this.pulse(), 1000);
-    this.set('connecte'); this.onEvent(again ? 'retour' : 'connecte'); this.save();
-  }
-  /* ---------- coupures : la table est gardée trois minutes ---------- */
-  pulse() {
-    const now = performance.now(), slept = now - this.tick > 3500; this.tick = now;
-    if (this.cut) return this.retry(now);
-    if (slept) this.last = Math.max(this.last, now - 3000); // page réveillée : laisser une chance à la liaison
-    this.tell({ k: 'vie' }); this.save(); if (now - this.last > 6000) this.drop();
-  }
-  drop() {
-    if (!this.on || this.cut) return; const c = this.conn; this.conn = this.fast = null; if (c) try { c.close(); } catch (e) { }
-    this.cut = this.tick = performance.now(); this.next = 0; this.peerReady = false; this.fail = null; this.onEvent('coupe'); this.onChange();
-  }
-  async retry(now) {
-    if (now - this.cut > KEEP) return this.gone(); this.onChange();
-    if (now < this.next || this.busy) return; this.next = now + 4500; this.busy = true;
-    try {
-      let p = this.peer; if (!p || p.destroyed) p = await this.open(this.host ? PREFIX + this.code : undefined);
-      if (this.cut && !this.host) this.link(p.connect(PREFIX + this.code, { reliable: true, serialization: 'json', metadata: { v: VERSION, j: this.jeton } }));
-    } catch (e) { if (this.peer) this.peer.destroy(); } finally { this.busy = false; }
-  }
-  save() { try { sessionStorage.setItem('mot-table', JSON.stringify({ v: VERSION, code: this.code, host: this.host, j: this.jeton, p: this.etat(), t: Date.now() })); } catch (e) { } }
-  forget() { try { sessionStorage.removeItem('mot-table'); } catch (e) { } }
-  restore() { // page rechargée ou fermée par le téléphone en pleine partie
-    let r; try { r = JSON.parse(sessionStorage.getItem('mot-table') || 'null'); } catch (e) { } this.forget();
-    if (!r || r.v !== VERSION || !/^\d{6}$/.test(r.code) || !(Date.now() - r.t < KEEP)) return false;
-    this.host = !!r.host; this.code = r.code; this.jeton = String(r.j); this.reset(); this.on = true; this.status = 'connecte'; this.garde = r.p;
-    this.cut = this.tick = performance.now(); this.next = this.cut + 600; this.beat = setInterval(() => this.pulse(), 1000); this.lib().catch(() => { }); this.onEvent('connecte'); this.onEvent('coupe'); return true;
-  }
-  gone(said) { if (!this.on) return; if (said) this.tell({ k: 'adieu' }); this.close(true); this.set('parti'); this.onEvent('parti'); }
-  close(quiet) {
-    clearInterval(this.beat); clearTimeout(this.timer); clearTimeout(this.hello); this.on = false; this.cut = 0; this.fast = null; this.fail = null; this.forget();
-    const c = this.conn, p = this.peer; this.conn = this.peer = null;
-    setTimeout(() => { if (c) try { c.close(); } catch (e) { } if (p) p.destroy(); }, 250);
-    this.code = ''; if (!quiet) this.set('');
-  }
-  tell(m) { if (this.on && this.conn && this.conn.open) this.conn.send(m); }
 
-  /* ---------- gestes ---------- */
-  setReady(v) { if (v !== this.ready) { this.ready = v; this.tell({ k: 'pret', v }); } }
-  get live() { return this.on && !this.cut && this.ready && this.peerReady; }
-  // tête (7), deux mains (présence + 7), pièce tenue (présence, case, x, y, z)
-  send(h, m, tenue) {
-    const f = this.fast; if (!this.on || !f || f.readyState !== 'open' || f.bufferedAmount > 20000) return; const p = this.buf || (this.buf = new Float32Array(PK)); p.fill(0); p[0] = ++this.seq; if (h) { p[1] = 1; for (let i = 0; i < 7; i++) p[2 + i] = h[i]; }
-    m.forEach((q, i) => { if (!q) return; const o = 9 + i * 8; p[o] = q.length > 3 ? 2 : 1; for (let k = 0; k < q.length; k++) p[o + 1 + k] = q[k]; }); if (tenue) { p[25] = 1; for (let i = 0; i < 4; i++) p[26 + i] = tenue[i]; } try { f.send(p.buffer); } catch (e) { }
+  /* la voix rendue visible : v monte vite, retombe doucement */
+  const lueur = { v: 0, suivre(niveau, dt) { const b = Math.min(1, Math.sqrt(Math.max(0, niveau)) * 2.2); this.v += (b - this.v) * (1 - Math.exp(-dt * (b > this.v ? 28 : 7))); if (this.v < 0.004) this.v = 0; return this.v; }, teindre(m, q) { const c = BABYLON.Color3.FromHexString(hex(q)).toLinearSpace(), k = this.v * 3.2, w = this.v * 0.14; m.emissiveColor.set(c.r * k + w, c.g * k + w, c.b * k + w); } };
+  /* l'ami en casque : couvre-chef et prénom posés sur sa tête, visière qui s'éclaire quand il parle */
+  function habiller(scene, tete, mk, visiere, police) {
+    const ch = chapeaux(scene, tete, mk), pl = plaque(scene, tete.parent, police); let vu = '';
+    return { vivre(q, niveau, dt, plaqueVue = true) { const cle = q.nom + q.c + q.h; if (cle !== vu) { vu = cle; ch.mettre(q); pl.ecrire(q); } lueur.suivre(niveau, dt); lueur.teindre(visiere, q); const p = tete.position; pl.placer(plaqueVue, p.x, p.y + 0.27, p.z + 0.03); } };
   }
-  receive(p) {
-    if (p[0] <= this.rseq) return; for (let i = 0; i < PK; i++) if (!Number.isFinite(p[i])) return; this.rseq = p[0]; this.last = performance.now(); const L = (o, n) => Array.from(p.subarray(o, o + n));
-    this.pose = { h: p[1] ? L(2, 7) : null, m: [0, 1].map(i => p[9 + i * 8] ? L(10 + i * 8, p[9 + i * 8] === 2 ? 7 : 3) : null), t: p[25] ? L(26, 4) : null };
-  }
-}
+  return { moi, propre, hex, accord, champs, chapeaux, plaque, habiller, lueur, COUL, CHEFS, dire: () => ({ k: 'moi', nom: moi.nom, c: moi.c, h: moi.h }), inconnu: () => ({ nom: '', c: 4, h: 'beret' }) };
+})();
+
 /* La voix : micro coupé par défaut, liaison directe négociée par le canal du jeu. */
 class Voice {
   constructor(net) { this.net = net; this.mic = false; this.foe = false; this.hear = true; this.stream = null; this.pc = null; this.audio = null; this.onChange = () => { }; }
@@ -319,6 +209,279 @@ class Voice {
 }
 
 
+/* ============================================================
+   LE SALON : jouer en ligne de deux à quatre, liaison directe
+   entre navigateurs (WebRTC). PeerJS ne sert qu'à se trouver.
+   L'hôte est au centre : il accepte ou refuse chaque arrivée,
+   relie les invités entre eux, peut exclure et fermer la partie.
+   Original : ludaro/commun/salon.js, à reporter dans les copies.
+   Le jeu fournit VERSION et PROTO avant ce fichier, plus Id et Voice.
+   Un siège est un numéro de 0 à 3. L'hôte a le 0.
+   Chaque message reçu porte d, le siège de son auteur. C'est l'hôte
+   qui l'écrit, un invité ne peut donc pas parler à la place d'un autre.
+   ============================================================ */
+const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', GARDE = 180000;
+
+/* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
+const ESSAIS = {
+  MAX: 5, FENETRE: 6e5, PAUSE: 3e5, PLAFOND: 36e5, cle: 'ludaro-essais', mem: null,
+  lire() {
+    let e = this.mem; const now = Date.now(); try { e = JSON.parse(localStorage.getItem(this.cle) || 'null') || e; } catch (x) { } e = e || {};
+    const fin = Math.min(+e.fin || 0, now + this.PLAFOND);
+    return { t: (Array.isArray(e.t) ? e.t : []).filter(x => x <= now && now - x < this.FENETRE), fin, n: now - fin < 864e5 ? Math.min(+e.n || 0, 9) : 0 };
+  },
+  noter(e) { this.mem = e; try { localStorage.setItem(this.cle, JSON.stringify(e)); } catch (x) { } },
+  attente() { return Math.max(0, this.lire().fin - Date.now()); },
+  faux() { // rend le nombre d'essais qui restent
+    const e = this.lire(); e.t.push(Date.now()); const reste = this.MAX - e.t.length;
+    if (reste <= 0) { e.fin = Date.now() + Math.min(this.PLAFOND, this.PAUSE * 2 ** e.n); e.n++; e.t = []; }
+    this.noter(e); return Math.max(0, reste);
+  },
+  bon() { this.noter({ t: [], fin: 0, n: 0 }); },
+  mot() { const m = Math.ceil(this.attente() / 60000); return `Trop de codes faux. Réessaie dans ${m} minute${m > 1 ? 's' : ''}.`; }
+};
+const JETON = /^[a-z0-9]{16,60}$/, tirage = n => Array.from(crypto.getRandomValues(new Uint32Array(n))), secret = () => tirage(5).map(x => x.toString(36).padStart(7, '0')).join('');
+/* ============================================================
+   RELAIS DE SECOURS : quand la liaison directe échoue, les messages passent
+   par un serveur MQTT public, chiffrés de bout en bout. Il n'est ouvert que dans ce cas.
+   L'objet imite une liaison PeerJS, donc le reste du code ne change pas.
+   ============================================================ */
+const RELAIS = window.RELAIS_TEST || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+class Relais {
+  constructor(jeton, hote, metadata, pret) { this.relais = true; this.open = false; this.metadata = metadata; this.hote = hote; this.pret = pret; this.f = {}; this.L = []; this.n = 0; this.vus = new Map(); this.file = this.lus = this.cles(jeton).then(() => { if (!this.mort) this.L = RELAIS.map(u => this.joindre(u)); }).catch(() => this.close(true)); this.t = setInterval(() => { for (const s of this.L) if (s.abonne) this.choisi ? s === this.choisi ? !this.open && this.pub(s, 0, hote ? 'oui' : 'choix') : 0 : hote && this.pub(s, 0, 'salut'); }, 400); this.vie = setInterval(() => { for (const s of this.L) if (s.abonne && s.w.readyState === 1) s.w.send(new Uint8Array([0xC0, 0])); }, 20000); }
+  on(n, f) { (this.f[n] = this.f[n] || []).push(f); } dire(n, x) { for (const f of this.f[n] || []) f(x); }
+  static champ(t) { const b = typeof t === 'string' ? new TextEncoder().encode(t) : t; return [b.length >> 8, b.length & 255, ...b]; }
+  static paquet(tete, corps) { const n = [tete]; let l = corps.length; do { let o = l % 128; l = Math.floor(l / 128); if (l) o |= 128; n.push(o); } while (l); const p = new Uint8Array(n.length + corps.length); p.set(n); p.set(corps, n.length); return p; }
+  joindre(u) {
+    const s = { u, tampon: new Uint8Array(0), abonne: false }, R = Relais; let w; try { w = s.w = new WebSocket(u, 'mqtt'); } catch (e) { return { w: {}, abonne: false }; } w.binaryType = 'arraybuffer';
+    w.onopen = () => w.send(R.paquet(0x10, [...R.champ('MQTT'), 4, 2, 0, 45, ...R.champ('ludaro' + tirage(2).map(x => x.toString(36)).join(''))]));
+    w.onmessage = e => { const b = new Uint8Array(e.data), t = new Uint8Array(s.tampon.length + b.length); t.set(s.tampon); t.set(b, s.tampon.length); s.tampon = t; this.lire(s); }; w.onclose = () => { s.abonne = false; if (s === this.choisi && this.open) this.close(true); }; return s;
+  }
+  lire(s) {
+    for (;;) { const b = s.tampon; if (b.length < 2) return; let l = 0, m = 1, i = 1, o; do { if (i >= b.length) return; if (i > 4) return s.w.close(); o = b[i++]; l += (o & 127) * m; m *= 128; } while (o & 128); if (l > 65536) return s.w.close(); if (b.length < i + l) return; const type = b[0] >> 4, c = b.slice(i, i + l); s.tampon = b.slice(i + l);
+      if (type === 2) { if (c[1] === 0) s.w.send(Relais.paquet(0x82, [0, 1, ...Relais.champ(this.la), 0])); else s.w.close(); } else if (type === 9) s.abonne = true; else if (type === 3) { const n = c[0] << 8 | c[1], q = (b[0] >> 1 & 3) ? 2 : 0; this.recu(s, c.slice(2 + n + q)); } }
+  }
+  /* Rien ne passe en clair : du jeton, connu des deux appareils seulement, on tire l'adresse et la clé (AES-GCM).
+     Chaque message porte son sens, son époque et son numéro, donc un message copié ou renvoyé est jeté. */
+  async cles(jeton) {
+    const brut = await crypto.subtle.importKey('raw', new TextEncoder().encode(jeton), 'HKDF', false, ['deriveBits', 'deriveKey']), o = info => ({ name: 'HKDF', hash: 'SHA-256', salt: new Uint8Array(32), info: new TextEncoder().encode(info) });
+    const lieu = Array.from(new Uint8Array(await crypto.subtle.deriveBits(o('ludaro lieu'), brut, 128)), x => x.toString(16).padStart(2, '0')).join(''), c = sens => crypto.subtle.deriveKey(o('ludaro ' + sens), brut, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    const [h, i] = await Promise.all([c('hote'), c('invite')]); this.kIci = this.hote ? h : i; this.kLa = this.hote ? i : h; this.ici = `ludaro/${lieu}/${this.hote ? 'h' : 'c'}`; this.la = `ludaro/${lieu}/${this.hote ? 'c' : 'h'}`; this.epoque = crypto.getRandomValues(new Uint8Array(8));
+  }
+  /* un message : époque (8) et numéro (4), qui font le vecteur, puis le texte chiffré. Dedans, premier octet : 0 poignée de main, 1 texte, 2 mesures, 3 fin */
+  pub(s, genre, x) {
+    if (!s || !s.w || s.w.readyState !== 1) return; const b = typeof x === 'string' ? new TextEncoder().encode(x) : new Uint8Array(x), clair = new Uint8Array(b.length + 1); clair[0] = genre; clair.set(b, 1); const iv = new Uint8Array(12); iv.set(this.epoque); new DataView(iv.buffer).setUint32(8, ++this.n);
+    this.file = this.file.then(async () => { const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.kIci, clair)), t = Relais.champ(this.ici), p = new Uint8Array(t.length + 12 + c.length); p.set(t); p.set(iv, t.length); p.set(c, t.length + 12); if (s.w.readyState === 1) s.w.send(Relais.paquet(0x30, p)); }).catch(() => { });
+  }
+  recu(s, d) { if (d.length > 28 && !this.mort) this.lus = this.lus.then(() => this.ouvrirLettre(s, d)).catch(() => { }); }
+  async ouvrirLettre(s, d) {
+    const iv = d.slice(0, 12), e = s.u + Array.from(iv.slice(0, 8)), n = new DataView(iv.buffer).getUint32(8); let c; try { c = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, this.kLa, d.slice(12))); } catch (x) { return; }
+    if (n <= (this.vus.get(e) || 0) || this.amiE && this.amiE !== e && s === this.choisi && this.open) return; this.vus.set(e, n); this.lettre(s, c); if (this.open && !this.amiE && s === this.choisi) this.amiE = e;
+  }
+  lettre(s, d) {
+    const g = d[0], x = d.slice(1); if (g === 0) { const m = new TextDecoder().decode(x); if (!this.hote && m === 'salut' && !this.choisi) { this.choisi = s; this.pub(s, 0, 'choix'); } else if (this.hote && m === 'choix') { if (!this.choisi) this.choisi = s; if (s === this.choisi) { this.pub(s, 0, 'oui'); this.ouvrir(); } } else if (!this.hote && m === 'oui' && s === this.choisi) this.ouvrir(); return; }
+    if (!this.open || s !== this.choisi) return; if (g === 1) { let m; try { m = JSON.parse(new TextDecoder().decode(x)); } catch (e) { return; } this.dire('data', m); } else if (g === 2 && this.mesure) this.mesure(x.buffer); else if (g === 3) this.close(true);
+  }
+  ouvrir() { if (this.open || this.mort) return; this.open = true; for (const s of this.L) if (s !== this.choisi && s.w.close) s.w.close(); this.pret(this); }
+  send(m) { this.pub(this.choisi, 1, JSON.stringify(m)); }
+  mesurer(buf) { const n = performance.now(); if (n - (this.tm || 0) < 95) return; this.tm = n; this.pub(this.choisi, 2, buf); }
+  close(muet) { if (this.mort) return; this.mort = true; if (!muet && this.open) this.pub(this.choisi, 3, ''); const o = this.open; this.open = false; clearInterval(this.t); clearInterval(this.vie); setTimeout(() => { for (const s of this.L) if (s.w.close) s.w.close(); }, 200); if (o) this.dire('close'); }
+}
+
+
+class Net {
+  constructor(prefixe, cle, max = 4) { // prefixe : le jeu ; cle : où garder la partie si la page se recharge
+    this.prefixe = prefixe; this.cle = cle; this.max = max; this.lat = 0.03; this.change = () => { }; this.dit = () => { }; this.sauve = () => null; this.occupe = () => false; this.vider(); this.err = this.status = this.code = ''; this.voix = new Voix(this);
+  }
+  vider() { this.on = this.host = this.ferme = this.parRelais = false; this.jeton = ''; this.moi = 0; this.cut = 0; this.seq = 0; this.conn = this.f = null; this.places = new Map(); this.demandes = []; this.vu = -1; }
+
+  /* ---------- qui est là : une place = { s, q identité, la reliée, pret, relais, geste, gesteT, seq } ; chez l'hôte, aussi j jeton, c liaison, f canal rapide, last, coupe ---------- */
+  autres() { return [...this.places.values()].filter(p => p.s !== this.moi).sort((a, b) => a.s - b.s); }
+  get n() { return this.autres().length + 1; }
+  place(s) { return this.places.get(s); }
+  nomDe(s) { const p = this.places.get(s); return s === this.moi ? 'Toi' : p && p.q.nom || (this.autres().length > 1 ? `Joueur ${s + 1}` : 'Ton ami'); }
+  get vis() { return this.places.get(this.vu) || this.autres()[0]; } // celui que le jeu montre en ce moment
+  get autre() { const p = this.vis; return p ? p.q : Id.inconnu(); }
+  get geste() { const p = this.vis; return p ? p.geste : null; }
+  get frais() { const p = this.vis; return !!(this.on && !this.cut && p && p.geste && performance.now() - p.gesteT < 1500); }
+  get tousPrets() { const L = this.autres(); return L.length > 0 && L.every(p => p.la && p.pret); }
+  retardataires() { return this.autres().filter(p => !p.la || !p.pret); }
+
+  presenter() { if (!this.on) return; const q = Id.propre(Id.dire()), p = this.places.get(this.moi); if (p) p.q = q; if (this.host) this.publier(); else this.versHote({ k: 'moi', ...q }); }
+  lib() { return window.Peer ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = PEER_LIB; s.integrity = 'sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu'; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('lib')); document.head.append(s); }); }
+  set(st) { this.status = st; this.change(); }
+  options() { return { ...(window.PEER_OPT || {}) }; }
+  async open(id) {
+    await this.lib(); return new Promise((ok, no) => {
+      const p = new Peer(id, this.options()), t = setTimeout(() => { p.destroy(); no(new Error('delai')); }, 12000); this.peer = p;
+      p.on('open', () => { clearTimeout(t); ok(p); }); p.on('error', e => { clearTimeout(t); no(e); if (this.peer === p && this.fail) this.fail(e); });
+      p.on('disconnected', () => { if (this.peer === p && !p.destroyed) setTimeout(() => { try { if (p.disconnected && !p.destroyed) p.reconnect(); } catch (e) { } }, 800); });
+      p.on('connection', c => this.arrive(c));
+    });
+  }
+
+  /* ============ côté hôte ============ */
+  async create() {
+    this.close(true); this.host = true; this.places.set(0, { s: 0, q: Id.propre(Id.dire()), la: true }); this.set('ouverture');
+    for (let k = 0; k < 4; k++) { const code = String(tirage(1)[0] % 1e6).padStart(6, '0'); try { await this.open(this.prefixe + code); this.code = code; clearInterval(this.beat); this.beat = setInterval(() => this.pulse(), 1000); this.tick = performance.now(); this.set('attente'); return; } catch (e) { if (this.peer) this.peer.destroy(); if (e.type !== 'unavailable-id') return this.error(e); } } this.error(new Error('code'));
+  }
+  // une liaison arrive : on ne lui dit rien, et rien ne s'affiche, tant qu'elle ne s'est pas présentée
+  arrive(c) {
+    if (!this.host) return c.close(); const m = c.metadata || {}; this.entrants = (this.entrants || []).filter(x => performance.now() - x < 10000); if (this.entrants.length > 12) return c.close(); this.entrants.push(performance.now());
+    this.ecouter(c); if (JETON.test(m.r || '')) setTimeout(() => { if (this.host && !c.open && this.peer) this.ecouter(new Relais(m.r, true, m, q => q.dire('open'))); }, m.f ? 300 : 2500);
+  }
+  ecouter(c) {
+    let qui = null, n = 0, t0 = performance.now(); const x = { c, id: secret(), f: null }, fini = setTimeout(() => { if (!qui) this.congedier(c); }, 40000);
+    c.on('open', () => this.rapide(c, x, p => { if (qui && qui.c === c) this.gesteDe(qui, p); }));
+    c.on('data', m => {
+      if (!this.host || !m || typeof m !== 'object') return; const now = performance.now(); if (now - t0 > 1000) { t0 = now; n = 0; } if (++n > 150) return c.close(); // personne ne parle autant
+      if (qui) { if (qui.c === c) this.message(qui, m); return; }
+      if (m.k !== 'salut' || x.vu) return; x.vu = true; clearTimeout(fini); if (+m.p !== PROTO) return this.congedier(c, 'version');
+      const p = JETON.test(m.j || '') && [...this.places.values()].find(q => q.j === m.j), asseoir = p2 => { qui = p2; this.asseoir(p2, x); };
+      if (p) return asseoir(p); if (m.j) return this.congedier(c, 'exclu'); const non = this.refus(); if (non) return this.congedier(c, non);
+      x.q = Id.propre(m); x.oui = () => { const s = [1, 2, 3].find(i => i < this.max && !this.places.has(i)); if (!s) return this.congedier(c, 'complet'); const p2 = { s, q: x.q, j: secret() }; this.places.set(s, p2); asseoir(p2); }; this.demandes.push(x); c.send({ k: 'patiente' }); this.dit({ k: '_demande' }); this.change();
+    });
+    c.on('close', () => { clearTimeout(fini); if (qui) { if (qui.c === c) this.couper(qui); } else this.oublierDemande(x); });
+    c.on('error', () => { if (qui && qui.c === c) this.couper(qui); });
+  }
+  refus() { return this.occupe() ? 'encours' : this.places.size + this.demandes.length >= this.max ? 'complet' : this.ferme ? 'ferme' : ''; }
+  congedier(c, k) { try { if (k && c.open) c.send({ k }); } catch (e) { } setTimeout(() => { try { c.close(); } catch (e) { } }, k ? 500 : 0); }
+  oublierDemande(x) { const i = this.demandes.indexOf(x); if (i < 0) return; this.demandes.splice(i, 1); this.dit({ k: '_demande' }); this.change(); }
+  accepter(x) { if (!this.demandes.includes(x)) return; this.oublierDemande(x); if (this.occupe()) this.congedier(x.c, 'encours'); else if (x.c.open) x.oui(); this.change(); }
+  refuser(x) { if (!this.demandes.includes(x)) return; this.oublierDemande(x); this.congedier(x.c, 'refus'); }
+  exclure(s) { const p = this.places.get(s); if (!this.host || !p || !s) return; this.congedier(p.c || { close() { } }, 'exclu'); this.sortir(p); }
+  verrouiller(v) { this.ferme = !!v; this.change(); }
+  asseoir(p, x) { // il s'assoit, ou il revient après une coupure
+    const av = p.c, encore = p.deja; p.c = x.c; p.f = x.f; p.la = p.deja = true; p.pret = false; p.coupe = 0; p.seq = -1; p.geste = null; p.relais = !!x.c.relais; p.last = performance.now(); if (av && av !== x.c) try { av.close(); } catch (e) { }
+    p.c.send({ k: 'bonjour', v: VERSION, p: PROTO, s: p.s, j: p.j }); const premier = !this.on; this.on = true; this.err = ''; this.publier(); if (premier) this.set('connecte'); this.voix.maj(); this.dit(premier && !encore ? { k: '_connecte', d: p.s } : { k: encore ? '_retour' : '_arrive', d: p.s }); this.change();
+  }
+  message(p, m) {
+    p.last = performance.now(); const k = m.k; if (typeof k !== 'string' || k[0] === '_' || ['places', 'bonjour', 'fini', 'exclu'].includes(k)) return;
+    if (k === 'vie') { if (Number.isFinite(m.t)) this.a(p, { k: 'echo', t: m.t }); return; } if (k === 'echo') return this.delai(m); if (k === 'adieu') return this.sortir(p); if (k === 'moi') { p.q = Id.propre(m); return this.publier(); }
+    if (k === 'pret') { p.pret = !!m.v; p.info = m.i; this.publier(); return this.dit({ k: 'pret', v: p.pret, d: p.s }); }
+    m.d = p.s; if (k === 'rtc') { if (m.a === 0) this.voix.signal(m); else { const q = this.places.get(m.a); if (q && q !== p) this.a(q, m); } return; }
+    for (const q of this.autres()) if (q !== p) this.a(q, m); if (k === 'mic') this.voix.signal(m); else this.dit(m);
+  }
+  publier() { if (!this.host) return; const L = [...this.places.values()].map(p => ({ s: p.s, nom: p.q.nom, c: p.q.c, h: p.q.h, la: !!p.la, pret: p.s ? !!p.pret : !!this.ici, r: !!p.relais })); for (const p of this.autres()) this.a(p, { k: 'places', L }); this.dit({ k: '_identite' }); this.change(); }
+  a(p, m) { if (p.c && p.c.open && p.la) try { p.c.send(m); } catch (e) { } }
+  couper(p) { if (!p.la) return; const c = p.c; p.c = p.f = p.geste = null; p.la = p.pret = false; p.coupe = performance.now(); if (c) try { c.close(); } catch (e) { } this.voix.maj(); this.publier(); this.dit({ k: '_coupe', d: p.s }); }
+  sortir(p) { // il ne reviendra pas
+    if (!this.places.delete(p.s)) return; const c = p.c, q = p.q; p.c = null; p.la = false; if (c) setTimeout(() => { try { c.close(); } catch (e) { } }, 600); this.voix.maj(); this.publier(); if (!this.autres().length) { this.on = false; this.dit({ k: '_parti' }); this.oublier(); return this.set('attente'); } this.dit({ k: '_sorti', d: p.s, nom: q.nom || `Joueur ${p.s + 1}` }); this.change();
+  }
+
+  /* ============ côté invité ============ */
+  async join(code) {
+    if (ESSAIS.attente()) return this.error(new Error('pause'));
+    this.close(true); this.code = code; this.set('recherche');
+    try { const p = await this.open(undefined); this.fail = e => { if (this.on || e.type === 'webrtc' && (this.replier() || this.r)) return; this.error(e); }; this.appeler(p); this.timer = setTimeout(async () => { if (this.on || this.status !== 'recherche') return; const c = this.conn, d = await this.diagnostic(c); if (!this.on && this.conn === c) { this.error(new Error('direct')); this.detail = d; this.change(); } }, 24000); } catch (e) { this.error(e); }
+  }
+  appeler(p) { const r = secret(), ff = /Firefox/.test(navigator.userAgent); this.jr = r; this.link(p.connect(this.prefixe + this.code, { reliable: true, serialization: 'json', metadata: { p: PROTO, r, f: ff ? 1 : 0 } })); clearTimeout(this.tr); this.tr = setTimeout(() => this.replier(), ff ? 1500 : 5000); }
+  replier() { clearTimeout(this.tr); if (this.on && !this.cut || !this.jr || this.conn && this.conn.open) return false; const r = this.jr; this.jr = ''; if (this.r) this.r.close(); this.r = new Relais(r, false, {}, q => { if (this.r !== q || this.conn && this.conn.open) return q.close(); this.link(q); q.dire('open'); }); this.change(); return true; }
+  async diagnostic(c) { // types d'adresses trouvés de chaque côté, sans jamais montrer les adresses
+    const p = c && c.peerConnection; if (!p) return 'aucune liaison'; const v = { 'local-candidate': new Set(), 'remote-candidate': new Set() };
+    try { (await p.getStats()).forEach(s => { if (v[s.type]) v[s.type].add(s.candidateType || '?'); }); } catch (e) { } const m = s => [...s].join(' ') || 'rien';
+    return `${p.iceConnectionState} · ici ${m(v['local-candidate'])} · en face ${m(v['remote-candidate'])}`;
+  }
+  link(c) {
+    const av = this.conn; this.conn = c; if (av && av !== c) try { av.close(); } catch (e) { } const mien = () => this.conn === c;
+    c.on('open', () => { if (!mien()) return; clearTimeout(this.timer); clearTimeout(this.tr); this.fail = null; this.rapide(c, this, p => { if (mien()) this.gesteRecu(p); }); this.last = performance.now(); c.send({ k: 'salut', p: PROTO, ...(this.jeton ? { j: this.jeton } : Id.propre(Id.dire())) }); });
+    c.on('data', m => { if (mien() && m && typeof m === 'object') this.recevoir(c, m); });
+    c.on('close', () => { if (!mien()) return; if (this.on) return this.drop(); this.conn = null; if (this.status === 'accord') this.error(new Error('perdu')); });
+    c.on('error', () => { if (!mien()) return; if (this.on) return this.drop(); if (this.status === 'recherche') { if (this.replier() || this.r) return; this.error(new Error('direct')); } }); // Firefox et le casque ne lisent pas toujours l'adresse masquée l'un de l'autre
+  }
+  recevoir(c, m) {
+    this.last = performance.now(); const k = m.k; if (typeof k !== 'string' || k[0] === '_') return;
+    if (['version', 'complet', 'encours', 'ferme', 'refus'].includes(k)) return this.on ? this.fini() : this.error(new Error(k)); if (k === 'exclu') { const on = this.on; this.close(true); this.err = 'L’hôte a mis fin à ta participation.'; this.set('erreur'); if (on) this.dit({ k: '_parti' }); return; }
+    if (k === 'patiente') { ESSAIS.bon(); clearInterval(this.beat); return this.set('accord'); } if (k === 'fini') return this.fini();
+    if (k === 'bonjour') { if (+m.p !== PROTO || !JETON.test(m.j || '') || ![1, 2, 3].includes(m.s)) return this.error(new Error('version')); ESSAIS.bon(); return this.installe(m); }
+    if (!this.on) return; if (k === 'vie') { if (Number.isFinite(m.t)) this.versHote({ k: 'echo', t: m.t }); return; } if (k === 'echo') return this.delai(m); if (k === 'places') return this.placer(m.L);
+    if (![0, 1, 2, 3].includes(m.d)) m.d = 0; if (k === 'mic' || k === 'rtc') this.voix.signal(m); else this.dit(m);
+  }
+  installe(m) { const encore = this.on; this.moi = m.s; this.jeton = m.j; this.parRelais = !!this.conn.relais; this.cut = 0; this.err = ''; this.on = true; this.last = this.tick = performance.now(); if (!this.places.has(m.s)) this.places.set(m.s, { s: m.s, q: Id.propre(Id.dire()), la: true }); if (!this.places.has(0)) this.places.set(0, { s: 0, q: Id.inconnu(), la: true }); clearInterval(this.beat); this.beat = setInterval(() => this.pulse(), 1000); this.set('connecte'); this.presenter(); this.voix.maj(); this.dit({ k: encore ? '_retour' : '_connecte', d: 0 }); }
+  placer(L) {
+    if (!Array.isArray(L) || L.length > 4) return; const vus = new Set(), av = this.places; for (const l of L) { const s = l && l.s; if (![0, 1, 2, 3].includes(s)) continue; vus.add(s); const p = av.get(s) || { s, seq: -1 }, neuf = !av.has(s), la = p.la; p.q = Id.propre(l); p.la = !!l.la; p.pret = !!l.pret; p.relais = !!l.r; if (!p.la) { p.geste = null; p.seq = -1; } av.set(s, p); if (s !== this.moi && s && neuf) this.dit({ k: '_arrive', d: s }); else if (s !== this.moi && s && la !== undefined && la !== p.la) this.dit({ k: p.la ? '_revenu' : '_coupe', d: s }); }
+    for (const [s, p] of [...av]) if (!vus.has(s) && s !== this.moi) { av.delete(s); this.dit({ k: '_sorti', d: s, nom: p.q.nom || `Joueur ${s + 1}` }); } this.voix.maj(); this.dit({ k: '_identite' }); this.change();
+  }
+  versHote(m) { if (this.conn && this.conn.open) try { this.conn.send(m); } catch (e) { } }
+
+  error(e) {
+    const m = { complet: 'Cette partie est déjà complète.', encours: 'La partie a déjà commencé. Demande à l’hôte de te faire entrer à la fin de la manche.', ferme: 'L’hôte a fermé sa partie aux nouveaux joueurs.', refus: 'L’hôte n’a pas accepté ta demande.', perdu: 'L’hôte n’a pas répondu.', direct: 'Les deux appareils se trouvent mais n’arrivent pas à se parler. Coupe le VPN, évite un Wi-Fi invité, ou connecte le casque au partage de connexion du téléphone.', version: 'Vos deux pages n’ont pas la même version du jeu. Rechargez-les toutes les deux, puis recommencez.' }[e && e.message];
+    const reste = e && e.type === 'peer-unavailable' ? ESSAIS.faux() : -1;
+    this.close(true); this.raison = String(e && (e.type || e.message) || '?'); this.detail = ''; this.err = e && e.message === 'pause' || reste === 0 ? ESSAIS.mot() : reste > 0 ? `Aucune partie avec ce code. Vérifie les chiffres, et que ton ami a bien sa page ouverte.${reste < 3 ? ` Encore ${reste} essai${reste > 1 ? 's' : ''}.` : ''}` : m || 'Service de mise en relation injoignable. Réessaie dans un instant.'; this.set('erreur');
+  }
+
+  /* ============ les deux côtés ============ */
+  delai(m) { const l = (performance.now() - m.t) / 2000; if (l >= 0 && l < 2) this.lat += (l - this.lat) * (l < this.lat ? 0.6 : 0.2); }
+  preparer(v, info) { this.ici = !!v; if (!this.on) return; if (this.host) { this.publier(); for (const p of this.autres()) this.a(p, { k: 'pret', v: !!v, d: 0 }); } else this.versHote({ k: 'pret', v: !!v, i: info }); }
+  tell(m) { if (!this.on) return; if (this.host) { m = { ...m, d: 0 }; for (const p of this.autres()) this.a(p, m); } else this.versHote(m); }
+  telA(s, m) { if (!this.on) return; if (!this.host) return this.versHote({ ...m, a: s }); const p = this.places.get(s); if (p) this.a(p, { ...m, a: s, d: 0 }); }
+  /* coupures : la place est gardée trois minutes */
+  pulse() {
+    const now = performance.now(), dormi = now - this.tick > 3500; this.tick = now;
+    if (this.host) { for (const p of this.autres()) { if (!p.la) { if (now - p.coupe > GARDE) this.sortir(p); continue; } if (dormi) p.last = Math.max(p.last, now - 3000); this.a(p, { k: 'vie', t: now }); if (now - p.last > 6000) this.couper(p); } if (this.on) this.garder(); if ((!this.peer || this.peer.destroyed) && !this.busy && now > (this.next || 0)) { this.busy = true; this.next = now + 5000; this.open(this.prefixe + this.code).catch(() => { if (this.peer) this.peer.destroy(); }).finally(() => { this.busy = false; }); } return; }
+    if (this.cut) return this.retry(now); if (!this.on) return; if (dormi) this.last = Math.max(this.last, now - 3000); this.versHote({ k: 'vie', t: now }); this.garder(); if (now - this.last > 6000) this.drop();
+  }
+  drop() { if (!this.on || this.cut) return; const c = this.conn; this.conn = this.f = null; if (c) try { c.close(); } catch (e) { } this.cut = this.tick = performance.now(); this.next = 0; this.fail = null; for (const p of this.autres()) p.geste = null; this.voix.couper(); this.dit({ k: '_coupe', d: 0 }); this.change(); }
+  async retry(now) {
+    if (now - this.cut > GARDE) return this.fini(); if (now < this.next || this.busy) return; this.next = now + 9000; this.busy = true;
+    try { let p = this.peer; if (!p || p.destroyed) p = await this.open(undefined); if (this.cut) this.appeler(p); } catch (e) { if (this.peer) this.peer.destroy(); } finally { this.busy = false; }
+  }
+  garder() { try { sessionStorage.setItem(this.cle, JSON.stringify({ v: VERSION, code: this.code, host: this.host, j: this.jeton, moi: this.moi, L: [...this.places.values()].map(p => ({ s: p.s, j: this.host ? p.j : undefined, ...p.q })), ferme: this.ferme, t: Date.now(), p: this.sauve() })); } catch (e) { } }
+  oublier() { try { sessionStorage.removeItem(this.cle); } catch (e) { } }
+  restore() { // page rechargée en pleine partie : rend ce qui était gardé, ou rien
+    let r; try { r = JSON.parse(sessionStorage.getItem(this.cle) || 'null'); } catch (e) { } this.oublier(); if (!r || r.v !== VERSION || !/^\d{6}$/.test(r.code) || !(Date.now() - r.t < GARDE) || !Array.isArray(r.L)) return null; const now = performance.now();
+    this.host = !!r.host; this.code = r.code; this.jeton = String(r.j || ''); this.moi = r.moi | 0; this.ferme = !!r.ferme; for (const l of r.L.slice(0, 4)) this.places.set(l.s, { s: l.s, q: Id.propre(l), j: l.j, la: l.s === this.moi, deja: true, coupe: now, seq: -1 }); this.on = true; this.status = 'connecte'; this.tick = now; if (!this.host) { this.cut = now; this.next = now + 600; } this.beat = setInterval(() => this.pulse(), 1000); return r;
+  }
+  fini(dire) { if (!this.on) return; if (dire) this.host ? this.tell({ k: 'fini' }) : this.versHote({ k: 'adieu' }); this.close(true); this.set('parti'); this.dit({ k: '_parti' }); }
+  close(muet) {
+    clearInterval(this.beat); clearTimeout(this.tr); clearTimeout(this.timer); this.jr = ''; const L = [this.conn, this.r, ...this.demandes.map(x => x.c), ...this.autres().map(p => p.c)], p = this.peer; this.peer = this.r = null; this.fail = null; this.voix.quit(); this.vider(); this.ici = false; this.err = ''; this.code = ''; this.oublier();
+    setTimeout(() => { for (const c of L) if (c) try { c.close(); } catch (e) { } if (p) p.destroy(); }, 300); if (!muet) this.set('');
+  }
+
+  /* gestes : seule la dernière position compte, un paquet perdu n'est pas renvoyé. [siège, numéro, valeurs…] */
+  rapide(c, x, f) { const bon = d => { if (!(d instanceof ArrayBuffer) || d.byteLength < 12 || d.byteLength > 400 || d.byteLength % 4) return; const p = new Float32Array(d); if (p.every(Number.isFinite)) f(p); }; if (c.relais) { x.f = { readyState: 'open', bufferedAmount: 0, send: b => c.mesurer(b) }; c.mesure = bon; return; } const q = x.f = c.peerConnection.createDataChannel('direct', { negotiated: true, id: 77, ordered: false, maxRetransmits: 0 }); q.binaryType = 'arraybuffer'; q.onmessage = e => bon(e.data); }
+  pousser(f, p) { if (f && f.readyState === 'open' && f.bufferedAmount < 20000) try { f.send(p.buffer); } catch (e) { } }
+  gesteDe(p, L) { p.last = performance.now(); if (L[1] <= p.seq) return; this.poserGeste(p, L); const m = L.slice(); m[0] = p.s; for (const q of this.autres()) if (q !== p && q.la) this.pousser(q.f, m); }
+  gesteRecu(L) { this.last = performance.now(); const p = this.places.get(L[0]); if (p && p.s !== this.moi && L[1] > (p.seq === undefined ? -1 : p.seq)) this.poserGeste(p, L); }
+  poserGeste(p, L) { p.seq = L[1]; p.geste = L.slice(1); p.gesteT = performance.now(); }
+  montrer(L) { if (!this.on) return; const p = new Float32Array(L.length + 2); p[0] = this.moi; p[1] = ++this.seq; p.set(L, 2); if (this.host) { for (const q of this.autres()) if (q.la) this.pousser(q.f, p); } else this.pousser(this.f, p); }
+
+  /* ---------- à l'écran : la liste du salon, et les demandes d'entrée ---------- */
+  afficher(boite, voir) {
+    if (!Net.css) { Net.css = document.head.appendChild(document.createElement('style')); Net.css.textContent = '.salon{list-style:none;margin:10px 0 0;padding:0}.salon li{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--ui-filet)}.salon i{flex:none;width:16px;height:16px;border-radius:50%}.salon span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.salon small{font-size:15px;color:var(--ui-doux)}.salon button{flex:none;min-height:44px;padding:0 12px}#demande{position:fixed;z-index:60;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:min(430px,calc(100vw - 24px));padding:16px 18px;border-radius:12px;background:var(--ui-fort);color:var(--ui-surfort);box-shadow:0 8px 30px rgba(0,0,0,.5);text-align:center;font:500 18px/1.35 var(--ui-police)}#demande[hidden]{display:none}#demande p{margin:0}#demande div{display:flex;gap:10px;margin-top:12px}#demande button{all:unset;box-sizing:border-box;cursor:pointer;flex:1;min-height:48px;border:1.5px solid currentColor;border-radius:10px;font-weight:600;text-align:center}#demande button:last-child{background:var(--ui-surfort);color:var(--ui-fort)}#demande button:focus-visible{outline:3px solid var(--ui-accent);outline-offset:2px}body.xr #demande{display:none}'; }
+    const el = (t, o = {}, ...e) => { const n = Object.assign(document.createElement(t), o); n.append(...e); return n; }, st = this.status, cle = JSON.stringify([voir, st, this.on, this.host, this.moi, this.ferme, this.ici, this.max, [...this.places.values()].map(p => [p.s, p.q, p.la, p.pret])]); if (boite.dataset.cle !== cle) {
+      boite.dataset.cle = cle; const F = []; if (voir && (this.on || this.host && st === 'attente')) { const L = [...this.places.values()].sort((a, b) => a.s - b.s); F.push(el('ul', { className: 'salon' }, ...L.map(p => { const i = el('i'), t = p.s === this.moi ? (Id.moi.nom || 'Toi') + (Id.moi.nom ? ', toi' : '') : this.nomDe(p.s), e = p.s === this.moi ? (this.host ? 'hôte' : '') : !p.la ? 'coupé, il peut revenir' : p.pret ? 'prêt' : p.s ? 'pas encore prêt' : 'hôte'; i.style.background = Id.hex(p.q); const li = el('li', {}, i, el('span', { textContent: t }), el('small', { textContent: e })); if (this.host && p.s) { const b = el('button', { type: 'button', textContent: 'Exclure' }); b.onclick = () => this.exclure(p.s); li.append(b); } return li; })));
+        if (this.host) { const b = el('button', { type: 'button', textContent: this.ferme ? 'Rouvrir aux nouveaux joueurs' : 'Fermer aux nouveaux joueurs', className: 'lien' }); b.onclick = () => this.verrouiller(!this.ferme); F.push(b); } }
+      boite.replaceChildren(...F);
+    }
+    let d = this.el; if (!d) { d = this.el = el('div', { id: 'demande', hidden: true }); d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-label', 'Demande d’entrée'); document.body.append(d); } const x = this.demandes[0]; d.hidden = !x; if (x && d.dataset.id !== x.id) { d.dataset.id = x.id; const non = el('button', { type: 'button', textContent: 'Refuser' }), oui = el('button', { type: 'button', textContent: 'Accepter' }); non.onclick = () => this.refuser(x); oui.onclick = () => this.accepter(x); d.replaceChildren(el('p', { textContent: `${x.q.nom || 'Quelqu’un sans prénom'} veut entrer dans ta partie.` }), el('div', {}, non, oui)); }
+  }
+}
+
+/* ============================================================
+   LES VOIX : une liaison directe par paire de joueurs. Le micro
+   est coupé par défaut et n'est ouvert qu'une fois pour tous.
+   ============================================================ */
+class Voix {
+  constructor(net) { this.net = net; this.L = new Map(); this.quit(); }
+  peut(p) { return p && p.la && !p.relais && !this.net.parRelais; }
+  lien(s) { let v = this.L.get(s); if (!v) { const net = this.net; v = new Voice({ get on() { return net.on; }, get cut() { return net.cut; }, get host() { return net.moi < s; }, get peer() { return net.peer; }, tell: m => net.telA(s, { k: 'rtc', x: m }) }); v.hear = this.hear !== false; this.L.set(s, v); } return v; }
+  maj() { for (const [s, v] of [...this.L]) if (!this.peut(this.net.place(s))) { v.cut(); this.L.delete(s); } if (!this.stream) return; for (const p of this.net.autres()) if (this.peut(p)) { const v = this.lien(p.s); if (!v.stream) { v.stream = this.stream; v.attach(); this.net.telA(p.s, { k: 'rtc', mic: this.mic }); } } }
+  async toggle() {
+    if (!this.net.on || this.asking) return; this.err = '';
+    if (!this.stream) {
+      this.asking = true; let f; try { f = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { this.err = 'Micro refusé. Autorise-le dans les réglages du navigateur.'; return this.net.change(); } finally { this.asking = false; }
+      if (!this.net.on) { for (const t of f.getTracks()) t.stop(); return; } this.stream = f; this.mic = true; this.maj();
+    } else this.mic = !this.mic;
+    for (const t of this.stream.getTracks()) t.enabled = this.mic; this.net.tell({ k: 'mic', v: this.mic }); this.net.change();
+  }
+  signal(m) { if (!this.peut(this.net.place(m.d))) return; const v = this.lien(m.d); if (m.k === 'mic' || 'mic' in m) { v.foe = !!(m.k === 'mic' ? m.v : m.mic); return this.net.change(); } if (m.x && typeof m.x === 'object' && m.x.k === 'rtc') v.signal(m.x); }
+  niveau() { const p = this.net.vis, v = p && this.L.get(p.s); return v ? v.niveau() : 0; }
+  setHear(h) { this.hear = h; for (const v of this.L.values()) v.setHear(h); }
+  couper() { for (const v of this.L.values()) v.cut(); this.L.clear(); }
+  quit() { if (this.L) this.couper(); if (this.stream) for (const t of this.stream.getTracks()) t.stop(); this.stream = null; this.mic = false; this.err = ''; }
+}
+
 // Le Mot juste — six lettres, onze cases et une couronne pour les croisements.
 const N=11, centre=60, alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const quantites=[8,2,2,3,13,2,2,2,7,1,1,5,3,6,5,2,1,6,6,6,5,2,1,1,1,1]
@@ -342,9 +505,10 @@ function melange(s){
  }
  return a.join('')
 }
-function debut(){
+function debut(n=2){
+ if(!Number.isInteger(n)||n<2||n>4)throw Error("Nombre de joueurs")
  const s=melange(sac)
- return {grille:Array(121).fill(''),mains:[s.slice(0,6),s.slice(6,12)],pioche:s.slice(12),points:[0,0],tour:0,passes:0,fin:false,info:'Commence sur l’étoile',dernier:[]}
+ return {grille:Array(121).fill(''),mains:Array.from({length:n},(_,i)=>s.slice(6*i,6*i+6)),pioche:s.slice(6*n),points:Array(n).fill(0),tour:0,passes:0,fin:false,info:'Commence sur l’étoile',dernier:[]}
 }
 function bonus(i){
  const a=Math.abs(i%N-5),b=Math.abs(Math.floor(i/N)-5)
@@ -356,7 +520,7 @@ function voisin(i,d){
 }
 // Un coup associe les positions du chevalet aux cases du plateau.
 function calcul(g,c){
- const main=g.mains[g.tour%2],b=g.grille.slice(), cases=Object.values(c)
+ const main=g.mains[g.tour%g.mains.length],b=g.grille.slice(), cases=Object.values(c)
  if(!cases.length)return 'Pose une lettre'
  for(const [k,i] of Object.entries(c)){
   if(!/^[0-5]$/.test(k)||!main[k]||!Number.isInteger(i)||i<0||i>=121||b[i])return 'Case indisponible'
@@ -388,7 +552,7 @@ function calcul(g,c){
 }
 function jouer(g,c){
  if(g.fin)return 'Partie terminée'
- const p=g.tour%2,main=g.mains[p]
+ const p=g.tour%g.mains.length,main=g.mains[p]
  if(c===null||c==='echange'){
   if(c==='echange'){
    if(g.pioche.length<main.length)return 'Pioche insuffisante'
@@ -403,14 +567,14 @@ function jouer(g,c){
   g.mains[p]=reste+g.pioche.slice(0,6-reste.length);g.pioche=g.pioche.slice(6-reste.length)
  }
  g.tour++
- if(!g.mains[p]||g.passes>=4){
+ if(!g.mains[p]||g.passes>=2*g.mains.length){
   g.fin=true
   g.points=g.points.map((s,i)=>s-somme(g.mains[i]))
  }
 }
 // L'habituée cherche un mot passant par une lettre déjà posée.
 function mado(g){
- const main=g.mains[g.tour%2],b=g.grille
+ const main=g.mains[g.tour%g.mains.length],b=g.grille
  let best=null,points=0,essais=0
  const anchors=b[centre]?b.flatMap((l,i)=>l?[i]:[]):[centre]
  for(const a of [...anchors].sort(()=>Math.random()-.5)){
@@ -444,8 +608,8 @@ function mado(g){
 const $=id=>document.getElementById(id),table=$('table'),ctx=table.getContext('2d')
 let g=debut(),mode='',moi=0,pose={},choix=-1,cache=false,note='',attente=false,drag=null,rafraichir=()=>{}
 function actif(){
- return !cache&&!g.fin&&!attente&&(mode==='local'||g.tour%2===moi)&&
- (mode!=='direct'||net.on&&!net.cut)
+ return !cache&&!g.fin&&!attente&&(mode==='local'||g.tour%g.mains.length===moi)&&
+ (mode!=='direct'||net.on&&!coupure()&&!abandon)
 }
 function texte(s,x,y,t,c='#fff1cc',face='Jost'){
  ctx.fillStyle=c;ctx.font='600 '+t+'px "'+face+'",serif';ctx.textAlign='center';ctx.textBaseline='middle'
@@ -489,17 +653,27 @@ function tuile(l,x,y,w,style=''){
 const boutons=['Rappeler','Échanger','Passer','Valider']
 function dessiner(){
  ctx.drawImage(bois,0,0)
- const p=g.tour%2,main=g.mains[mode==='local'?p:moi]
- const noms=mode==='local'?['Joueur 1','Joueur 2']:moi?['Ami','Toi']:['Toi',mode==='solo'?'Mado':'Ami']
- for(let i=0;i<2;i++)texte(noms[i]+'   '+g.points[i],i?879:221,83,56,p===i?'#ffda80':'#dfdac4')
- texte('Pioche · '+g.pioche.length,550,84,38,'#b9c9ba')
+ const p=g.tour%g.mains.length,main=g.mains[mode==='local'?p:moi]
+ const noms=mode==='direct'?sieges.map(s=>net.nomDe(s).slice(0,12)):mode==='local'?['Joueur 1','Joueur 2']:moi?['Ami','Toi']:['Toi',mode==='solo'?'Mado':'Ami']
+ if(noms.length>2){
+  noms.forEach((nom,i)=>texte(nom+'  '+g.points[i],210+400*(i%2),48+48*Math.floor(i/2),37,p===i?'#ffda80':'#dfdac4'))
+  texte('Pioche · '+g.pioche.length,925,84,34,'#b9c9ba')
+ }else{
+  for(let i=0;i<2;i++)texte(noms[i]+'   '+g.points[i],i?879:221,83,56,p===i?'#ffda80':'#dfdac4')
+  texte('Pioche · '+g.pioche.length,550,84,38,'#b9c9ba')
+ }
  function caseTuile(i,l,s){tuile(l,47+i%11*92,149+Math.floor(i/11)*92,86,s)}
  g.grille.forEach((l,i)=>{if(l)caseTuile(i,l,g.dernier.includes(i)?'dernier':'')})
  for(const [k,i] of Object.entries(pose))caseTuile(i,main[k],'actif')
  if(!cache)Array.from(main).forEach((l,k)=>{if(!(k in pose))tuile(l,119+k*148,1290-(choix===k?20:0),120,choix===k?'actif':'')})
- const r=calcul(g,pose)
+ const r=actif()?calcul(g,pose):{}
  let msg=note||(r.score?r.nom+' · '+r.score+' pts':g.info+'  ·  '+(actif()?'À toi de jouer':noms[p]+' joue…'))
- if(g.fin)msg=g.points[0]===g.points[1]?'Égalité !':(noms[+(g.points[1]>g.points[0])]==='Toi'?'Tu gagnes !':noms[+(g.points[1]>g.points[0])]+' gagne !')
+ if(g.fin){
+  const max=Math.max(...g.points), gagnants=noms.filter((_,i)=>g.points[i]===max)
+  msg=gagnants.length>1?'Égalité !':gagnants[0]==='Toi'?'Tu gagnes !':gagnants[0]+' gagne !'
+ }
+ if(mode==='direct'&&abandon)msg='Partie interrompue · un joueur est parti'
+ else if(mode==='direct'&&coupure()&&!g.fin)msg='Reconnexion des joueurs…'
  texte(msg,550,1218,46,'#ffdf95')
  boutons.forEach((s,i)=>{
   bloc(40+257*i,1430,248,94,14,i===3?'#eec469':'#275843')
@@ -535,7 +709,7 @@ function appui(x,y){
   confirme=-1
   const ancien=Object.keys(pose).find(j=>pose[j]===i)
   if(ancien!==undefined){delete pose[ancien];choix=+ancien;drag={k:choix,x,y}}
-  else if(y>=1260&&y<1420&&g.mains[g.tour%2][k]&&!(k in pose)){
+  else if(y>=1260&&y<1420&&g.mains[g.tour%g.mains.length][k]&&!(k in pose)){
    choix=k;drag={k,x,y}
   }else if(i>=0&&choix>=0&&!g.grille[i]){pose[choix]=i;choix=-1;clic()}
  }
@@ -569,20 +743,20 @@ table.onpointerup=e=>{
 }
 table.onpointercancel=()=>{drag=null;dessiner()}
 
-const net=new Net(()=>g),base=location.href.split('#')[0]
-const voix=new Voice(net)
-$('micro').onclick=()=>voix.toggle()
-voix.onChange=()=>{
- $('micro').textContent=voix.mic?'Couper le micro':'Activer le micro'
- if(voix.err){note=voix.err;dessiner()}
-}
+const net=new Net('ludaro-mot-salon-', 'mot-salon'),base=location.href.split('#')[0]
+let sieges=[], abandon=false, derniereErreur=''
+const coupure=()=>!!net.cut||net.autres().some(p=>!p.la)
+net.occupe=()=>mode==='direct'
+net.sauve=()=>net.host&&mode==='direct'&&!abandon?{g,sieges}:null
+$('micro').onclick=()=>net.voix.toggle()
+Id.champs($('identite'),()=>net.presenter())
 function commencer(m,partie=debut(),camp=0){
  $('micro').hidden=m!=='direct';mode=m;g=partie;moi=camp;cache=false;attente=false;note='';pose={};choix=confirme=-1;drag=null
  $('menu').hidden=true;$('actions').hidden=false;document.body.className=''
  $('envoyer').hidden=true;dessiner()
 }
 function quitter(){
- voix.quit();net.gone(true);net.close(true)
+ net.fini(true);net.close(true)
  location.replace(base.split('?')[0]+'?menu')
  if(location.search==='?menu')location.reload()
 }
@@ -606,34 +780,66 @@ async function partager(url){
  }
 }
 $('invite').onclick=()=>partager(base+'#table-'+net.code)
-net.onChange=()=>{
- $('invite').hidden=net.status!=='attente'
- $('etat').textContent=net.err||net.note||(net.status==='attente'?'Code de la table · '+net.code:'Connexion…')
+net.change=()=>{
+ const actif=net.on||['ouverture','attente','recherche','accord'].includes(net.status)
+ $('connexion').hidden=!!actif
+ $('invite').hidden=!net.host||!net.code||net.n>=4||mode==='direct'
+ $('depart').hidden=!net.host||!net.on||net.n<2||coupure()||!!net.demandes.length||mode==='direct'
+ $('etat').textContent=net.err||net.note||(net.host&&net.code?'Code de la table · '+net.code:net.on?'En attente du départ':actif?'Connexion…':'')
+ $('places').textContent=[...net.places.values()].sort((a,b)=>a.s-b.s).map(p=>net.nomDe(p.s)+(p.la?'':' (…)')).join(' · ')
+ $('demandes').replaceChildren()
+ for(const demande of net.demandes){
+  const ligne=document.createElement('div')
+  ligne.textContent=demande.q.nom||'Un joueur'
+  for(const [t,f] of [['Accepter','accepter'],['Refuser','refuser']]){
+   const b=document.createElement('button');b.textContent=t;b.onclick=()=>net[f](demande);ligne.append(b)
+  }
+  $('demandes').append(ligne)
+ }
+ $('micro').hidden=mode!=='direct'||net.parRelais||!net.autres().some(p=>p.la&&!p.relais)
+ $('micro').textContent=net.voix.err||(net.voix.mic?'Couper le micro':'Activer le micro')
+ if(mode==='direct')dessiner()
 }
-function synchroniser(){
- // L'invité ne reçoit que son chevalet et la taille de la pioche.
- net.tell({k:'plateau',partie:{...g,mains:['',g.mains[1]],pioche:'?'.repeat(g.pioche.length)}})
+function vuePrivee(g,j){return {...g,mains:g.mains.map((m,i)=>i===j?m:''),pioche:'?'.repeat(g.pioche.length)}}
+function synchroniser(erreur='',dest=-1){
+ if(!net.host)return
+ for(const [j,s] of sieges.entries())if(s!==net.moi&&(dest===-1||dest===s))
+  net.telA(s,{k:'plateau',partie:vuePrivee(g,j),sieges,erreur})
+ net.garder()
 }
-net.onEvent=e=>{
- if(e==='connecte'&&net.host){commencer('direct');synchroniser()}
- if(e==='retour'){voix.back();note='';if(net.host)synchroniser();dessiner()}
- if(e==='coupe')voix.cut()
- if(e==='parti')voix.quit()
- if(e==='coupe'||e==='parti'){note=e==='coupe'?'Reconnexion…':'Ton ami est parti';dessiner()}
+function appliquer(c){
+ if(c!==null&&c!=='echange'&&(!c||typeof c!=='object'||Array.isArray(c)))return 'Coup invalide'
+ return jouer(g,c)
 }
-net.onMessage=m=>{
- if(m.k==='mic'||m.k==='rtc')return voix.signal(m)
- if(!net.host&&m.k==='plateau'&&valide(m.partie,true))commencer('direct',m.partie,1)
- if(net.host&&m.k==='coup'&&g.tour%2===1&&m.tour===g.tour){
-  const c=m.c
-  if(c===null||c==='echange'||(c&&typeof c==='object'&&!Array.isArray(c)))jouer(g,c)
-  synchroniser();dessiner()
+$('depart').onclick=()=>{
+ if(!net.host||!net.on||net.n<2||net.n>4||coupure()||net.demandes.length||mode==='direct')return
+ sieges=[0,...net.autres().map(p=>p.s)]
+ abandon=false;commencer('direct',debut(sieges.length),0)
+ net.verrouiller(true);synchroniser();net.change()
+}
+net.dit=m=>{
+ if(mode==='direct'&&(m.k==='_sorti'||m.k==='_parti'||m.k==='fini'&&m.d===0)){
+  if(!g.fin){abandon=true;attente=false;pose={};net.oublier();dessiner()}
+  if(net.host)net.tell({k:'fini'})
+  return
+ }
+ if(net.host&&m.k==='_retour'&&mode==='direct')synchroniser('',m.d)
+ if(!net.host&&m.k==='plateau'&&m.d===0&&valide(m.partie,true)&&Array.isArray(m.sieges)&&m.sieges.length===m.partie.mains.length&&new Set(m.sieges).size===m.sieges.length&&m.sieges.every(s=>Number.isInteger(s)&&s>=0&&s<4)&&m.sieges.includes(net.moi)&&m.partie.mains.every((main,j)=>j===m.sieges.indexOf(net.moi)||main==='')){
+  if(mode==='direct'&&m.partie.tour<g.tour)return
+  sieges=m.sieges;abandon=false;commencer('direct',m.partie,sieges.indexOf(net.moi))
+  note=typeof m.erreur==='string'?m.erreur.slice(0,100):'';net.change()
+ }
+ if(net.host&&mode==='direct'&&!abandon&&m.k==='coup'&&sieges[g.tour%g.mains.length]===m.d&&m.tour===g.tour){
+  const erreur=coupure()?'Reconnexion des joueurs…':appliquer(m.c)
+  if(erreur)synchroniser(erreur,m.d);else synchroniser()
+  dessiner()
  }
 }
 function envoi(c){
+ if(!actif())return
  if(mode==='direct'&&!net.host){
-  const erreur=jouer(structuredClone(g),c)
-  if(erreur)note=erreur
+  const erreur=c==='echange'&&g.pioche.length<g.mains[moi].length?'Pioche insuffisante':c&&c!=='echange'?calcul(g,c):null
+  if(typeof erreur==='string')note=erreur
   else {attente=true;net.tell({k:'coup',c,tour:g.tour})}
   dessiner();return
  }
@@ -653,8 +859,8 @@ function envoi(c){
 function valide(s,direct=false){
  const chaine=(v,n)=>typeof v==='string'&&v.length<=n&&/^[A-Z]*$/.test(v)
  if(!s||!Array.isArray(s.grille)||s.grille.length!==121||!s.grille.every(l=>chaine(l,1))||
- !Array.isArray(s.mains)||s.mains.length!==2||!s.mains.every(l=>chaine(l,6))||
- !Array.isArray(s.points)||s.points.length!==2||!s.points.every(Number.isSafeInteger)||
+ !Array.isArray(s.mains)||(direct?![2,3,4].includes(s.mains.length):s.mains.length!==2)||!s.mains.every(l=>chaine(l,6))||
+ !Array.isArray(s.points)||s.points.length!==s.mains.length||!s.points.every(Number.isSafeInteger)||
  !Number.isSafeInteger(s.tour)||s.tour<0||!Number.isInteger(s.passes)||typeof s.fin!=='boolean'||
  !Array.isArray(s.dernier)||typeof s.info!=='string'||s.info.length>80||typeof s.pioche!=='string')return false
  return direct?/^\?{0,110}$/.test(s.pioche):chaine(s.pioche,110)&&[...s.grille.join('')+s.mains.join('')+s.pioche].sort().join('')===[...sac].sort().join('')
@@ -675,7 +881,9 @@ async function ouvrir(){
   $('etat').textContent='Lexique indisponible. Vérifie ta connexion.';$('retry').hidden=false;return
  }
  $('etat').textContent='';$('modes').hidden=false
- if(/^#table-\d{6}$/.test(location.hash)){salon();$('code').value=location.hash.slice(7);rejoindre()}
+ const retour=net.restore()
+ if(retour){salon();if(retour.host&&retour.p&&retour.p.g&&Array.isArray(retour.p.sieges)){sieges=retour.p.sieges;commencer('direct',retour.p.g,0);net.change()}}
+ else if(/^#table-\d{6}$/.test(location.hash)){salon();$('code').value=location.hash.slice(7);rejoindre()}
  if(location.hash.startsWith('#tour-')){
   try{
    if(location.hash.length>5000)throw Error()

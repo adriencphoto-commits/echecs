@@ -21,9 +21,10 @@ function melange(s){
  }
  return a.join('')
 }
-function debut(){
+function debut(n=2){
+ if(!Number.isInteger(n)||n<2||n>4)throw Error("Nombre de joueurs")
  const s=melange(sac)
- return {grille:Array(121).fill(''),mains:[s.slice(0,6),s.slice(6,12)],pioche:s.slice(12),points:[0,0],tour:0,passes:0,fin:false,info:'Commence sur l’étoile',dernier:[]}
+ return {grille:Array(121).fill(''),mains:Array.from({length:n},(_,i)=>s.slice(6*i,6*i+6)),pioche:s.slice(6*n),points:Array(n).fill(0),tour:0,passes:0,fin:false,info:'Commence sur l’étoile',dernier:[]}
 }
 function bonus(i){
  const a=Math.abs(i%N-5),b=Math.abs(Math.floor(i/N)-5)
@@ -35,7 +36,7 @@ function voisin(i,d){
 }
 // Un coup associe les positions du chevalet aux cases du plateau.
 function calcul(g,c){
- const main=g.mains[g.tour%2],b=g.grille.slice(), cases=Object.values(c)
+ const main=g.mains[g.tour%g.mains.length],b=g.grille.slice(), cases=Object.values(c)
  if(!cases.length)return 'Pose une lettre'
  for(const [k,i] of Object.entries(c)){
   if(!/^[0-5]$/.test(k)||!main[k]||!Number.isInteger(i)||i<0||i>=121||b[i])return 'Case indisponible'
@@ -67,7 +68,7 @@ function calcul(g,c){
 }
 function jouer(g,c){
  if(g.fin)return 'Partie terminée'
- const p=g.tour%2,main=g.mains[p]
+ const p=g.tour%g.mains.length,main=g.mains[p]
  if(c===null||c==='echange'){
   if(c==='echange'){
    if(g.pioche.length<main.length)return 'Pioche insuffisante'
@@ -82,14 +83,14 @@ function jouer(g,c){
   g.mains[p]=reste+g.pioche.slice(0,6-reste.length);g.pioche=g.pioche.slice(6-reste.length)
  }
  g.tour++
- if(!g.mains[p]||g.passes>=4){
+ if(!g.mains[p]||g.passes>=2*g.mains.length){
   g.fin=true
   g.points=g.points.map((s,i)=>s-somme(g.mains[i]))
  }
 }
 // L'habituée cherche un mot passant par une lettre déjà posée.
 function mado(g){
- const main=g.mains[g.tour%2],b=g.grille
+ const main=g.mains[g.tour%g.mains.length],b=g.grille
  let best=null,points=0,essais=0
  const anchors=b[centre]?b.flatMap((l,i)=>l?[i]:[]):[centre]
  for(const a of [...anchors].sort(()=>Math.random()-.5)){

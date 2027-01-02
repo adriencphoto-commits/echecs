@@ -22,8 +22,8 @@ print(len(o) // 1024, 'Ko, version', v)
 # Le Mot juste, deuxième table du Guéridon
 mot = R / 'mot'
 mot.mkdir(exist_ok=True)
-net = rd('net.js').replace('ludaro-echecs-v1-', 'ludaro-mot-v1-').replace('echecs-table','mot-table').replace("'@V@'", '1')
-jeu = net + rd('_voix.js') + '\n' + '\n'.join(rd('mot/' + f + '.js') for f in ('regles','plateau','partie','menu-casque','ar'))
+net = "const VERSION = '%s', PROTO = 2;\n" % v + '\n'.join(rd('mot/' + f + '.js') for f in ('identite','voix','salon'))
+jeu = net + '\n' + '\n'.join(rd('mot/' + f + '.js') for f in ('regles','plateau','partie','menu-casque','ar'))
 page = rd('mot/index.html').replace('/*@FONTS@*/', fonts).replace('/*@INTERFACE@*/', rd('interface.css')).replace('/*@SRC@*/', jeu)
 (mot / 'index.html').write_text(page, encoding='utf-8')
 (mot / 'credits.html').write_text(rd('mot/credits.html'), encoding='utf-8')

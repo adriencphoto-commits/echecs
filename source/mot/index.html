@@ -35,19 +35,20 @@ summary{cursor:pointer;color:#f2c75c}
 <section class="modes" id="modes" hidden>
 <button onclick="commencer('solo')"><b>Contre Mado</b><span>Affronte une habituée du café</span></button>
 <button onclick="commencer('local')"><b>Même écran</b><span>Passez-vous le téléphone</span></button>
-<button onclick="salon()"><b>En direct</b><span>À deux en ligne, par lien ou par code</span></button>
+<button onclick="salon()"><b>En direct</b><span>De deux à quatre en ligne, par lien ou par code</span></button>
 <button onclick="commencer('loin')"><b>Chacun son tour</b><span>Envoie la partie après chaque coup</span></button>
 </section>
-<section id="duo" hidden><button onclick="net.create()">Créer une table</button>
+<section id="duo" hidden><div id="identite"></div><div id="connexion"><button onclick="net.create()">Créer une table</button>
 <input id="code" inputmode="numeric" maxlength="6" placeholder="Code à six chiffres" aria-label="Code de la table">
-<button onclick="rejoindre()">Rejoindre</button>
+<button onclick="rejoindre()">Rejoindre</button></div>
+<div id="places" aria-live="polite"></div><div id="demandes"></div><button id="depart" hidden>Lancer la partie</button>
 <button id="invite" hidden>Partager l’invitation</button>
 <button onclick="quitter()">Retour</button></section>
 <p id="etat" role="status">Ouverture du lexique français…</p>
 <button hidden id="retry" onclick="location.reload()">Réessayer</button>
 <details><summary>Comment jouer ?</summary>
 Fais glisser tes lettres ou touche une lettre puis sa case. Pose un mot horizontal ou vertical sur l’étoile, puis raccorde chaque coup au plateau. Tous les mots formés doivent figurer dans le lexique, sans accents. Touche une tuile provisoire pour la reprendre.<br>
-Les cases ×2 et ×3 multiplient la valeur de la lettre à la pose. Chaque mot supplémentaire vaut 5 points de plus. Échanger toutes tes lettres coûte un tour. La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.</details>
+Les cases ×2 et ×3 multiplient la valeur de la lettre à la pose. Chaque mot supplémentaire vaut 5 points de plus. Échanger toutes tes lettres coûte un tour. La partie finit après deux tours sans pose par joueur ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.</details>
 <section class="pied2"><a class="lien" href="../../ludaro/">Ludaro</a><a class="lien" href="credits.html">Crédits</a></section>
 </div>
 <canvas id="xr"></canvas>

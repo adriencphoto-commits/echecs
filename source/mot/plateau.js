@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id),table=$('table'),ctx=table.getContext('2d')
 let g=debut(),mode='',moi=0,pose={},choix=-1,cache=false,note='',attente=false,drag=null,rafraichir=()=>{}
 function actif(){
- return !cache&&!g.fin&&!attente&&(mode==='local'||g.tour%2===moi)&&
- (mode!=='direct'||net.on&&!net.cut)
+ return !cache&&!g.fin&&!attente&&(mode==='local'||g.tour%g.mains.length===moi)&&
+ (mode!=='direct'||net.on&&!coupure()&&!abandon)
 }
 function texte(s,x,y,t,c='#fff1cc',face='Jost'){
  ctx.fillStyle=c;ctx.font='600 '+t+'px "'+face+'",serif';ctx.textAlign='center';ctx.textBaseline='middle'
@@ -46,17 +46,27 @@ function tuile(l,x,y,w,style=''){
 const boutons=['Rappeler','Échanger','Passer','Valider']
 function dessiner(){
  ctx.drawImage(bois,0,0)
- const p=g.tour%2,main=g.mains[mode==='local'?p:moi]
- const noms=mode==='local'?['Joueur 1','Joueur 2']:moi?['Ami','Toi']:['Toi',mode==='solo'?'Mado':'Ami']
- for(let i=0;i<2;i++)texte(noms[i]+'   '+g.points[i],i?879:221,83,56,p===i?'#ffda80':'#dfdac4')
- texte('Pioche · '+g.pioche.length,550,84,38,'#b9c9ba')
+ const p=g.tour%g.mains.length,main=g.mains[mode==='local'?p:moi]
+ const noms=mode==='direct'?sieges.map(s=>net.nomDe(s).slice(0,12)):mode==='local'?['Joueur 1','Joueur 2']:moi?['Ami','Toi']:['Toi',mode==='solo'?'Mado':'Ami']
+ if(noms.length>2){
+  noms.forEach((nom,i)=>texte(nom+'  '+g.points[i],210+400*(i%2),48+48*Math.floor(i/2),37,p===i?'#ffda80':'#dfdac4'))
+  texte('Pioche · '+g.pioche.length,925,84,34,'#b9c9ba')
+ }else{
+  for(let i=0;i<2;i++)texte(noms[i]+'   '+g.points[i],i?879:221,83,56,p===i?'#ffda80':'#dfdac4')
+  texte('Pioche · '+g.pioche.length,550,84,38,'#b9c9ba')
+ }
  function caseTuile(i,l,s){tuile(l,47+i%11*92,149+Math.floor(i/11)*92,86,s)}
  g.grille.forEach((l,i)=>{if(l)caseTuile(i,l,g.dernier.includes(i)?'dernier':'')})
  for(const [k,i] of Object.entries(pose))caseTuile(i,main[k],'actif')
  if(!cache)Array.from(main).forEach((l,k)=>{if(!(k in pose))tuile(l,119+k*148,1290-(choix===k?20:0),120,choix===k?'actif':'')})
- const r=calcul(g,pose)
+ const r=actif()?calcul(g,pose):{}
  let msg=note||(r.score?r.nom+' · '+r.score+' pts':g.info+'  ·  '+(actif()?'À toi de jouer':noms[p]+' joue…'))
- if(g.fin)msg=g.points[0]===g.points[1]?'Égalité !':(noms[+(g.points[1]>g.points[0])]==='Toi'?'Tu gagnes !':noms[+(g.points[1]>g.points[0])]+' gagne !')
+ if(g.fin){
+  const max=Math.max(...g.points), gagnants=noms.filter((_,i)=>g.points[i]===max)
+  msg=gagnants.length>1?'Égalité !':gagnants[0]==='Toi'?'Tu gagnes !':gagnants[0]+' gagne !'
+ }
+ if(mode==='direct'&&abandon)msg='Partie interrompue · un joueur est parti'
+ else if(mode==='direct'&&coupure()&&!g.fin)msg='Reconnexion des joueurs…'
  texte(msg,550,1218,46,'#ffdf95')
  boutons.forEach((s,i)=>{
   bloc(40+257*i,1430,248,94,14,i===3?'#eec469':'#275843')
@@ -92,7 +102,7 @@ function appui(x,y){
   confirme=-1
   const ancien=Object.keys(pose).find(j=>pose[j]===i)
   if(ancien!==undefined){delete pose[ancien];choix=+ancien;drag={k:choix,x,y}}
-  else if(y>=1260&&y<1420&&g.mains[g.tour%2][k]&&!(k in pose)){
+  else if(y>=1260&&y<1420&&g.mains[g.tour%g.mains.length][k]&&!(k in pose)){
    choix=k;drag={k,x,y}
   }else if(i>=0&&choix>=0&&!g.grille[i]){pose[choix]=i;choix=-1;clic()}
  }
