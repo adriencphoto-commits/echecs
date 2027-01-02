@@ -76,6 +76,10 @@ summary{cursor:pointer;color:#f2c75c}
 #etat{color:#ffd988;font-size:16px}
 #xr{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 @media(max-width:780px){body #menu{bottom:auto;top:50%;left:50%;transform:translate(-50%,-50%);padding:16px}.enMenu #table{margin:0}}
+#options{display:flex;gap:12px;margin-top:12px}
+#options label{flex:1;font-size:15px}
+#options select{display:block;width:100%;margin-top:4px;padding:8px 4px;border:1px solid #dcb77188;border-radius:7px;background:#163b31;color:#fff0ce;font:16px Jost,sans-serif}
+nav{flex-wrap:wrap}
 </style></head>
 <body class="enMenu">
 <main>
@@ -85,7 +89,9 @@ summary{cursor:pointer;color:#f2c75c}
 </main>
 <div id="menu">
 <header id="tete"><button id="arriere" onclick="location.href='../'">←</button><h1>Le Mot juste</h1><p>Le Guéridon · Jeu de lettres en français</p></header>
-<section class="modes" id="modes" hidden>
+<div id="options"><label>Plateau<select id="format"><option value="11">Rapide · 11 × 11</option><option value="13" selected>Normal · 13 × 13</option></select></label>
+<label>Contre Mado<select id="niveau"><option value="0">Facile</option><option value="1" selected>Intermédiaire</option><option value="2">Experte</option></select></label></div>
+<section class="modes"  id="modes" hidden>
 <button onclick="commencer('solo')"><b>Contre Mado</b><span>Affronte une habituée du café</span></button>
 <button onclick="commencer('local')"><b>Même écran</b><span>Passez-vous le téléphone</span></button>
 <button onclick="salon()"><b>En direct</b><span>À deux en ligne, par lien ou par code</span></button>
@@ -100,7 +106,8 @@ summary{cursor:pointer;color:#f2c75c}
 <button hidden id="retry" onclick="location.reload()">Réessayer</button>
 <details><summary>Comment jouer ?</summary>
 Fais glisser tes lettres ou touche une lettre puis sa case. Pose un mot horizontal ou vertical sur l’étoile, puis raccorde chaque coup au plateau. Tous les mots formés doivent figurer dans le lexique, sans accents. Touche une tuile provisoire pour la reprendre.<br>
-Les cases ×2 et ×3 multiplient la valeur de la lettre à la pose. Chaque mot supplémentaire vaut 5 points de plus. Échanger toutes tes lettres coûte un tour. La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.</details>
+Les cases L multiplient la lettre, les cases M multiplient le mot, uniquement à la pose. L’étoile double le mot. Chaque croisement compte. Poser les sept lettres rapporte 35 points de plus. Les deux jokers ★ valent zéro. Choisis leur lettre à la pose.<br>
+Glisse une lettre sur une autre pour les permuter. Échanger permet de choisir les lettres à remplacer et coûte un tour. Touche le score du coup pour le détail. En AR, utilise la gâchette pour prendre une lettre sur le chevalet et relâche-la sur sa case. Tire les lettres du sac ou touche-le pour compléter ta main. En direct, la personne qui crée la table choisit le format.<br> La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.</details>
 <section class="pied2"><a class="lien" href="../../ludaro/">Ludaro</a><a class="lien" href="credits.html">Crédits</a></section>
 </div>
 <canvas id="xr"></canvas>
@@ -112,7 +119,7 @@ Les cases ×2 et ×3 multiplient la valeur de la lettre à la pose. Chaque mot s
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +1 || 1, KEEP = 180000;
+const VERSION = +3 || 1, KEEP = 180000;
 const PREFIX = 'ludaro-mot-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
@@ -319,21 +326,21 @@ class Voice {
 }
 
 
-// Le Mot juste — six lettres, onze cases et une couronne pour les croisements.
-const N=11, centre=60, alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+// Le Mot juste — deux formats et compatibilité avec les parties à six lettres.
+const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const quantites=[8,2,2,3,13,2,2,2,7,1,1,5,3,6,5,2,1,6,6,6,5,2,1,1,1,1]
 const sac=Array.from(alphabet,(l,i)=>l.repeat(quantites[i])).join('')
-const valeur=l=>quantites[alphabet.indexOf(l)]===1?5:quantites[alphabet.indexOf(l)]<=3?3:1
-const somme=s=>Array.from(s).reduce((a,l)=>a+valeur(l),0)
-const dico=new Set(), courts=[]
+const ancienneValeur=l=>quantites[alphabet.indexOf(l)]===1?5:quantites[alphabet.indexOf(l)]<=3?3:1
+const dico=new Set(), motsTries=[]
 function charger(liste){
  for(let mot of liste){
   mot=mot.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replaceAll('Œ','OE').replaceAll('Æ','AE')
-  if(/^[A-Z]{2,11}$/.test(mot)&&!dico.has(mot)){
+  if(/^[A-Z]{2,13}$/.test(mot)&&!dico.has(mot)){
    dico.add(mot)
-   if(mot.length<=6)courts.push(mot)
+   motsTries.push(mot)
   }
  }
+ motsTries.sort()
 }
 function melange(s){
  const a=[...s]
@@ -342,103 +349,179 @@ function melange(s){
  }
  return a.join('')
 }
-function debut(){
- const s=melange(sac)
- return {grille:Array(121).fill(''),mains:[s.slice(0,6),s.slice(6,12)],pioche:s.slice(12),points:[0,0],tour:0,passes:0,fin:false,info:'Commence sur l’étoile',dernier:[]}
+// Grille sans n = partie différée de la première édition.
+const taille=s=>s.n||11, capacite=s=>s.n?7:6
+const lettres=(n)=>n===11?'AABBCDEEEEEFGHIIIJLMNNNOOPRRRSSSTTTUUVCDEAILMNORSTUEAEILRSUTQKXYZW**':sac+'**'
+const valeur=(l,s)=>!s.n?ancienneValeur(l):l==='*'||l!==l.toUpperCase()?0:
+ 'KQWXYZ'.includes(l)?8:'JHFV'.includes(l)?5:'BCMPG'.includes(l)?3:'D'.includes(l)?2:1
+function debut(n=11){
+ const t=melange(lettres(n))
+ return {n,h:[],grille:Array(n*n).fill(''),mains:[t.slice(0,7),t.slice(7,14)],pioche:t.slice(14),points:[0,0],tour:0,passes:0,fin:false,info:'Commence sur l’étoile',dernier:[]}
 }
-function bonus(i){
- const a=Math.abs(i%N-5),b=Math.abs(Math.floor(i/N)-5)
- return a+b===4?2:a===b&&a===4?3:1
+function bonus(i,s){
+ const n=taille(s),m=n>>1,a=Math.abs(i%n-m),b=Math.abs(Math.floor(i/n)-m)
+ if(!s.n)return [a+b===4?2:a===b&&a===4?3:1,1]
+ if(a===b&&(a===m||a===2||a===0))return [1,a===m?3:2]
+ if(a+b===m+1&&Math.min(a,b)===2)return [3,1]
+ return [a+b===m-2||a+b===m&&Math.min(a,b)===0?2:1,1]
 }
-function voisin(i,d){
+function voisin(i,d,n){
  const j=i+d
- return j<0||j>=121||Math.abs(d)===1&&Math.floor(i/N)!==Math.floor(j/N)?-1:j
+ return j<0||j>=n*n||Math.abs(d)===1&&Math.floor(i/n)!==Math.floor(j/n)?-1:j
 }
-// Un coup associe les positions du chevalet aux cases du plateau.
-function calcul(g,c){
- const main=g.mains[g.tour%2],b=g.grille.slice(), cases=Object.values(c)
- if(!cases.length)return 'Pose une lettre'
- for(const [k,i] of Object.entries(c)){
-  if(!/^[0-5]$/.test(k)||!main[k]||!Number.isInteger(i)||i<0||i>=121||b[i])return 'Case indisponible'
-  b[i]=main[k]
- }
- const p=cases[0],d=cases.every(i=>i%N===p%N)?N:1
- if(d===1&&!cases.every(i=>Math.floor(i/N)===Math.floor(p/N)))return 'Aligne tes lettres'
- for(let i=Math.min(...cases);i<=Math.max(...cases);i+=d)if(!b[i])return 'Comble les espaces'
- if(!b[centre])return 'Passe par l’étoile'
- if(g.grille[centre]&&!cases.some(i=>[1,-1,N,-N].some(j=>g.grille[voisin(i,j)])))return 'Relie ton mot aux autres'
- const mots=new Map()
- for(const i of cases)for(const sens of [1,N]){
+// La même fonction décompte les poses, les croisements et le journal.
+function compter(s,b,cases){
+ const n=taille(s),mots=new Map(),refus=new Set()
+ for(const i of cases)for(const d of [1,n]){
   let j=i
-  while(b[voisin(j,-sens)])j=voisin(j,-sens)
-  const cle=j+':'+sens
+  while(b[voisin(j,-d,n)])j=voisin(j,-d,n)
+  const cle=j+':'+d
   if(mots.has(cle))continue
-  let mot='',score=0
+  let mot='',score=0,mult=1,indices=[]
   while(b[j]){
-   mot+=b[j];score+=valeur(b[j])*(g.grille[j]?1:bonus(j));j=voisin(j,sens)
+   const [l,m]=cases.includes(j)?bonus(j,s):[1,1]
+   mot+=b[j].toUpperCase();score+=valeur(b[j],s)*l;mult*=m;indices.push(j)
+   j=voisin(j,d,n)
   }
   if(mot.length<2)continue
-  if(!dico.has(mot))return mot+' absent du lexique'
-  mots.set(cle,{mot,score})
+  if(!dico.has(mot))indices.forEach(k=>refus.add(k))
+  mots.set(cle,{mot,score:score*mult})
  }
- if(!mots.size)return 'Deux lettres minimum'
- const liste=[...mots.values()]
- return {grille:b,nom:liste.sort((a,b)=>b.mot.length-a.mot.length)[0].mot,
- score:liste.reduce((a,m)=>a+m.score,0)+5*(liste.length-1)}
+ const liste=[...mots.values()].sort((a,b)=>b.mot.length-a.mot.length)
+ const prime=s.n?(cases.length===7?35:0):5*Math.max(0,liste.length-1)
+ const score=liste.reduce((a,m)=>a+m.score,0)+prime
+ const erreur=!liste.length?'Deux lettres minimum':refus.size?liste.filter(m=>!dico.has(m.mot)).map(m=>m.mot).join(', ')+' hors lexique':''
+ return {grille:b,nom:liste[0]?.mot,score,prime,liste,refus,erreur}
 }
-function jouer(g,c){
- if(g.fin)return 'Partie terminée'
- const p=g.tour%2,main=g.mains[p]
- if(c===null||c==='echange'){
-  if(c==='echange'){
-   if(g.pioche.length<main.length)return 'Pioche insuffisante'
-   g.mains[p]=g.pioche.slice(0,main.length);g.pioche=melange(g.pioche.slice(main.length)+main)
+// Chaque clé est l’indice réel de la lettre, même après rangement du chevalet.
+// Une pose de joker transporte [case, lettre] et reste en minuscule sur la grille.
+function calcul(s,c){
+ const main=s.mains[s.tour%2],b=s.grille.slice(),cases=[],n=taille(s),centre=n*n>>1
+ for(const [k,v] of Object.entries(c)){
+  if(!/^[0-6]$/.test(k)||!main[k])return {erreur:'Lettre indisponible'}
+  let l=main[k],i=v
+  if(l==='*'){
+   if(!Array.isArray(v)||v.length!==2||typeof v[1]!=='string'||!/^[A-Z]$/.test(v[1]))return {erreur:'Choisis ton joker'}
+   i=v[0];l=v[1].toLowerCase()
   }
-  g.info=c?'Chevalet échangé':'Tour passé';g.passes++;g.dernier=[]
- }else{
-  const r=calcul(g,c)
-  if(typeof r==='string')return r
-  g.grille=r.grille;g.points[p]+=r.score;g.info=r.nom+'  +'+r.score;g.passes=0;g.dernier=Object.values(c)
-  const reste=[...main].filter((_,i)=>!(i in c)).join('')
-  g.mains[p]=reste+g.pioche.slice(0,6-reste.length);g.pioche=g.pioche.slice(6-reste.length)
+  if(!Number.isInteger(i)||i<0||i>=n*n||b[i])return {erreur:'Case indisponible'}
+  b[i]=l;cases.push(i)
  }
- g.tour++
- if(!g.mains[p]||g.passes>=4){
-  g.fin=true
-  g.points=g.points.map((s,i)=>s-somme(g.mains[i]))
+ if(!cases.length)return {erreur:'Pose une lettre'}
+ const p=cases[0],d=cases.every(i=>i%n===p%n)?n:1
+ if(d===1&&!cases.every(i=>Math.floor(i/n)===Math.floor(p/n)))return {erreur:'Aligne tes lettres'}
+ for(let i=Math.min(...cases);i<=Math.max(...cases);i+=d)if(!b[i])return {erreur:'Comble les espaces'}
+ if(!b[centre])return {erreur:'Passe par l’étoile'}
+ if(s.grille[centre]&&!cases.some(i=>[1,-1,n,-n].some(j=>s.grille[voisin(i,j,n)])))return {erreur:'Relie ton mot aux autres'}
+ return {...compter(s,b,cases),cases}
+}
+function jouer(s,c){
+ if(s.fin)return 'Partie terminée'
+ const p=s.tour%2,main=s.mains[p]
+ if(c===null||c==='echange'||Array.isArray(c)){
+  if(c!==null){
+   const ids=c==='echange'?[...main].map((_,i)=>i):c
+   if(!ids.length||new Set(ids).size!==ids.length||ids.some(i=>!Number.isInteger(i)||!main[i]))return 'Choisis tes lettres'
+   if(s.pioche.length<ids.length)return 'Pioche insuffisante'
+   s.mains[p]=[...main].filter((_,i)=>!ids.includes(i)).join('')+s.pioche.slice(0,ids.length)
+   s.pioche=melange(s.pioche.slice(ids.length)+ids.map(i=>main[i]).join(''))
+  }
+  s.info=c?'Chevalet échangé':'Tour passé';s.passes++;s.dernier=[]
+  s.h?.push(c?'e':'p')
+ }else{
+  const r=calcul(s,c)
+  if(r.erreur)return r.erreur
+  s.grille=r.grille;s.points[p]+=r.score;s.info=r.nom+'  +'+r.score;s.passes=0;s.dernier=r.cases
+  s.h?.push(r.cases)
+  const reste=[...main].filter((_,i)=>!Object.hasOwn(c,i)).join('')
+  const nb=capacite(s)-reste.length
+  s.mains[p]=reste+s.pioche.slice(0,nb);s.pioche=s.pioche.slice(nb)
+ }
+ s.tour++
+ if(!s.mains[p]||s.passes>=4){
+  s.fin=true
+  s.points=s.points.map((v,i)=>v-[...s.mains[i]].reduce((a,l)=>a+valeur(l,s),0))
  }
 }
-// L'habituée cherche un mot passant par une lettre déjà posée.
-function mado(g){
- const main=g.mains[g.tour%2],b=g.grille
- let best=null,points=0,essais=0
- const anchors=b[centre]?b.flatMap((l,i)=>l?[i]:[]):[centre]
- for(const a of [...anchors].sort(()=>Math.random()-.5)){
-  const start=Math.floor(Math.random()*courts.length)
-  for(let n=0;n<courts.length;n++){
-   const w=courts[(start+n)%courts.length],k=b[a]?w.indexOf(b[a]):Math.floor(w.length/2)
-   if(k<0)continue
-   for(const d of [1,N]){
-    let i=a-k*d,lettres=main,c={}
-    if(i<0||d===1&&i%N+w.length>N||i+(w.length-1)*d>=121)continue
-    for(const l of w){
-     if(b[i]){if(b[i]!==l){c=null;break}}
-     else{
-      const j=lettres.indexOf(l)
-      if(j<0){c=null;break}
-      c[j]=i;lettres=lettres.slice(0,j)+' '+lettres.slice(j+1)
+function journal(s){
+ if(!s.h)return [s.info]
+ const b=Array(s.grille.length).fill('')
+ return s.h.map((c,t)=>{
+  let msg=c==='p'?'Passe':'Échange'
+  if(Array.isArray(c)){
+   for(const i of c)b[i]=s.grille[i]
+   const r=compter(s,b,c)
+   msg=r.liste.map(m=>m.mot+' '+m.score).join(' + ')+(r.prime?' + prime '+r.prime:'')+' = '+r.score
+  }
+  return (t+1)+' · J'+(t%2+1)+'   '+msg
+ })
+}
+// Recherche par préfixe dans le lexique trié. Les départs proches des
+// lettres jouées passent en premier. La limite protège le rendu sur mobile.
+function mado(s,niveau=1){
+ const n=taille(s),b=s.grille,main=s.mains[s.tour%2],milieu=n*n>>1
+ const voisins=i=>[1,-1,n,-n].map(d=>voisin(i,d,n)).filter(j=>j>=0)
+ const ancrages=b[milieu]?b.flatMap((l,i)=>!l&&voisins(i).some(j=>b[j])?[i]:[]):[milieu]
+ const departs=new Map()
+ for(const a of ancrages)for(const d of [1,n]){
+  let vides=0
+  for(let i=a;i>=0;i=voisin(i,-d,n)){
+   if(!b[i]&&++vides>main.length)break
+   if(!b[voisin(i,-d,n)])departs.set(i+':'+d,[i,d,vides])
+  }
+ }
+ const fin=performance.now()+[55,170,380][niveau],c={},vus=new Set()
+ let best=null,points=-Infinity,stop=false,essais=0
+ function cherche(i,d,prefixe,reste,lo,hi){
+  if(stop||++essais%128===0&&performance.now()>fin){stop=true;return}
+  if(!b[i]&&reste.length<main.length&&dico.has(prefixe)){
+   const cle=JSON.stringify(c)
+   if(!vus.has(cle)){
+    vus.add(cle)
+    const r=calcul(s,c)
+    if(!r.erreur){
+     let valeurCoup=r.score
+     if(niveau===2){
+      // Fermer les accès aux cases mot et limiter celles ouvertes en retour.
+      const ouvertes=new Set()
+      for(const k of r.cases)for(const j of voisins(k))if(!r.grille[j]&&bonus(j,s)[1]>1&&!voisins(j).some(x=>b[x]))ouvertes.add(j)
+      valeurCoup-=ouvertes.size*6
+      valeurCoup+=r.cases.filter(k=>bonus(k,s)[1]>1).length*3
      }
-     i+=d
+     if(valeurCoup>points){best={...c};points=valeurCoup}
+     if(niveau===0||niveau===1&&vus.size>180){stop=true;return}
     }
-    if(!c||lettres===main)continue
-    const r=calcul(g,c)
-    if(r.score>points){best=c;points=r.score}
-    if(++essais>600&&best)return best
    }
   }
-  if(best)return best
+  if(i<0||!reste.length&&!b[i])return
+  function borne(t){
+   let a=lo,z=hi
+   while(a<z){const m=(a+z)>>1;if(motsTries[m]<t)a=m+1;else z=m}
+   return a
+  }
+  function suite(l,r){
+   const t=prefixe+l,a=borne(t)
+   if(a<hi&&motsTries[a].startsWith(t))cherche(voisin(i,d,n),d,t,r,a,borne(t+'['))
+  }
+  if(b[i])return suite(b[i].toUpperCase(),reste)
+  const deja=new Set()
+  for(const k of reste){
+   const l=main[k]
+   if(deja.has(l))continue
+   deja.add(l)
+   const r=reste.filter(j=>j!==k)
+   for(const v of l==='*'?alphabet:l){
+    c[k]=l==='*'?[i,v]:i;suite(v,r);delete c[k]
+    if(stop)return
+   }
+  }
  }
- return g.pioche.length>=6?'echange':null
+ const ids=[...main].map((_,k)=>k).sort((a,b)=>(main[a]==='*')-(main[b]==='*'))
+ for(const [i,d] of [...departs.values()].sort((a,b)=>a[2]-b[2])){
+  cherche(i,d,'',ids,0,motsTries.length)
+  if(stop)break
+ }
+ return best||(s.pioche.length>=main.length?'echange':null)
 }
 
 const $=id=>document.getElementById(id),table=$('table'),ctx=table.getContext('2d')
@@ -461,7 +544,9 @@ function degrade(y,h,...couleurs){
 }
 const bois=document.createElement('canvas')
 bois.width=1100;bois.height=1560
+let fondN,ancienFond
 function fond(){
+ fondN=taille(g);ancienFond=!g.n
  bloc(0,0,1100,1560,30,degrade(0,1560,'#a25c32','#5b2917','#894727','#522519'))
  for(let i=0;i<3300;i++){
   const y=Math.random()*1560
@@ -471,10 +556,11 @@ function fond(){
  bloc(14,14,1072,1532,20,'#d7a860');bloc(18,18,1064,1524,18,'#411f12')
  bloc(24,24,1052,1512,15,'#103a2d')
  bloc(38,142,1024,1024,9,'#b98b51');bloc(42,146,1016,1016,6,'#382318')
- for(let i=0;i<121;i++){
-  const x=44+i%11*92,y=148+Math.floor(i/11)*92,v=bonus(i)
-  bloc(x+1,y+1,90,90,5,v===3?'#a34632':v===2?'#347577':(i+Math.floor(i/11))%2?'#326049':'#29543f')
-  if(v>1||i===60)texte(i===60?'★':'×'+v,x+46,y+48,40,'#ffdea2')
+ const n=taille(g),pas=1012/n
+ for(let i=0;i<n*n;i++){
+  const x=44+i%n*pas,y=148+Math.floor(i/n)*pas,[l,m]=bonus(i,g)
+  bloc(x+1,y+1,pas-2,pas-2,5,m===3?'#963955':m===2?'#a45636':l===3?'#245686':l===2?'#347577':(i+Math.floor(i/n))%2?'#326049':'#29543f')
+  if(l*m>1||i===(n*n>>1))texte(i===(n*n>>1)?'★':(m>1?'M':'L')+'×'+l*m,x+pas/2,y+pas/2,pas*.38,'#ffdea2')
  }
  bloc(70,1280,960,126,12,degrade(1280,126,'#bc7a42','#60341c','#30180e'))
  bloc(58,1398,984,18,8,'#c38b4c')
@@ -482,62 +568,131 @@ function fond(){
 }
 function tuile(l,x,y,w,style=''){
  bloc(x,y+5,w,w,9,'#392313')
- bloc(x,y,w,w,9,degrade(y,w,...(style==='actif'?['#ffec92','#eda93f']:style==='dernier'?['#d7f0cc','#99c5a5']:['#fff2ca','#dbaf75'])))
- texte(l,x+w*.44,y+w*.51,w*.68,'#382318','Abril Fatface')
- texte(valeur(l),x+w*.82,y+w*.78,w*.235,'#6c371d')
+ bloc(x,y,w,w,9,degrade(y,w,...(style==='refus'?['#ffb6a2','#f46759']:style==='actif'?['#ffec92','#eda93f']:style==='dernier'?['#d7f0cc','#99c5a5']:['#fff2ca','#dbaf75'])))
+ texte(l==="*"?"★":l.toUpperCase(),x+w*.44,y+w*.51,w*.68,'#382318','Abril Fatface')
+ texte(valeur(l,g),x+w*.82,y+w*.78,w*.235,'#6c371d')
 }
-const boutons=['Rappeler','Échanger','Passer','Valider']
+let ordre=[],echange=null,joker=null,panneau='',page=0,immersif=false,aTirer=0,conservees=[0,0]
+const mainVue=()=>g.mains[mode==='local'?g.tour%2:moi]
+const pasMain=()=>960/capacite(g)
+const xMain=j=>70+(j+.5)*pasMain()
+const indiceCase=v=>Array.isArray(v)?v[0]:v
+const visible=k=>k<mainVue().length-aTirer&&!(k in pose)
+function initialiserTour(){
+ ordre=Array.from(mainVue(),(_,i)=>i)
+ pose={};choix=confirme=-1;drag=echange=joker=null;panneau='';page=0
+ aTirer=immersif&&!g.fin?Math.max(0,mainVue().length-conservees[mode==="local"?g.tour%2:moi]):0
+}
+function bouton(t,x,y,w,h,or=false){
+ bloc(x,y,w,h,12,or?'#eec469':'#275843')
+ texte(t,x+w/2,y+h/2,Math.min(40,w*1.65/t.length),or?'#291b10':'#fff1cc')
+}
+function details(){
+ const r=calcul(g,pose)
+ if(panneau==='points')return r.liste?[...r.liste.map(m=>m.mot+'   '+m.score+' pts'),...(r.prime?['Prime   +'+r.prime]:[]),'Total   '+r.score+' pts']:[r.erreur]
+ return journal(g).reverse()
+}
+function afficherPanneau(){
+ bloc(35,148,1030,1012,18,'#0c2e27')
+ if(joker){
+  texte('Quelle lettre pour le joker ?',550,255,56,'#ffda80')
+  Array.from(alphabet).forEach((l,i)=>bouton(l,60+i%6*164,360+Math.floor(i/6)*126,150,112))
+ }else{
+  const lignes=details()
+  texte(panneau==='points'?'Détail du coup':'Historique · '+(page+1)+' / '+Math.max(1,Math.ceil(lignes.length/9)),550,225,52,'#ffda80')
+  if(!lignes.length)texte('Aucun coup joué',550,600,48)
+  lignes.slice(page*9,page*9+9).forEach((s,i)=>texte(s,550,320+i*78,41))
+  if(page)bouton('←',70,1025,225,100)
+  if((page+1)*9<lignes.length)bouton('→',805,1025,225,100)
+ }
+ bouton(joker?'Annuler':'Fermer',350,1025,400,100,true)
+}
 function dessiner(){
  ctx.drawImage(bois,0,0)
- const p=g.tour%2,main=g.mains[mode==='local'?p:moi]
+ const p=g.tour%2,main=mainVue(),n=taille(g),pas=1012/n
  const noms=mode==='local'?['Joueur 1','Joueur 2']:moi?['Ami','Toi']:['Toi',mode==='solo'?'Mado':'Ami']
- for(let i=0;i<2;i++)texte(noms[i]+'   '+g.points[i],i?879:221,83,56,p===i?'#ffda80':'#dfdac4')
- texte('Pioche · '+g.pioche.length,550,84,38,'#b9c9ba')
- function caseTuile(i,l,s){tuile(l,47+i%11*92,149+Math.floor(i/11)*92,86,s)}
- g.grille.forEach((l,i)=>{if(l)caseTuile(i,l,g.dernier.includes(i)?'dernier':'')})
- for(const [k,i] of Object.entries(pose))caseTuile(i,main[k],'actif')
- if(!cache)Array.from(main).forEach((l,k)=>{if(!(k in pose))tuile(l,119+k*148,1290-(choix===k?20:0),120,choix===k?'actif':'')})
+ for(let i=0;i<2;i++){
+  const x=i?757:330,c=p===i?'#ffda80':'#dfdac4'
+  texte(noms[i],x,58,33,c);texte(g.points[i],x,104,48,c)
+ }
+ bouton('Mélanger',38,42,170,82);bouton('Historique',875,42,188,82)
+ texte('Sac · '+g.pioche.length,550,84,37,'#b9c9ba')
  const r=calcul(g,pose)
- let msg=note||(r.score?r.nom+' · '+r.score+' pts':g.info+'  ·  '+(actif()?'À toi de jouer':noms[p]+' joue…'))
+ function caseTuile(i,l,s){tuile(l,47+i%n*pas,149+Math.floor(i/n)*pas,pas-6,r.refus?.has(i)?'refus':s)}
+ g.grille.forEach((l,i)=>{if(l)caseTuile(i,l,g.dernier.includes(i)?'dernier':'')})
+ for(const [k,v] of Object.entries(pose))caseTuile(indiceCase(v),Array.isArray(v)?v[1].toLowerCase():main[k],'actif')
+ if(!cache&&!immersif)ordre.forEach((k,j)=>{if(visible(k)&&!(drag?.bouge&&drag.k===k))tuile(main[k],xMain(j)-59,1280-(choix===k||echange?.has(k)?18:0),118,choix===k||echange?.has(k)?'actif':'')})
+ let msg=note||(Object.keys(pose).length?r.erreur||r.nom+' · '+r.score+' pts   › Détail':g.info+'  ·  '+(actif()?'À toi de jouer':noms[p]+' joue…'))
+ if(echange)msg=note||'Sélectionne les lettres à échanger · '+echange.size
+ if(aTirer&&!cache&&actif())msg='Pioche dans le sac · '+aTirer+' à tirer'
  if(g.fin)msg=g.points[0]===g.points[1]?'Égalité !':(noms[+(g.points[1]>g.points[0])]==='Toi'?'Tu gagnes !':noms[+(g.points[1]>g.points[0])]+' gagne !')
- texte(msg,550,1218,46,'#ffdf95')
- boutons.forEach((s,i)=>{
-  bloc(40+257*i,1430,248,94,14,i===3?'#eec469':'#275843')
-  texte(s,164+257*i,1478,43,i===3?'#291b10':'#fff1cc')
- })
+ texte(msg,550,1218,44,'#ffdf95')
+ const boutons=echange?['Annuler','Tout','','Échanger']:['Rappeler','Échanger','Passer','Valider']
+ boutons.forEach((s,i)=>{if(s)bouton(s,40+257*i,1430,248,94,i===3)})
+ if(panneau||joker)afficherPanneau()
  if(cache){
-  bloc(24,24,1052,1512,15,'#0e382bfd')
+  bloc(24,24,1052,1512,15,'#0e382b')
   texte('Au joueur '+(p+1),550,690,90,'#ffd582','Abril Fatface')
   texte('Touche pour voir tes lettres',550,840,56)
  }
- if(drag?.bouge)tuile(main[drag.k],drag.x-65,drag.y-130,130,'actif')
+ if(drag?.bouge&&!immersif)tuile(main[drag.k],drag.x-65,drag.y-130,130,'actif')
  $('rejouer').hidden=!g.fin||!['solo','local'].includes(mode)
  rafraichir()
 }
 function position(x,y){
- if(x>=44&&x<1056&&y>=148&&y<1160)return Math.floor((x-44)/92)+11*Math.floor((y-148)/92)
+ const n=taille(g)
+ if(x>=44&&x<1056&&y>=148&&y<1160)return Math.floor((x-44)*n/1012)+n*Math.floor((y-148)*n/1012)
  return -1
+}
+function poser(k,i){
+ if(i<0||g.grille[i]||Object.values(pose).some(v=>indiceCase(v)===i))return
+ if(mainVue()[k]==='*')joker={k,i}
+ else pose[k]=i
+ choix=-1;clic()
 }
 function appui(x,y){
  drag=null
  if(cache){cache=false;dessiner();return}
- if(!actif())return
+ if(panneau||joker){
+  if(y>=1025&&y<=1125){
+   if(x>=350&&x<=750){panneau='';joker=null}
+   else if(!joker)page=Math.max(0,Math.min(Math.ceil(details().length/9)-1,page+(x<350?-1:1)))
+  }else if(joker&&y>=360&&y<990&&x>=60&&x<1044){
+   const l=alphabet[Math.floor((x-60)/164)+6*Math.floor((y-360)/126)]
+   if(l){pose[joker.k]=[joker.i,l];joker=null}
+  }
+  dessiner();return
+ }
+ if(y<140&&x>=875){page=0;panneau='journal';dessiner();return}
+ if(!actif()||aTirer)return
  note=''
- const i=position(x,y),k=Math.floor((x-105)/148)
+ const i=position(x,y),k=ordre[Math.floor((x-70)/pasMain())]
  if(y>=1420&&y<1535){
   const n=Math.floor((x-40)/257)
-  if(n===0){pose={};choix=-1}
-  if(n===1||n===2){
-   if(confirme===n){confirme=-1;envoi(n===1?'echange':null);return}
-   confirme=n;note=n===1?'Encore une fois pour tout échanger':'Encore une fois pour passer'
-  }else if(n===3){envoi(pose);return}
+  if(echange){
+   if(n===0)echange=null
+   if(n===1)echange=new Set(ordre)
+   if(n===3){envoi([...echange]);return}
+  }else if(n===2){
+   if(confirme===2){confirme=-1;envoi(null);return}
+   confirme=2;note='Encore une fois pour passer'
+  }else{
+   confirme=-1
+   if(n===0||n===1){pose={};choix=-1;if(n===1)echange=new Set()}
+   if(n===3){envoi(pose);return}
+  }
  }else{
   confirme=-1
-  const ancien=Object.keys(pose).find(j=>pose[j]===i)
-  if(ancien!==undefined){delete pose[ancien];choix=+ancien;drag={k:choix,x,y}}
-  else if(y>=1260&&y<1420&&g.mains[g.tour%2][k]&&!(k in pose)){
-   choix=k;drag={k,x,y}
-  }else if(i>=0&&choix>=0&&!g.grille[i]){pose[choix]=i;choix=-1;clic()}
+  const ancien=Object.keys(pose).find(j=>indiceCase(pose[j])===i)
+  if(y<140&&x<210)ordre=[...melange(ordre.join(''))].map(Number)
+  else if(y>=1260&&y<1420&&k!==undefined&&visible(k)){
+   if(echange){if(echange.has(k))echange.delete(k);else echange.add(k)}
+   else{choix=k;drag={k,x,y}}
+  }else if(!echange){
+   if(ancien!==undefined){delete pose[ancien];choix=+ancien;drag={k:choix,x,y}}
+   else if(i>=0&&choix>=0)poser(choix,i)
+   else if(y>=1160&&y<1260&&Object.keys(pose).length){page=0;panneau='points'}
+  }
  }
  dessiner()
 }
@@ -561,12 +716,16 @@ table.onpointermove=e=>{
  const [x,y]=coords(e)
  if(drag.bouge||Math.hypot(x-drag.x,y-drag.y)>18){drag={k:choix,x,y,bouge:true};dessiner()}
 }
-table.onpointerup=e=>{
- if(!e.isPrimary)return
- const i=position(...coords(e))
- if(drag?.bouge&&i>=0&&!g.grille[i]&&!Object.values(pose).includes(i)){pose[drag.k]=i;choix=-1;clic()}
+function deposer(x,y){
+ if(drag?.bouge){
+  const j=Math.floor((x-70)/pasMain()),a=ordre.indexOf(drag.k)
+  if(y>=1260&&y<1420&&j>=0&&j<ordre.length&&a>=0){
+   ;[ordre[a],ordre[j]]=[ordre[j],ordre[a]];choix=-1
+  }else poser(drag.k,position(x,y))
+ }
  drag=null;dessiner()
 }
+table.onpointerup=e=>{if(e.isPrimary)deposer(...coords(e))}
 table.onpointercancel=()=>{drag=null;dessiner()}
 
 const net=new Net(()=>g),base=location.href.split('#')[0]
@@ -576,10 +735,11 @@ voix.onChange=()=>{
  $('micro').textContent=voix.mic?'Couper le micro':'Activer le micro'
  if(voix.err){note=voix.err;dessiner()}
 }
-function commencer(m,partie=debut(),camp=0){
+function commencer(m,partie=debut(+$("format").value),camp=0){
+ if(m!=='direct'||mode!=='direct'||!partie.tour)conservees=[0,0]
  $('micro').hidden=m!=='direct';mode=m;g=partie;moi=camp;cache=false;attente=false;note='';pose={};choix=confirme=-1;drag=null
  $('menu').hidden=true;$('actions').hidden=false;document.body.className=''
- $('envoyer').hidden=true;dessiner()
+ $('envoyer').hidden=true;initialiserTour();if(fondN!==taille(g)||ancienFond!==!g.n)fond();dessiner()
 }
 function quitter(){
  voix.quit();net.gone(true);net.close(true)
@@ -626,38 +786,90 @@ net.onMessage=m=>{
  if(!net.host&&m.k==='plateau'&&valide(m.partie,true))commencer('direct',m.partie,1)
  if(net.host&&m.k==='coup'&&g.tour%2===1&&m.tour===g.tour){
   const c=m.c
-  if(c===null||c==='echange'||(c&&typeof c==='object'&&!Array.isArray(c)))jouer(g,c)
-  synchroniser();dessiner()
+  if(c===null||c==='echange'||(c&&typeof c==='object'))jouer(g,c)
+  initialiserTour();synchroniser();dessiner()
  }
 }
 function envoi(c){
+ const p=g.tour%2
+ const reste=mainVue().length-(c===null?0:c==='echange'?mainVue().length:Object.keys(c).length)
  if(mode==='direct'&&!net.host){
   const erreur=jouer(structuredClone(g),c)
   if(erreur)note=erreur
-  else {attente=true;net.tell({k:'coup',c,tour:g.tour})}
+  else {conservees[p]=reste;attente=true;net.tell({k:'coup',c,tour:g.tour})}
   dessiner();return
  }
  const erreur=jouer(g,c)
  if(erreur){note=erreur;dessiner();return}
- pose={};choix=confirme=-1;note='';clic()
+ conservees[p]=reste;initialiserTour();note='';clic()
  if(mode==='direct')synchroniser()
  if(mode==='local'&&!g.fin)cache=true
  if(mode==='loin'){
   $('envoyer').hidden=false;note='Envoie le lien à ton ami'
-  const lien=location.origin+location.pathname.replace(/index[.]html$/,'')+'#2'+coderTour(g)
+  const lien=location.origin+location.pathname.replace(/index[.]html$/,'')+(g.n?'#3'+coderPartie(g):'#2'+coderTour(g))
   $('envoyer').onclick=()=>partager(lien)
  }
  dessiner()
- if(mode==='solo'&&!g.fin)setTimeout(()=>{jouer(g,mado(g));clic();dessiner()},550)
+ if(mode==='solo'&&!g.fin){
+  const partie=g
+  setTimeout(()=>{if(g===partie){jouer(g,mado(g,+$('niveau').value));initialiserTour();clic();dessiner()}},480)
+ }
 }
 function valide(s,direct=false){
- const chaine=(v,n)=>typeof v==='string'&&v.length<=n&&/^[A-Z]*$/.test(v)
- if(!s||!Array.isArray(s.grille)||s.grille.length!==121||!s.grille.every(l=>chaine(l,1))||
- !Array.isArray(s.mains)||s.mains.length!==2||!s.mains.every(l=>chaine(l,6))||
+ if(!s||s.n!==undefined&&![11,13].includes(s.n))return false
+ const n=taille(s)
+ if(!Array.isArray(s.grille)||s.grille.length!==n*n||!s.grille.every(l=>typeof l==='string'&&/^[A-Za-z]?$/.test(l))||
+ !Array.isArray(s.mains)||s.mains.length!==2||!s.mains.every(l=>typeof l==='string'&&l.length<=capacite(s)&&/^[A-Z*]*$/.test(l))||
  !Array.isArray(s.points)||s.points.length!==2||!s.points.every(Number.isSafeInteger)||
  !Number.isSafeInteger(s.tour)||s.tour<0||!Number.isInteger(s.passes)||typeof s.fin!=='boolean'||
  !Array.isArray(s.dernier)||typeof s.info!=='string'||s.info.length>80||typeof s.pioche!=='string')return false
- return direct?/^\?{0,110}$/.test(s.pioche):chaine(s.pioche,110)&&[...s.grille.join('')+s.mains.join('')+s.pioche].sort().join('')===[...sac].sort().join('')
+ if(s.n&&(!Array.isArray(s.h)||s.h.length!==s.tour||!s.h.every(c=>c==='p'||c==='e'||Array.isArray(c)&&c.length<=7&&c.every(i=>Number.isInteger(i)&&s.grille[i]))))return false
+ if(!s.n&&(s.h!==undefined||s.grille.some(l=>l!==l.toUpperCase())))return false
+ if(direct)return /^\?{0,110}$/.test(s.pioche)
+ const total=s.grille.join('').replace(/[a-z]/g,'*')+s.mains.join('')+s.pioche
+ return /^[A-Z*]*$/.test(s.pioche)&&[...total].sort().join('')===[...(s.n?lettres(n):sac)].sort().join('')
+}
+// V3 : une seule copie des lettres. Chaque tour décrit les cases ajoutées,
+// ce qui permet de retrouver le plateau, les scores et le journal.
+function coderPartie(s){
+ let flux=''
+ for(const c of s.h){
+  if(typeof c==='string')flux+=c
+  else{
+   flux+=String.fromCharCode(c.length)
+   for(const i of c)flux+=String.fromCharCode(i)+s.grille[i]
+  }
+ }
+ return [s.n,...s.mains,s.pioche,btoa(flux).replaceAll('/','_').replaceAll('+','-').replaceAll('=','')].join('~')+'_'
+}
+function lirePartie(hash){
+ const [format,a,b,pioche,texte]=hash.slice(2,-1).split('~')
+ if(!['11','13'].includes(format)||!hash.endsWith('_'))throw Error()
+ const s=debut(+format),flux=atob(texte.replaceAll('_','/').replaceAll('-','+'))
+ for(let j=0;j<flux.length;){
+  if(s.fin)throw Error()
+  const t=flux[j++]
+  if(t==='e'||t==='p'){
+   s.info=t==='e'?'Chevalet échangé':'Tour passé';s.passes++;s.dernier=[];s.h.push(t)
+  }else{
+   const nb=t.charCodeAt(0),cases=[]
+   if(nb<1||nb>7)throw Error()
+   for(let k=0;k<nb;k++){
+    const i=flux.charCodeAt(j++),l=flux[j++]
+    if(!l||!/^[a-zA-Z]$/.test(l)||s.grille[i]!=='')throw Error()
+    cases.push(i);s.grille[i]=l
+   }
+   const r=compter(s,s.grille,cases)
+   if(!r.nom)throw Error()
+   s.points[s.tour%2]+=r.score;s.info=r.nom+'  +'+r.score;s.passes=0;s.dernier=cases;s.h.push(cases)
+  }
+  s.tour++;s.fin=s.passes>=4
+ }
+ s.mains=[a,b];s.pioche=pioche
+ if(!a||!b)s.fin=true
+ if(s.fin)s.points=s.points.map((v,i)=>v-[...s.mains[i]].reduce((a,l)=>a+valeur(l,s),0))
+ if(!valide(s)||coderPartie(s)!==hash.slice(2))throw Error()
+ return s
 }
 // V2 : les nombres dans la grille comptent les cases vides consécutives.
 // Les lettres restent dans l'ordre exact des chevalets et de la pioche.
@@ -669,6 +881,7 @@ function coderTour(s){
 }
 function lireTour(hash){
  if(hash.length>5000)throw Error()
+ if(hash.startsWith('#3'))return lirePartie(hash)
  if(hash.startsWith('#tour-')){
   return JSON.parse(decodeURIComponent(atob(hash.slice(6).replaceAll('_','/').replaceAll('-','+'))))
  }
@@ -695,7 +908,7 @@ async function ouvrir(){
  const exemple=debut()
  Array.from('CAFE').forEach((l,i)=>exemple.grille[58+i]=l)
  Array.from('FLEUR').forEach((l,i)=>exemple.grille[60+i*11]=l)
- exemple.mains[0]='BISTRO';g=exemple;dessiner()
+ exemple.mains[0]='BISTRO';g=exemple;initialiserTour();dessiner()
  try{
   const rep=await fetch('https://cdn.jsdelivr.net/npm/an-array-of-french-words@2.0.0/index.json',{cache:'force-cache'})
   if(!rep.ok)throw Error()
@@ -706,7 +919,7 @@ async function ouvrir(){
  }
  $('etat').textContent='';$('modes').hidden=false
  if(/^#table-\d{6}$/.test(location.hash)){salon();$('code').value=location.hash.slice(7);rejoindre()}
- if(location.hash.startsWith('#tour-')||location.hash.startsWith('#2')){
+ if(location.hash.startsWith('#tour-')||/^#[23]/.test(location.hash)){
   try{
    const s=lireTour(location.hash)
    if(!valide(s))throw Error()
@@ -837,6 +1050,96 @@ async function preparerAR(){
  mat.disableLighting=true;mat.emissiveTexture=texture;mat.backFaceCulling=false
  const brun=support.material=new B.StandardMaterial('bois',scene)
  brun.disableLighting=true;brun.emissiveColor=B.Color3.FromHexString('#773e25')
+ // Les lettres sont indépendantes du plan peint. Chaque face ne change
+ // que si la lettre ou sa sélection change.
+ const accessoires=new B.TransformNode('accessoires',scene)
+ accessoires.parent=racine
+ function couleur(nom,hex){
+  const m=new B.StandardMaterial(nom,scene)
+  m.disableLighting=true;m.emissiveColor=B.Color3.FromHexString(hex);return m
+ }
+ const miel=couleur('hêtre','#c58a51'),toile=couleur('lin','#b8844c')
+ function latte(z,y,haut,prof,mat){
+  const l=B.MeshBuilder.CreateBox('chevalet',{width:.49,height:haut,depth:prof},scene)
+  l.parent=accessoires;l.material=mat;l.position.set(0,y,z)
+ }
+ latte(-.279,.006,.012,.069,brun);latte(-.312,.015,.022,.006,miel)
+ const sacAR=B.MeshBuilder.CreateCylinder('sac',{height:.114,diameterTop:.107,diameterBottom:.148,tessellation:18},scene)
+ sacAR.parent=accessoires;sacAR.position.set(.366,.032,-.18);sacAR.material=toile
+ const bord=B.MeshBuilder.CreateTorus('cordon',{diameter:.115,thickness:.015},scene)
+ bord.parent=sacAR;bord.position.y=.056;bord.material=miel
+ const trou=B.MeshBuilder.CreateCylinder('ouverture',{height:.002,diameter:.102},scene)
+ trou.parent=sacAR;trou.position.y=.058;trou.material=couleur('ombre','#291c14')
+ const pieces=Array.from({length:7},(_,k)=>{
+  const cube=B.MeshBuilder.CreateBox('lettre',{width:.059,height:.013,depth:.059},scene)
+  cube.parent=accessoires;cube.material=miel;cube.metadata={k}
+  const face=B.MeshBuilder.CreatePlane('face',{size:.059},scene)
+  face.parent=cube;face.rotation.x=Math.PI/2;face.position.y=.0066
+  const t=new B.DynamicTexture('glyphe',128,scene,false)
+  face.material=couleur('ivoire','#000000');face.material.emissiveTexture=t
+  return {cube,t}
+ })
+ let prise=null
+ function ranger(){
+  const main=mainVue()
+  sacAR.setEnabled(!cache&&aTirer>0&&actif())
+  pieces.forEach((p,k)=>{
+   const {cube,t}=p
+   if(prise?.k===k)return
+   const vu=!cache&&k<main.length&&visible(k)
+   cube.setEnabled(vu)
+   if(!vu)return
+   const actifK=choix===k||echange?.has(k)
+   cube.position.set((xMain(ordre.indexOf(k))-550)/2000,actifK ? .041 : .022,-.279)
+   cube.rotation.x=-.14
+   const l=main[k],id=l+valeur(l,g)+!!actifK
+   if(p.id===id)return
+   p.id=id
+   const c=t.getContext()
+   c.fillStyle=actifK?'#f7bf52':'#f6dfac';c.fillRect(0,0,128,128)
+   c.fillStyle='#422414';c.font='86px "Abril Fatface"';c.textAlign='center'
+   c.fillText(l==='*'?'★':l,57,91);c.font='bold 30px Jost';c.fillText(valeur(l,g),108,114)
+   t.update()
+  })
+ }
+ function lacher(){prise=null;drag=null;ranger()}
+ function manipuler(h){
+  if(prise&&prise.h!==h)return
+  const hit=scene.pickWithRay(h.ray,m=>m===plan||!prise&&(m===sacAR||m===trou||m===bord||m.metadata?.k!==undefined))
+  if(hit.hit){h.point.position.copyFrom(hit.pickedPoint);h.point.setEnabled(true)}
+  const uv=hit.pickedMesh===plan?hit.getTextureCoordinates():null
+  const x=uv?uv.x*1100:-1,y=uv?(1-uv.y)*1560:-1
+  if(prise){
+   const {k,sac,depart}=prise,cube=pieces[k].cube
+   const pos=hit.hit?hit.pickedPoint:h.ro.add(h.rd.scale(.36))
+   const local=B.Vector3.TransformCoordinates(pos,racine.getWorldMatrix().clone().invert())
+   cube.position.copyFrom(local);cube.position.y=Math.max(.045,local.y+.04)
+   cube.rotation.x=0
+   if(!h.tr){
+    if(sac){
+     if(!uv)aTirer=0
+     else if(y>=1250&&y<1430)aTirer--
+     clic();lacher();dessiner()
+    }else{
+     if(drag)drag.bouge=!!uv&&Math.hypot(x-depart[0],y-depart[1])>52
+     prise=null;deposer(x,y)
+    }
+   }
+   return
+  }
+  if(!h.trDown||!hit.hit)return
+  const m=hit.pickedMesh
+  if(m===sacAR||m===trou||m===bord){
+   if(!aTirer||!actif()||panneau||joker)return
+   const k=mainVue().length-aTirer
+   aTirer--;ranger();aTirer++
+   prise={h,k,sac:true};return
+  }
+  const k=m.metadata?.k
+  const depart=k===undefined?[x,y]:[xMain(ordre.indexOf(k)),1340]
+  appui(...depart)
+  if(drag)prise={h,k:drag.k,depart}
+ }
  const xr=await scene.createDefaultXRExperienceAsync({disableDefaultUI:true,disableTeleportation:true,disablePointerSelection:true,disableNearInteraction:true,disableHandTracking:true,inputOptions:{doNotLoadControllerMeshes:true}})
  const baseXR=xr.baseExperience,cam=baseXR.camera
  const mains=[0,1].map(()=>{
@@ -849,11 +1152,11 @@ async function preparerAR(){
   racine.rotation.y=Math.atan2(f.x,f.z)
   racine.position.set(cam.position.x+.55*Math.sin(racine.rotation.y),.76,cam.position.z+.55*Math.cos(racine.rotation.y))
  }
- const menu=MenuCasque({scene,mains:()=>mains,tete:()=>cam,pulse:()=>{},tic:clic,quitter:()=>baseXR.exitXRAsync(),sortie:'Quitter l’AR',panneau:[plan,support],
+ const menu=MenuCasque({scene,mains:()=>mains,tete:()=>cam,pulse:()=>{},tic:clic,quitter:()=>baseXR.exitXRAsync(),sortie:'Quitter l’AR',panneau:[plan,support,accessoires],
  theme:{fond:'#133a2b',fond2:'#245740',texte:'#f4ecd8',doux:'#b9c9ba',filet:'#967a49',fort:'#f2c75c',surFort:'#133a2b',police:'Jost',affiche:'"Abril Fatface",serif',rond:14},
  pret:()=>true,enJeu:()=>false,pause:()=>{},ou:p=>B.Vector3.TransformCoordinatesToRef(new B.Vector3(0,.085,.42),racine.getWorldMatrix(),p),
  perte:()=>g.fin?'':'Tu quitteras la partie.',
- menu:()=>({titre:'Le Mot juste',fort:{t:'Reprendre',f:()=>{}},infos:'Vise une lettre puis sa case. Joystick vertical pour la hauteur.',
+ menu:()=>({titre:'Le Mot juste',fort:{t:'Reprendre',f:()=>{}},infos:'Gâchette pour tirer du sac et déposer les lettres. Joystick vertical pour la hauteur.',
  liste:[{t:'Recentrer le plateau',f:centrer},['solo','local'].includes(mode)&&{t:'Recommencer',sur:{t:'Recommencer ?',x:'La partie en cours sera perdue.',oui:'Recommencer'},f:()=>commencer(mode)}]})})
  let debutAR=true
  function imageAR(){
@@ -874,24 +1177,18 @@ async function preparerAR(){
    if(!menu.ouvert&&Math.abs(y)>.2)racine.position.y=Math.max(.35,Math.min(1.45,racine.position.y-y*.0004*engine.getDeltaTime()))
   }
   menu.image()
-  for(const h of mains)if(h.ok&&!menu.ouvert){
-   const hit=scene.pickWithRay(h.ray,m=>m===plan)
-   if(!hit.hit)continue
-   h.point.position.copyFrom(hit.pickedPoint);h.point.setEnabled(true)
-   if(h.trDown){
-    const uv=hit.getTextureCoordinates()
-    appui(uv.x*1100,(1-uv.y)*1560);drag=null
-   }
-  }
+  if(prise&&(menu.ouvert||!prise.h.ok||!actif()))lacher()
+  if(!menu.ouvert)for(const h of mains)if(h.ok)manipuler(h)
  }
  scene.onBeforeRenderObservable.add(imageAR)
- baseXR.sessionManager.onXRSessionEnded.add(()=>{engine.stopRenderLoop();menu.ranger();rafraichir=()=>{};debutAR=true})
+ baseXR.sessionManager.onXRSessionEnded.add(()=>{engine.stopRenderLoop();menu.ranger();rafraichir=()=>{};debutAR=true;immersif=false;aTirer=0;lacher();dessiner()})
  $('casque').hidden=false
  $('casque').onclick=async()=>{
   try{
-   rafraichir=()=>{texture.getContext().drawImage(table,0,0);texture.update()}
+   rafraichir=()=>{ranger();texture.getContext().drawImage(table,0,0);texture.update()}
    rafraichir()
    await baseXR.enterXRAsync('immersive-ar','local-floor')
+   immersif=true;aTirer=actif()&&!Object.keys(pose).length&&!echange?mainVue().length:0;dessiner()
    engine.runRenderLoop(()=>scene.render())
   }catch{note='Entrée en AR impossible';dessiner()}
  }

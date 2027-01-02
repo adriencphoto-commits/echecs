@@ -5,10 +5,11 @@ voix.onChange=()=>{
  $('micro').textContent=voix.mic?'Couper le micro':'Activer le micro'
  if(voix.err){note=voix.err;dessiner()}
 }
-function commencer(m,partie=debut(),camp=0){
+function commencer(m,partie=debut(+$("format").value),camp=0){
+ if(m!=='direct'||mode!=='direct'||!partie.tour)conservees=[0,0]
  $('micro').hidden=m!=='direct';mode=m;g=partie;moi=camp;cache=false;attente=false;note='';pose={};choix=confirme=-1;drag=null
  $('menu').hidden=true;$('actions').hidden=false;document.body.className=''
- $('envoyer').hidden=true;dessiner()
+ $('envoyer').hidden=true;initialiserTour();if(fondN!==taille(g)||ancienFond!==!g.n)fond();dessiner()
 }
 function quitter(){
  voix.quit();net.gone(true);net.close(true)
@@ -55,38 +56,90 @@ net.onMessage=m=>{
  if(!net.host&&m.k==='plateau'&&valide(m.partie,true))commencer('direct',m.partie,1)
  if(net.host&&m.k==='coup'&&g.tour%2===1&&m.tour===g.tour){
   const c=m.c
-  if(c===null||c==='echange'||(c&&typeof c==='object'&&!Array.isArray(c)))jouer(g,c)
-  synchroniser();dessiner()
+  if(c===null||c==='echange'||(c&&typeof c==='object'))jouer(g,c)
+  initialiserTour();synchroniser();dessiner()
  }
 }
 function envoi(c){
+ const p=g.tour%2
+ const reste=mainVue().length-(c===null?0:c==='echange'?mainVue().length:Object.keys(c).length)
  if(mode==='direct'&&!net.host){
   const erreur=jouer(structuredClone(g),c)
   if(erreur)note=erreur
-  else {attente=true;net.tell({k:'coup',c,tour:g.tour})}
+  else {conservees[p]=reste;attente=true;net.tell({k:'coup',c,tour:g.tour})}
   dessiner();return
  }
  const erreur=jouer(g,c)
  if(erreur){note=erreur;dessiner();return}
- pose={};choix=confirme=-1;note='';clic()
+ conservees[p]=reste;initialiserTour();note='';clic()
  if(mode==='direct')synchroniser()
  if(mode==='local'&&!g.fin)cache=true
  if(mode==='loin'){
   $('envoyer').hidden=false;note='Envoie le lien à ton ami'
-  const lien=location.origin+location.pathname.replace(/index[.]html$/,'')+'#2'+coderTour(g)
+  const lien=location.origin+location.pathname.replace(/index[.]html$/,'')+(g.n?'#3'+coderPartie(g):'#2'+coderTour(g))
   $('envoyer').onclick=()=>partager(lien)
  }
  dessiner()
- if(mode==='solo'&&!g.fin)setTimeout(()=>{jouer(g,mado(g));clic();dessiner()},550)
+ if(mode==='solo'&&!g.fin){
+  const partie=g
+  setTimeout(()=>{if(g===partie){jouer(g,mado(g,+$('niveau').value));initialiserTour();clic();dessiner()}},480)
+ }
 }
 function valide(s,direct=false){
- const chaine=(v,n)=>typeof v==='string'&&v.length<=n&&/^[A-Z]*$/.test(v)
- if(!s||!Array.isArray(s.grille)||s.grille.length!==121||!s.grille.every(l=>chaine(l,1))||
- !Array.isArray(s.mains)||s.mains.length!==2||!s.mains.every(l=>chaine(l,6))||
+ if(!s||s.n!==undefined&&![11,13].includes(s.n))return false
+ const n=taille(s)
+ if(!Array.isArray(s.grille)||s.grille.length!==n*n||!s.grille.every(l=>typeof l==='string'&&/^[A-Za-z]?$/.test(l))||
+ !Array.isArray(s.mains)||s.mains.length!==2||!s.mains.every(l=>typeof l==='string'&&l.length<=capacite(s)&&/^[A-Z*]*$/.test(l))||
  !Array.isArray(s.points)||s.points.length!==2||!s.points.every(Number.isSafeInteger)||
  !Number.isSafeInteger(s.tour)||s.tour<0||!Number.isInteger(s.passes)||typeof s.fin!=='boolean'||
  !Array.isArray(s.dernier)||typeof s.info!=='string'||s.info.length>80||typeof s.pioche!=='string')return false
- return direct?/^\?{0,110}$/.test(s.pioche):chaine(s.pioche,110)&&[...s.grille.join('')+s.mains.join('')+s.pioche].sort().join('')===[...sac].sort().join('')
+ if(s.n&&(!Array.isArray(s.h)||s.h.length!==s.tour||!s.h.every(c=>c==='p'||c==='e'||Array.isArray(c)&&c.length<=7&&c.every(i=>Number.isInteger(i)&&s.grille[i]))))return false
+ if(!s.n&&(s.h!==undefined||s.grille.some(l=>l!==l.toUpperCase())))return false
+ if(direct)return /^\?{0,110}$/.test(s.pioche)
+ const total=s.grille.join('').replace(/[a-z]/g,'*')+s.mains.join('')+s.pioche
+ return /^[A-Z*]*$/.test(s.pioche)&&[...total].sort().join('')===[...(s.n?lettres(n):sac)].sort().join('')
+}
+// V3 : une seule copie des lettres. Chaque tour décrit les cases ajoutées,
+// ce qui permet de retrouver le plateau, les scores et le journal.
+function coderPartie(s){
+ let flux=''
+ for(const c of s.h){
+  if(typeof c==='string')flux+=c
+  else{
+   flux+=String.fromCharCode(c.length)
+   for(const i of c)flux+=String.fromCharCode(i)+s.grille[i]
+  }
+ }
+ return [s.n,...s.mains,s.pioche,btoa(flux).replaceAll('/','_').replaceAll('+','-').replaceAll('=','')].join('~')+'_'
+}
+function lirePartie(hash){
+ const [format,a,b,pioche,texte]=hash.slice(2,-1).split('~')
+ if(!['11','13'].includes(format)||!hash.endsWith('_'))throw Error()
+ const s=debut(+format),flux=atob(texte.replaceAll('_','/').replaceAll('-','+'))
+ for(let j=0;j<flux.length;){
+  if(s.fin)throw Error()
+  const t=flux[j++]
+  if(t==='e'||t==='p'){
+   s.info=t==='e'?'Chevalet échangé':'Tour passé';s.passes++;s.dernier=[];s.h.push(t)
+  }else{
+   const nb=t.charCodeAt(0),cases=[]
+   if(nb<1||nb>7)throw Error()
+   for(let k=0;k<nb;k++){
+    const i=flux.charCodeAt(j++),l=flux[j++]
+    if(!l||!/^[a-zA-Z]$/.test(l)||s.grille[i]!=='')throw Error()
+    cases.push(i);s.grille[i]=l
+   }
+   const r=compter(s,s.grille,cases)
+   if(!r.nom)throw Error()
+   s.points[s.tour%2]+=r.score;s.info=r.nom+'  +'+r.score;s.passes=0;s.dernier=cases;s.h.push(cases)
+  }
+  s.tour++;s.fin=s.passes>=4
+ }
+ s.mains=[a,b];s.pioche=pioche
+ if(!a||!b)s.fin=true
+ if(s.fin)s.points=s.points.map((v,i)=>v-[...s.mains[i]].reduce((a,l)=>a+valeur(l,s),0))
+ if(!valide(s)||coderPartie(s)!==hash.slice(2))throw Error()
+ return s
 }
 // V2 : les nombres dans la grille comptent les cases vides consécutives.
 // Les lettres restent dans l'ordre exact des chevalets et de la pioche.
@@ -98,6 +151,7 @@ function coderTour(s){
 }
 function lireTour(hash){
  if(hash.length>5000)throw Error()
+ if(hash.startsWith('#3'))return lirePartie(hash)
  if(hash.startsWith('#tour-')){
   return JSON.parse(decodeURIComponent(atob(hash.slice(6).replaceAll('_','/').replaceAll('-','+'))))
  }
@@ -124,7 +178,7 @@ async function ouvrir(){
  const exemple=debut()
  Array.from('CAFE').forEach((l,i)=>exemple.grille[58+i]=l)
  Array.from('FLEUR').forEach((l,i)=>exemple.grille[60+i*11]=l)
- exemple.mains[0]='BISTRO';g=exemple;dessiner()
+ exemple.mains[0]='BISTRO';g=exemple;initialiserTour();dessiner()
  try{
   const rep=await fetch('https://cdn.jsdelivr.net/npm/an-array-of-french-words@2.0.0/index.json',{cache:'force-cache'})
   if(!rep.ok)throw Error()
@@ -135,7 +189,7 @@ async function ouvrir(){
  }
  $('etat').textContent='';$('modes').hidden=false
  if(/^#table-\d{6}$/.test(location.hash)){salon();$('code').value=location.hash.slice(7);rejoindre()}
- if(location.hash.startsWith('#tour-')||location.hash.startsWith('#2')){
+ if(location.hash.startsWith('#tour-')||/^#[23]/.test(location.hash)){
   try{
    const s=lireTour(location.hash)
    if(!valide(s))throw Error()

@@ -23,6 +23,10 @@ summary{cursor:pointer;color:#f2c75c}
 #etat{color:#ffd988;font-size:16px}
 #xr{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
 @media(max-width:780px){body #menu{bottom:auto;top:50%;left:50%;transform:translate(-50%,-50%);padding:16px}.enMenu #table{margin:0}}
+#options{display:flex;gap:12px;margin-top:12px}
+#options label{flex:1;font-size:15px}
+#options select{display:block;width:100%;margin-top:4px;padding:8px 4px;border:1px solid #dcb77188;border-radius:7px;background:#163b31;color:#fff0ce;font:16px Jost,sans-serif}
+nav{flex-wrap:wrap}
 </style></head>
 <body class="enMenu">
 <main>
@@ -32,7 +36,9 @@ summary{cursor:pointer;color:#f2c75c}
 </main>
 <div id="menu">
 <header id="tete"><button id="arriere" onclick="location.href='../'">←</button><h1>Le Mot juste</h1><p>Le Guéridon · Jeu de lettres en français</p></header>
-<section class="modes" id="modes" hidden>
+<div id="options"><label>Plateau<select id="format"><option value="11">Rapide · 11 × 11</option><option value="13" selected>Normal · 13 × 13</option></select></label>
+<label>Contre Mado<select id="niveau"><option value="0">Facile</option><option value="1" selected>Intermédiaire</option><option value="2">Experte</option></select></label></div>
+<section class="modes"  id="modes" hidden>
 <button onclick="commencer('solo')"><b>Contre Mado</b><span>Affronte une habituée du café</span></button>
 <button onclick="commencer('local')"><b>Même écran</b><span>Passez-vous le téléphone</span></button>
 <button onclick="salon()"><b>En direct</b><span>À deux en ligne, par lien ou par code</span></button>
@@ -47,7 +53,8 @@ summary{cursor:pointer;color:#f2c75c}
 <button hidden id="retry" onclick="location.reload()">Réessayer</button>
 <details><summary>Comment jouer ?</summary>
 Fais glisser tes lettres ou touche une lettre puis sa case. Pose un mot horizontal ou vertical sur l’étoile, puis raccorde chaque coup au plateau. Tous les mots formés doivent figurer dans le lexique, sans accents. Touche une tuile provisoire pour la reprendre.<br>
-Les cases ×2 et ×3 multiplient la valeur de la lettre à la pose. Chaque mot supplémentaire vaut 5 points de plus. Échanger toutes tes lettres coûte un tour. La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.</details>
+Les cases L multiplient la lettre, les cases M multiplient le mot, uniquement à la pose. L’étoile double le mot. Chaque croisement compte. Poser les sept lettres rapporte 35 points de plus. Les deux jokers ★ valent zéro. Choisis leur lettre à la pose.<br>
+Glisse une lettre sur une autre pour les permuter. Échanger permet de choisir les lettres à remplacer et coûte un tour. Touche le score du coup pour le détail. En AR, utilise la gâchette pour prendre une lettre sur le chevalet et relâche-la sur sa case. Tire les lettres du sac ou touche-le pour compléter ta main. En direct, la personne qui crée la table choisit le format.<br> La partie finit après quatre tours sans pose ou dès qu’un chevalet reste vide. On déduit les lettres restantes. En différé, partage le dernier lien uniquement avec ton partenaire, il contient la partie entière.</details>
 <section class="pied2"><a class="lien" href="../../ludaro/">Ludaro</a><a class="lien" href="credits.html">Crédits</a></section>
 </div>
 <canvas id="xr"></canvas>
