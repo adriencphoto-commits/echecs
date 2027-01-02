@@ -133,6 +133,18 @@ body:not(.casque) #menu :is(#ticket,#moncode){background:none;color:var(--ui-dou
 </style>
 <script data-goatcounter="https://ludaro.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>
+<style>
+/* Choix du nombre de joueurs. Les accès communs restent visibles. */
+body #menu .public{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--ui-filet,#ffffff55);border-radius:11px;background:#0002}
+body #menu .public label{position:relative;display:grid;place-items:center;min-height:44px;font:600 18px/1.15 var(--ui-police,system-ui);color:var(--ui-texte,#fff);border-radius:7px;cursor:pointer;margin:0;padding:0}
+body #menu .public input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+body #menu .public label:has(:checked){background:var(--ui-fort,#fff1ce);color:var(--ui-surfort,#15281e)}
+body #menu .public label:has(:focus-visible){outline:3px solid var(--ui-accent,#ffd16c);outline-offset:2px}
+body #menu .public i{font-style:normal}
+html:lang(es) #menu .public i[lang=fr],html:not(:lang(es)) #menu .public i[lang=es],
+body #menu .public:has(#choix-seul:checked) ~ [data-public=multi],
+body #menu .public:has(#choix-multi:checked) ~ [data-public=solo]{display:none!important}
+</style>
 </head>
 <body data-etat="accueil">
 <canvas id="vue" aria-label="Échiquier en 3D"></canvas>
@@ -143,7 +155,11 @@ body:not(.casque) #menu :is(#ticket,#moncode){background:none;color:var(--ui-dou
 <main id="menu">
   <header id="tete"><button id="arriere" type="button" aria-label="Retour">←</button><h1 id="titre">Le Guéridon</h1><p id="sous"></p></header>
   <div id="jeux" role="group" aria-label="Choix du jeu"><button type="button" id="o-jeu-0"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M33 77c0-16 13-21 15-31-6 4-12 6-16 10-4 4-10 1-10-5 0-6 9-14 13-24 2-5 6-8 10-9l2-10 9 9c16 3 25 18 24 41 0 8-1 13-1 19zM20 81h60v10H20z"/></svg>Échecs</button><button type="button" id="o-jeu-1"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M50 50c-22 0-38 7-38 16v12c0 9 16 16 38 16s38-7 38-16V66c0-9-16-16-38-16zM50 57c15 0 26 4 26 9s-11 9-26 9-26-4-26-9 11-9 26-9zM22 40l-6-26 17 12L50 6l17 20 17-12-6 26c-7-3-17-4-28-4s-21 1-28 4z"/></svg>Dames</button><button type="button" id="o-jeu-2"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 14h76v66H12zM24 31a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM58 31a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM24 62a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM58 62a9 9 0 1 0 18 0a9 9 0 1 0-18 0zM6 84h88v8H6z"/><circle cx="33" cy="62" r="6" fill="currentColor"/><circle cx="67" cy="31" r="6" fill="currentColor"/></svg>Quatre à la suite</button><button type="button" id="o-jeu-3"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 30a13 13 0 0 1 8 23c2 9 6 15 12 21H30c6-6 10-12 12-21a13 13 0 0 1 8-23zM6 80h88v8H6zM8 14h50v9H8zM83 14h9v48h-9z"/></svg>Chicane</button></div>
-  <section data-v="accueil" class="modes"><button id="v-reprise" class="premier" type="button" hidden><b>Reprendre</b><span id="m-reprise"></span></button><button id="v-solo" type="button"><b>Contre un bot</b><span>quatre adversaires, quatre niveaux</span></button><button id="v-meme" type="button"><b>Même écran</b><span>on se passe le téléphone</span></button><button id="v-duo" type="button"><b>En direct</b><span>chacun son appareil, en même temps</span></button><button id="v-loin" type="button"><b>Chacun son tour</b><span id="m-loin"></span></button><p id="note"></p></section>
+  <section data-v="accueil" class="modes"><button id="v-reprise" class="premier" type="button" hidden><b>Reprendre</b><span id="m-reprise"></span></button><div class="public" role="radiogroup" aria-label="Mode">
+<label><input type="radio" name="public" id="choix-seul" value="solo" checked>Solo</label>
+<label><input type="radio" name="public" id="choix-multi" value="multi"><i lang="fr">À plusieurs</i><i lang="es">En grupo</i></label>
+</div>
+<button data-public="solo" id="v-solo" type="button"><b>Contre un bot</b><span>quatre adversaires, quatre niveaux</span></button><button data-public="multi" id="v-meme" type="button"><b>Même écran</b><span>on se passe le téléphone</span></button><button data-public="multi" id="v-duo" type="button"><b>En direct</b><span>chacun son appareil, en même temps</span></button><button data-public="multi" id="v-loin" type="button"><b>Chacun son tour</b><span id="m-loin"></span></button><p id="note"></p></section>
   <section data-v="solo"><div id="habitues" role="group" aria-label="Adversaire"></div><div id="o-solo" style="display:grid;gap:12px"></div></section>
   <section id="fin" data-v="pause duo"><div id="bilan"><div><span id="b-qui">Toi</span><b id="b-moi">0</b></div><div><span id="b-nom"></span><b id="b-lui">0</b></div></div><dl id="stats"></dl><button id="revoir" type="button" hidden>Revoir la partie</button></section>
   <section data-v="duo">
@@ -1458,7 +1474,7 @@ class Son {
    qu'ils sont légaux ; les gestes passent par un canal rapide.
    ============================================================ */
 const PEER_LIB = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
-const VERSION = +'202701021305' || 1, KEEP = 180000;
+const VERSION = +'202701021341' || 1, KEEP = 180000;
 const PREFIX = 'ludaro-echecs-v1-', PK = 30;
 
 /* Trop de codes faux : on attend 5 minutes, puis 10, 20… une heure au plus. Le compte est commun aux jeux du site. */
