@@ -644,7 +644,7 @@ function envoi(c){
  if(mode==='local'&&!g.fin)cache=true
  if(mode==='loin'){
   $('envoyer').hidden=false;note='Envoie le lien à ton ami'
-  const lien=base+'#tour-'+btoa(encodeURIComponent(JSON.stringify(g))).replaceAll('/','_').replaceAll('+','-')
+  const lien=location.origin+location.pathname.replace(/index[.]html$/,'')+'#2'+coderTour(g)
   $('envoyer').onclick=()=>partager(lien)
  }
  dessiner()
@@ -658,6 +658,36 @@ function valide(s,direct=false){
  !Number.isSafeInteger(s.tour)||s.tour<0||!Number.isInteger(s.passes)||typeof s.fin!=='boolean'||
  !Array.isArray(s.dernier)||typeof s.info!=='string'||s.info.length>80||typeof s.pioche!=='string')return false
  return direct?/^\?{0,110}$/.test(s.pioche):chaine(s.pioche,110)&&[...s.grille.join('')+s.mains.join('')+s.pioche].sort().join('')===[...sac].sort().join('')
+}
+// V2 : les nombres dans la grille comptent les cases vides consécutives.
+// Les lettres restent dans l'ordre exact des chevalets et de la pioche.
+function coderTour(s){
+ const grille=s.grille.map(l=>l||'_').join('').replace(/_+/g,v=>v.length)
+ const info=s.info==='Tour passé'?'p':s.info==='Chevalet échangé'?'e':s.info.replace('  +','-')
+ const dernier=s.dernier.map(i=>i.toString(36).padStart(2,'0')).join('')
+ return [s.tour,s.passes,+s.fin,...s.points,info,dernier,grille,...s.mains,s.pioche].join('~')+'_'
+}
+function lireTour(hash){
+ if(hash.length>5000)throw Error()
+ if(hash.startsWith('#tour-')){
+  return JSON.parse(decodeURIComponent(atob(hash.slice(6).replaceAll('_','/').replaceAll('-','+'))))
+ }
+ if(hash.length>400||!hash.endsWith('_'))throw Error()
+ const champs=hash.slice(2,-1).split('~')
+ const [tour,passes,fin,a,b,msg,cases,plateau,m1,m2,pioche]=champs
+ if(champs.length!==11||!/^[01]$/.test(fin)||!/^([0-3][0-9a-z]){0,6}$/.test(cases)||
+    !/^(p|e|[A-Z]{2,11}-[0-9]+)$/.test(msg)||!/^[A-Z0-9]+$/.test(plateau))throw Error()
+ const grille=[]
+ for(const v of plateau.match(/[A-Z]|[0-9]+/g)){
+  if(+v>121)throw Error()
+  if(+v)grille.push(...Array(+v).fill(''))
+  else grille.push(v)
+ }
+ const dernier=(cases.match(/../g)||[]).map(v=>parseInt(v,36))
+ const info=msg==='p'?'Tour passé':msg==='e'?'Chevalet échangé':msg.replace('-','  +')
+ const s={grille,mains:[m1,m2],pioche,points:[+a,+b],tour:+tour,passes:+passes,fin:fin==='1',info,dernier}
+ if(dernier.some(i=>!grille[i])||coderTour(s)!==hash.slice(2))throw Error()
+ return s
 }
 async function ouvrir(){
  await document.fonts.load('600 40px Jost');await document.fonts.load('40px "Abril Fatface"')
@@ -676,10 +706,9 @@ async function ouvrir(){
  }
  $('etat').textContent='';$('modes').hidden=false
  if(/^#table-\d{6}$/.test(location.hash)){salon();$('code').value=location.hash.slice(7);rejoindre()}
- if(location.hash.startsWith('#tour-')){
+ if(location.hash.startsWith('#tour-')||location.hash.startsWith('#2')){
   try{
-   if(location.hash.length>5000)throw Error()
-   const s=JSON.parse(decodeURIComponent(atob(location.hash.slice(6).replaceAll('_','/').replaceAll('-','+'))))
+   const s=lireTour(location.hash)
    if(!valide(s))throw Error()
    commencer('loin',s,s.tour%2)
   }catch{$('etat').textContent='Lien incomplet. Redemande le dernier coup.'}
