@@ -55,7 +55,7 @@ async function preparerAR(){
   return bateau
  })
  const updateScope=longueVue(B,scene,racine,bateaux,mains,cam)
- const projectiles=Array.from({length:3},()=>{
+ const projectiles=Array.from({length:5},()=>{
   const boule=B.MeshBuilder.CreateSphere('obus',{diameter:.012,segments:6},scene)
   boule.parent=racine;boule.material=new B.StandardMaterial('cuivre',scene)
   boule.material.disableLighting=true;boule.material.emissiveColor=new B.Color3(1,.66,.23)

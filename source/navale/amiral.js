@@ -1,6 +1,22 @@
 // Les deux navigateurs connaissent les actions, seul le défenseur résout la cible.
-const armes=['Canon','Sonar','Salve','Avion','Torpille']
-const aide=['','Centre du carré 3 × 3','Trois cases horizontales','Inspecte une ligne','De gauche à droite']
+const armes=['Canon','Sonar','Salve','Avion','Torpille','Grenade','Radar']
+const aide=[
+ null,
+ ['Compte les cases occupées dans','un carré de 3 × 3. Passe la main.'],
+ ['Tire sur trois cases côte à côte','sur la même ligne.'],
+ ['Signale un navire encore à flot','sur la ligne. Passe la main.'],
+ ['Traverse la ligne de gauche à droite','jusqu’au premier impact.'],
+ ['Frappe la cible et ses voisines','en croix, sans les diagonales.'],
+ ['Compte les cases occupées dans','la colonne. Passe la main.']
+]
+function afficherAide(){
+ texte(aide[arme][0],550,46,48,or)
+ texte(aide[arme][1],550,99,45)
+}
+const reconnaissance=w=>w===1||w===3||w===6
+const boutonsAmiral=armes.slice(1).map((_,j)=>({
+ k:j+1,x:444+j%2*308,y:1220+Math.floor(j/2)*104,l:298,h:97
+}))
 let arme=0,vibrer=()=>{},prochaineVoix=0
 function zone(i,w){
  const ligne=Math.floor(i/10)*10
@@ -8,16 +24,18 @@ function zone(i,w){
   const centre=Math.max(1,Math.min(8,i%10))+10*Math.max(1,Math.min(8,Math.floor(i/10)))
   return [-11,-10,-9,-1,0,1,9,10,11].map(d=>centre+d)
  }
+ if(w===5)return [i,i-10,i+10,i-1,i+1].filter(x=>x===i||voisin(i,x))
+ if(w===6)return Array.from({length:10},(_,j)=>j*10+i%10)
  if(w===2)return [0,1,2].map(d=>ligne+Math.min(7,Math.max(0,i%10-1))+d)
  return w?[0,1,2,3,4,5,6,7,8,9].map(d=>ligne+d):[i]
 }
 function possible(i,w){
- return valide(i)&&Number.isInteger(w)&&w>=0&&w<5&&(!w||g.amiral&&!g.usages[g.tour][w])&&
- (w===1||w===3||zone(i,w).some(x=>!g.tirs[1-g.tour][x]))
+ return valide(i)&&Number.isInteger(w)&&w>=0&&w<armes.length&&(!w||g.amiral&&!g.usages[g.tour][w])&&
+ (reconnaissance(w)||zone(i,w).some(x=>!g.tirs[1-g.tour][x]))
 }
 function resoudre(i,w){
  const c=1-g.tour,t={...g.tirs[c]},f=g.f[c],cases=zone(i,w)
- if(w===1)return {info:cases.filter(x=>f.some(s=>s.includes(x))).length,coups:[]}
+ if(w===1||w===6)return {info:cases.filter(x=>f.some(s=>s.includes(x))).length,coups:[]}
  if(w===3)return {info:+f.some(s=>s.some(x=>cases.includes(x))&&s.some(x=>!t[x])),coups:[]}
  const coups=[]
  for(const x of cases){
@@ -31,7 +49,7 @@ function resoudre(i,w){
 }
 function verifier(i,w,r){
  if(!r||!Array.isArray(r.coups))return false
- if(w===1||w===3)return !r.coups.length&&Number.isInteger(r.info)&&r.info>=0&&r.info<=(w===1?9:1)
+ if(reconnaissance(w))return !r.coups.length&&Number.isInteger(r.info)&&r.info>=0&&r.info<=(w===3?1:zone(i,w).length)
  const t={...g.tirs[1-g.tour]},cases=zone(i,w).filter(x=>!t[x])
  if(!r.coups.length||r.coups.length>cases.length)return false
  for(const [j,h] of r.coups.entries()){
@@ -54,8 +72,8 @@ function appliquer(i,w,resultat){
   if(h.r===3)g.epaves[c].push(h.epave)
  }
  const r=Math.max(0,...coups.map(h=>h.r))
- const bilan=w===1?'Sonar '+coord(zone(i,w)[4])+' · '+info+'/9':w===3?'Ligne '+(1+Math.floor(i/10))+(info?' · Navire détecté':' · Libre'):
-   (w?armes[w]:coord(i))+' · '+['','À l’eau','Touché','Coulé'][r]+(w===2?' ('+coups.filter(h=>h.r>1).length+')':'')
+ const bilan=w===6?armes[w]+' '+coord(i)[0]+' · '+info+'/10':w===1?'Sonar '+coord(zone(i,w)[4])+' · '+info+'/9':w===3?'Ligne '+(1+Math.floor(i/10))+(info?' · Navire détecté':' · Libre'):
+   (w?armes[w]:coord(i))+' · '+['','À l’eau','Touché','Coulé'][r]+(w===2||w===5?' ('+coups.filter(h=>h.r>1).length+')':'')
  if(!r)g.renseignement[a]={bilan,cases:zone(i,w),info}
  g.dernier={i,w,r,a,bilan}
  g.fin=Object.values(g.tirs[c]).filter(v=>v>1).length===17
@@ -90,6 +108,8 @@ function tirIA(){
   else if(!u[2]&&(zoneIA.length||proches.length))w=2
   else if(!u[3]&&!proches.length&&g.n>9)w=3
   else if(!u[4]&&u[3])w=4
+  else if(!u[5]&&proches.length)w=5
+  else if(!u[6]&&u[3])w=6
  }
  appliquer(i,w,resoudre(i,w))
 }
@@ -109,16 +129,19 @@ function tableauDeBord(joueur){
  function ligne(s,y,t,c=creme){
   ctx.font='600 '+t+'px Jost';ctx.fillStyle=c;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s,0,y,612)
  }
- ligne(note||(g.demande?'Envoi…':arme?aide[arme]:bilan),1191,46,or)
  if(g.amiral){
-  for(let k=1;k<=4;k++){
-   const x=(k%2?-310:6),y=k<=2?1235:1343,pris=g.usages[moi][k]
-   rect(x,y,304,96,pris?'#233b35':arme===k?or:'#296150')
+  const retour=note||(g.demande?'Envoi…':arme?'Retouche pour annuler':d&&d.a!==moi&&!effet&&intel?intel.bilan:bilan)
+  ligne(retour+'   ·   ⚓ '+score,1180,39,or)
+  ctx.restore()
+  for(const {k,x,y,l,h} of boutonsAmiral){
+   const pris=g.usages[moi][k]
+   rect(x,y,l,h,pris?'#233b35':arme===k?or:'#296150')
    ctx.fillStyle=pris?'#aabbb4':arme===k?'#143b2e':creme
-   ctx.font='600 43px Jost';ctx.fillText(armes[k]+(pris?' ✓':''),x+152,y+50)
+   ctx.font='600 43px Jost';ctx.fillText(armes[k]+(pris?' ✓':''),x+l/2,y+h/2,l-16)
   }
-  ligne((intel?.bilan||'Amiral')+'   ·   ⚓ '+score,1491,36)
+  return
  }else{
+  ligne(note||(g.demande?'Envoi…':bilan),1191,46,or)
   ligne(mode==='local'?joueur+' · ma flotte':'Ma flotte',1290,48)
   ligne('Navires coulés   '+score,1388,44,or)
   ligne(g.bonus?'Touché ? On rejoue !':'Un tir par tour',1491,39)

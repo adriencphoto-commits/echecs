@@ -56,7 +56,7 @@ body #menu .public:has(#choix-multi:checked) ~ [data-public=solo]{display:none!i
 <button data-public="solo" onclick="commencer('solo')"><b>Contre Mado</b><span>Affronte une habituée du café</span></button>
 <button data-public="multi" onclick="commencer('local')"><b>Même écran</b><span>Passez-vous le téléphone</span></button>
 <button data-public="multi" onclick="salon()"><b>En direct</b><span>À deux en ligne, par lien ou par code</span></button>
-<label><input id="amiral" type="checkbox"> Amiral · 4 capacités par joueur</label>
+<label><input id="amiral" type="checkbox"> Amiral · 6 capacités par joueur</label>
 <label><input id="bonus" type="checkbox"> Rejouer après un tir réussi</label>
 </section>
 <section id="duo" hidden><button onclick="net.create()">Créer une table</button>
@@ -67,7 +67,7 @@ body #menu .public:has(#choix-multi:checked) ~ [data-public=solo]{display:none!i
 <p id="etat" role="status"></p>
 <button hidden id="retry" onclick="location.reload()">Réessayer</button>
 <details><summary>Comment jouer ?</summary>
-Place tes cinq navires sans les superposer. Glisse un navire ou sélectionne-le puis vise sa nouvelle proue. Utilise Tourner pour changer son orientation. En AR, utilise la gâchette.<br>Après le départ, vise le grand bassin pour tirer. Le petit montre ta flotte. Croix rouge pour un impact, cercle blanc pour un tir à l’eau. Coule les cinq navires adverses pour gagner. Par défaut, chacun tire une fois à tour de rôle. En ligne, l’hôte choisit la règle.<br><b>Amiral</b> · Choisis une capacité puis vise. Retouche le bouton pour annuler. Chaque capacité sert une fois. Le sonar compte les cases occupées dans un carré de 3 × 3. L’avion signale un navire encore à flot sur une ligne. Ces deux actions passent la main. La salve couvre trois cases horizontales. La torpille part de gauche et s’arrête au premier impact sur une case intacte. Au bord, la zone se décale vers l’intérieur.<br>En AR, vise la longue-vue à droite et maintiens la gâchette pour la porter à ton œil. Relâche pour la reposer.</details>
+Place tes cinq navires sans les superposer. Glisse un navire ou sélectionne-le puis vise sa nouvelle proue. Utilise Tourner pour changer son orientation. En AR, utilise la gâchette.<br>Après le départ, vise le grand bassin pour tirer. Le petit montre ta flotte. Croix rouge pour un impact, cercle blanc pour un tir à l’eau. Coule les cinq navires adverses pour gagner. Par défaut, chacun tire une fois à tour de rôle. En ligne, l’hôte choisit la règle.<br><b>Amiral</b> · Choisis une capacité puis vise. Retouche le bouton pour annuler. Chaque capacité sert une fois. Le sonar compte les cases occupées dans un carré de 3 × 3. L’avion signale un navire encore à flot sur une ligne. Ces deux actions passent la main. La salve couvre trois cases horizontales. La torpille part de gauche et s’arrête au premier impact sur une case intacte. Le sonar et la salve se décalent au bord. La grenade frappe la case et ses voisines en croix, dans les limites du plateau. Le radar compte les cases occupées de la colonne et passe la main.<br>En AR, vise la longue-vue à droite et maintiens la gâchette pour la porter à ton œil. Relâche pour la reposer.</details>
 <section class="pied2"><a class="lien" href="../../ludaro/">Ludaro</a><a class="lien" href="credits.html">Crédits</a></section>
 </div>
 <canvas id="xr"></canvas>

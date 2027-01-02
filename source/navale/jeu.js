@@ -186,7 +186,8 @@ function dessiner(){
   bouton(230,832,640,'Je suis prêt',true);rafraichir();return
  }
  const titre=age()<430?'Feu !':g.fin?(moi===g.tour?'Victoire !':'Défaite…'):pose()?joueur:!pret()?'En attente…':g.tour===moi?'À toi de tirer':'Tir adverse'
- texte(titre,550,74,72,or,true)
+ if(arme)afficherAide()
+ else texte(titre,550,74,72,or,true)
  const bois=ctx.createLinearGradient(0,130,0,1130)
  ;['#a86239','#643520','#814424','#512c1c'].forEach((v,i)=>bois.addColorStop(i/3,v))
  rect(35,136,1030,1008,bois,28)
@@ -195,7 +196,7 @@ function dessiner(){
  for(let j=0;j<10;j++){texte('ABCDEFGHIJ'[j],145+j*90,174,38);texte(j+1,65,257+j*90,34)}
  bassin(pose()?moi:1-moi,100,212,90,pose())
  suivreDefile();if(defile)dessinerDefile(enRelief)
- decorMarin()
+ if(!arme)decorMarin()
  if(pose()){
   texte(note||noms[choix]+' · '+tailles[choix]+' cases',550,1201,48,or)
   texte('Glisse un navire ou touche sa nouvelle proue.',550,1265,41)
@@ -219,9 +220,11 @@ function appui(x,y){
  if(cache){if(x>=230&&x<=870&&y>=832&&y<=956){cache=false;dessiner()}return}
  const i=caseXY(x,y)
  if(!pose()){
-  if(g.amiral&&pret()&&moi===g.tour&&!effet&&!g.demande&&x>=446&&x<1042&&y>=1235&&y<1439){
-   const k=1+Number(x>=744)+2*Number(y>=1343)
-   if(!g.usages[moi][k])arme=arme===k?0:k
+  const bouton=g.amiral&&boutonsAmiral.find(b=>x>=b.x&&x<b.x+b.l&&y>=b.y&&y<b.y+b.h)
+  if(bouton&&pret()&&moi===g.tour&&!effet&&!g.demande){
+   const k=bouton.k
+   if(g.usages[moi][k])return
+   arme=arme===k?0:k
    note='';dessiner();return
   }
   return tirer(i)

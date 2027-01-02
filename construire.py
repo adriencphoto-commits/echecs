@@ -31,7 +31,7 @@ page = rd('mot/index.html').replace('/*@FONTS@*/', fonts).replace('/*@INTERFACE@
 # Bataille navale
 nav = R / 'navale'
 nav.mkdir(exist_ok=True)
-reseau = rd('net.js').replace('ludaro-echecs-v1-', 'ludaro-navale-v1-').replace('echecs-table','navale-table').replace("'@V@'", '2')
+reseau = rd('net.js').replace('ludaro-echecs-v1-', 'ludaro-navale-v1-').replace('echecs-table','navale-table').replace("'@V@'", '3')
 jeu = '\n'.join([reseau, rd('_voix.js'), rd('mot/menu-casque.js'), rd('navale/amiral.js'), rd('navale/mer.js'), rd('navale/finale.js'), rd('navale/jeu.js'), rd('navale/longue-vue.js'), rd('navale/ar.js')])
 page = rd('navale/index.html').replace('/*@FONTS@*/', fonts).replace('/*@INTERFACE@*/', rd('interface.css')).replace('/*@SRC@*/', jeu)
 (nav / 'index.html').write_text(langue.traduire(page, R / 'source/navale/langue.json'), encoding='utf-8')
