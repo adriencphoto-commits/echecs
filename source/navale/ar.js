@@ -8,7 +8,7 @@ async function preparerAR(){
  script.crossOrigin='anonymous'
  await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.head.append(script)})
  const B=BABYLON,engine=new B.Engine($('xr'),true,{alpha:true,xrCompatible:true,audioEngine:false})
- const scene=new B.Scene(engine);sceneAR=scene
+ const scene=new B.Scene(engine)
  scene.clearColor=new B.Color4(0,0,0,0)
  new B.FreeCamera('repos',B.Vector3.Zero(),scene)
  const racine=new B.TransformNode('guéridon',scene)
@@ -122,13 +122,13 @@ async function preparerAR(){
   }
  }
  scene.onBeforeRenderObservable.add(imageAR)
- baseXR.sessionManager.onXRSessionEnded.add(()=>{engine.stopRenderLoop();updateScope(true);vibrer=()=>{};drag=null;menu.ranger();enCasque=false;rafraichir=()=>{};debutAR=true})
+ baseXR.sessionManager.onXRSessionEnded.add(()=>{engine.stopRenderLoop();updateScope(true);vibrer=()=>{};drag=null;menu.ranger();rafraichir=()=>{};debutAR=true})
  $('casque').hidden=false
  $('casque').onclick=async()=>{
   try{
    rafraichir=()=>{texture.getContext().drawImage(table,0,0);texture.update()}
    rafraichir()
-   await baseXR.enterXRAsync('immersive-ar','local-floor');enCasque=true
+   await baseXR.enterXRAsync('immersive-ar','local-floor')
    engine.runRenderLoop(()=>scene.render())
   }catch{note='Entrée en AR impossible';dessiner()}
  }

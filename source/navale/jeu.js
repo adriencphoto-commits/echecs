@@ -17,7 +17,7 @@ function flotte(){
 function debut(){
  return {amiral:$('amiral').checked,usages:[{},{}],epaves:[[],[]],renseignement:[],f:[flotte(),flotte()],tirs:[{},{}],prets:[false,false],tour:0,fin:false,bonus:$('bonus').checked,n:0}
 }
-let mode='',g=debut(),moi=0,choix=0,cache=false,note='',drag=null,effet=null,rafraichir=()=>{},audio,feteFaite=false,enCasque=false,sceneAR=null
+let mode='',g=debut(),moi=0,choix=0,cache=false,note='',drag=null,effet=null,rafraichir=()=>{},audio
 const net=new Net(()=>({g,moi})),voix=new Voice(net),base=location.href.split('#')[0]
 const pose=()=>!g.prets[moi],pret=()=>g.prets.every(Boolean)
 function clic(type=0){
@@ -185,8 +185,6 @@ function dessiner(){
   texte('Garde ta flotte à l’abri des regards.',550,730,46)
   bouton(230,832,640,'Je suis prêt',true);rafraichir();return
  }
- const fini=!!g.fin&&age()>=430
- if(fini!==feteFaite&&(fini||!g.fin)){feteFaite=fini;if(!fini)Fete.stop();else Fete.lancer({jeu:'navale',gagne:mode==='local'||moi===g.tour,xr:enCasque,scene:sceneAR,devant:.8,taille:.3,dossier:'../sons/'})}
  const titre=age()<430?'Feu !':g.fin?(moi===g.tour?'Victoire !':'Défaite…'):pose()?joueur:!pret()?'En attente…':g.tour===moi?'À toi de tirer':'Tir adverse'
  texte(titre,550,74,72,or,true)
  const bois=ctx.createLinearGradient(0,130,0,1130)
