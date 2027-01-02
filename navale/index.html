@@ -100,7 +100,7 @@ body #menu .public:has(#choix-multi:checked) ~ [data-public=solo]{display:none!i
 <input hidden id="copie" readonly aria-label="Lien à envoyer">
 </main>
 <div id="menu">
-<header id="tete"><button id="arriere" onclick="location.href='../'">←</button><h1>Bataille navale</h1><p>Le Guéridon · Deux flottes · 10 × 10 cases</p></header>
+<header id="tete"><button id="arriere" onclick="location.href='../../ludaro/'">←</button><h1>Bataille navale</h1><p>Le Guéridon · Deux flottes · 10 × 10 cases</p></header>
 <section class="modes" id="modes">
 <div class="public" role="radiogroup" aria-label="Mode">
 <label><input type="radio" name="public" id="choix-seul" value="solo" checked>Solo</label>
@@ -428,7 +428,7 @@ function MenuCasque(o) {
   const quitter = () => { fini(); return Promise.resolve(o.quitter()).catch(() => { }); };
   const demander = (q, f) => { page = { t: q.t, x: q.x, oui: q.oui, f }; return true; };
   function sortir() { const p = o.perte && o.perte(false); return p ? demander({ t: nomSortie() + ' ?', x: p, oui: (LANGUE==="en"?"Yes, leave":LANGUE==="es"?"Sí, salir":LANGUE==="eo"?"Jes, eliri":'Oui, quitter') }, () => { quitter(); }) : void quitter(); }
-  function ailleurs() { const p = o.perte && o.perte(true), f = () => { quitter().then(() => { location.href = '../'; }); }; return p ? demander({ t: (LANGUE==="en"?"Switch games?":LANGUE==="es"?"¿Cambiar de juego?":LANGUE==="eo"?"Ĉu ŝanĝi ludon?":'Changer de jeu ?'), x: p, oui: (LANGUE==="en"?"Yes, switch":LANGUE==="es"?"Sí, cambiar":LANGUE==="eo"?"Jes, ŝanĝi":'Oui, changer') }, f) : f(); }
+  function ailleurs() { const p = o.perte && o.perte(true), f = () => { quitter().then(() => { location.href = '../../ludaro/'; }); }; return p ? demander({ t: (LANGUE==="en"?"Switch games?":LANGUE==="es"?"¿Cambiar de juego?":LANGUE==="eo"?"Ĉu ŝanĝi ludon?":'Changer de jeu ?'), x: p, oui: (LANGUE==="en"?"Yes, switch":LANGUE==="es"?"Sí, cambiar":LANGUE==="eo"?"Jes, ŝanĝi":'Oui, changer') }, f) : f(); }
   function choisir(q) { if (q.sur) return demander(q.sur, q.f); return q.f(); }
   const mettreEnPause = () => { if (o.enJeu()) o.pause(); };
   function ouvrir() { if (ouvert) return; ouvert = true; page = null; loin = 0; for (const e of E) { e.chaud = null; e.verrou = true; } if (chaudP !== null) { chaudP = null; dessinerPastille(); } pastille.m.setEnabled(false); mettreEnPause(); cacherJeu(true); placer(); cle = signer(); dessiner(); panneau.m.setEnabled(true); if (o.tic) o.tic(); }

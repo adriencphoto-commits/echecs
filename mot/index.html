@@ -101,7 +101,7 @@ body #menu .public:has(#choix-multi:checked) ~ [data-public=solo]{display:none!i
 <input hidden id="copie" readonly aria-label="Lien à envoyer">
 </main>
 <div id="menu">
-<header id="tete"><button id="arriere" onclick="location.href='../'">←</button><h1>Le Mot juste</h1><p>Le Guéridon · Jeu de lettres en français</p></header>
+<header id="tete"><button id="arriere" onclick="location.href='../../ludaro/'">←</button><h1>Le Mot juste</h1><p>Le Guéridon · Jeu de lettres en français</p></header>
 <div id="options"><label>Plateau<select id="format"><option value="11">Rapide · 11 × 11</option><option value="13" selected>Normal · 13 × 13</option></select></label>
 <label>Contre Mado<select id="niveau"><option value="0">Facile</option><option value="1" selected>Intermédiaire</option><option value="2">Experte</option></select></label></div>
 <section class="modes"  id="modes" hidden>
@@ -1114,7 +1114,7 @@ function MenuCasque(o) {
   const quitter = () => { fini(); return Promise.resolve(o.quitter()).catch(() => { }); };
   const demander = (q, f) => { page = { t: q.t, x: q.x, oui: q.oui, f }; return true; };
   function sortir() { const p = o.perte && o.perte(false); return p ? demander({ t: nomSortie() + ' ?', x: p, oui: (LANGUE==="en"?"Yes, leave":LANGUE==="es"?"Sí, salir":LANGUE==="eo"?"Jes, eliri":'Oui, quitter') }, () => { quitter(); }) : void quitter(); }
-  function ailleurs() { const p = o.perte && o.perte(true), f = () => { quitter().then(() => { location.href = '../'; }); }; return p ? demander({ t: (LANGUE==="en"?"Switch games?":LANGUE==="es"?"¿Cambiar de juego?":LANGUE==="eo"?"Ĉu ŝanĝi ludon?":'Changer de jeu ?'), x: p, oui: (LANGUE==="en"?"Yes, switch":LANGUE==="es"?"Sí, cambiar":LANGUE==="eo"?"Jes, ŝanĝi":'Oui, changer') }, f) : f(); }
+  function ailleurs() { const p = o.perte && o.perte(true), f = () => { quitter().then(() => { location.href = '../../ludaro/'; }); }; return p ? demander({ t: (LANGUE==="en"?"Switch games?":LANGUE==="es"?"¿Cambiar de juego?":LANGUE==="eo"?"Ĉu ŝanĝi ludon?":'Changer de jeu ?'), x: p, oui: (LANGUE==="en"?"Yes, switch":LANGUE==="es"?"Sí, cambiar":LANGUE==="eo"?"Jes, ŝanĝi":'Oui, changer') }, f) : f(); }
   function choisir(q) { if (q.sur) return demander(q.sur, q.f); return q.f(); }
   const mettreEnPause = () => { if (o.enJeu()) o.pause(); };
   function ouvrir() { if (ouvert) return; ouvert = true; page = null; loin = 0; for (const e of E) { e.chaud = null; e.verrou = true; } if (chaudP !== null) { chaudP = null; dessinerPastille(); } pastille.m.setEnabled(false); mettreEnPause(); cacherJeu(true); placer(); cle = signer(); dessiner(); panneau.m.setEnabled(true); if (o.tic) o.tic(); }
