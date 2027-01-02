@@ -5,7 +5,7 @@ import sys; sys.dont_write_bytecode = True; sys.path.insert(0, str(R)); import l
 S = R / 'source'
 rd = lambda f: (S / f).read_text(encoding='utf-8')
 v = time.strftime('%Y%m%d%H%M', time.gmtime())
-modules = ['moteur', 'moteur4', 'moteurd', 'moteurc', 'decor', 'grille', 'animaux', 'reperes', 'ami', 'gant', 'son', 'net', '_voix', 'quatre', 'dames', 'chicane', 'meme', 'loin', 'menu', 'verdict', 'jeu']
+modules = ['moteur', 'moteur4', 'moteurd', 'moteurc', 'decor', 'grille', 'animaux', 'reperes', 'ami', 'gant', 'son', 'net', '_voix', 'quatre', 'dames', 'chicane', 'meme', 'loin', 'menu', 'verdict', 'final', 'jeu']
 s = ''.join((rd(f + '.js') if f != 'decor' else rd('decor.js').replace('/*@ENV@*/', rd('_env.js'))) + '\n' for f in modules)
 s = re.sub(r"^if \(typeof module !== 'undefined'\).*$", '', s, flags=re.M)
 s = s.replace("'@V@'", "'" + v + "'")
