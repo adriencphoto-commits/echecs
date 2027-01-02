@@ -27,3 +27,12 @@ jeu = net + rd('_voix.js') + '\n' + '\n'.join(rd('mot/' + f + '.js') for f in ('
 page = rd('mot/index.html').replace('/*@FONTS@*/', fonts).replace('/*@INTERFACE@*/', rd('interface.css')).replace('/*@SRC@*/', jeu)
 (mot / 'index.html').write_text(page, encoding='utf-8')
 (mot / 'credits.html').write_text(rd('mot/credits.html'), encoding='utf-8')
+
+# Bataille navale
+nav = R / 'navale'
+nav.mkdir(exist_ok=True)
+reseau = rd('net.js').replace('ludaro-echecs-v1-', 'ludaro-navale-v1-').replace('echecs-table','navale-table').replace("'@V@'", '1')
+jeu = '\n'.join([reseau, rd('_voix.js'), rd('mot/menu-casque.js'), rd('navale/jeu.js'), rd('navale/ar.js')])
+page = rd('navale/index.html').replace('/*@FONTS@*/', fonts).replace('/*@INTERFACE@*/', rd('interface.css')).replace('/*@SRC@*/', jeu)
+(nav / 'index.html').write_text(page, encoding='utf-8')
+(nav / 'credits.html').write_text(rd('navale/credits.html'), encoding='utf-8')

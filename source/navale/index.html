@@ -1,0 +1,59 @@
+<!doctype html><html lang="fr"><head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bataille navale · Le Guéridon</title>
+<link rel="manifest" href="../../ludaro/manifest.webmanifest">
+<script data-goatcounter="https://ludaro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+/*@FONTS@*/
+/*@INTERFACE@*/
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;color:#faecd3;background:radial-gradient(ellipse at 60% 32%,#245340,#091e18);font:17px Jost,sans-serif}
+main{min-height:100dvh;display:grid;place-items:center;align-content:center;gap:6px}
+#table{width:min(98vw,60dvh);touch-action:none;cursor:pointer;box-shadow:0 12px 38px #0008;border-radius:12px}
+.enMenu #table{transform:rotate(10deg);margin-left:min(38vw, 550px);pointer-events:none}
+.enMenu,.enMenu main{overflow:hidden}
+button,input,a{font:inherit;color:inherit}
+button,input{background:#154334;padding:6px 12px;border:1px solid #e8c77788;border-radius:8px;cursor:pointer}
+input{width:100%;user-select:all}
+nav{display:flex;gap:10px;justify-content:center;align-items:center}
+#menu details{margin-top:14px;color:#eddfc7;font-size:16px}
+summary{cursor:pointer;color:#f2c75c}
+#etat{color:#ffd988;font-size:16px}
+#xr{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:0}
+@media(max-width:780px){body #menu{bottom:auto;top:50%;left:50%;transform:translate(-50%,-50%);padding:16px}.enMenu #table{margin:0}}
+#bonus{width:20px;height:20px;vertical-align:middle;accent-color:#e3bb63}
+nav{flex-wrap:wrap;gap:4px}nav button{font-size:15px}
+body #menu [hidden]{display:none!important}
+#etat:empty{display:none}
+</style></head>
+<body class="enMenu">
+<main>
+<canvas id="table" width="1100" height="1560" aria-label="Bassin de jeu et carte de la flotte"></canvas>
+<nav id="actions" hidden><button onclick="quitter()">Menu</button><button id="micro" hidden>Activer le micro</button><button id="casque" hidden>Poser en AR</button><button id="envoyer" hidden>Partager le lien</button><button id="rejouer" hidden>Rejouer</button></nav>
+<input hidden id="copie" readonly aria-label="Lien à envoyer">
+</main>
+<div id="menu">
+<header id="tete"><button id="arriere" onclick="location.href='../'">←</button><h1>Bataille navale</h1><p>Le Guéridon · Deux flottes · 10 × 10 cases</p></header>
+<section class="modes" id="modes">
+<button onclick="commencer('solo')"><b>Contre Mado · Solo</b><span>Affronte une habituée du café</span></button>
+<button onclick="commencer('local')"><b>Même écran</b><span>Passez-vous le téléphone</span></button>
+<button onclick="salon()"><b>En direct</b><span>À deux en ligne, par lien ou par code</span></button>
+<label><input id="bonus" type="checkbox"> Rejouer après un tir réussi</label>
+</section>
+<section id="duo" hidden><button onclick="net.create()">Créer une table</button>
+<input id="code" inputmode="numeric" maxlength="6" placeholder="Code à six chiffres" aria-label="Code de la table">
+<button onclick="rejoindre()">Rejoindre</button>
+<button id="invite" hidden>Partager l’invitation</button>
+<button onclick="quitter()">Retour</button></section>
+<p id="etat" role="status"></p>
+<button hidden id="retry" onclick="location.reload()">Réessayer</button>
+<details><summary>Comment jouer ?</summary>
+Place tes cinq navires sans les superposer. Glisse un navire ou sélectionne-le puis vise sa nouvelle proue. Utilise Tourner pour changer son orientation. En AR, utilise la gâchette.<br>Après le départ, vise le grand bassin pour tirer. Le petit montre ta flotte. Croix rouge pour un impact, cercle blanc pour un tir à l’eau. Coule les cinq navires adverses pour gagner. Par défaut, chacun tire une fois à tour de rôle. En ligne, l’hôte choisit la règle.</details>
+<section class="pied2"><a class="lien" href="../../ludaro/">Ludaro</a><a class="lien" href="credits.html">Crédits</a></section>
+</div>
+<canvas id="xr"></canvas>
+<script>
+/*@SRC@*/
+</script></body></html>
