@@ -119,7 +119,7 @@ function glisser(v, x, y, z, o = {}) { const L = Math.hypot(x - v.x, z - v.z); v
 function gene(v, x, z) { const dx = x - v.x, dz = z - v.z, l = dx * dx + dz * dz || 1; return vis.some(q => { if (q === v || q.sq < 0 && v.sq >= 0) return false; const t = ((q.x - v.x) * dx + (q.z - v.z) * dz) / l; return t > 0.02 && t < 0.98 && Math.hypot(q.x - v.x - dx * t, q.z - v.z - dz * t) < 0.036; }); }
 let bouge = false;
 function animer(dt) {
-  if (aPart()) { JP().animer(dt); return Qu.etoiles(dt); }
+  if (aPart()) { Fin.maj(dt); JP().animer(dt); return Qu.etoiles(dt); }
   Loc.maj(dt); bouge = gants.occupe; Fin.maj(dt); for (const v of vis) {
     if (v.fin) continue;
     if (v.tombe) { bouge = true; v.tombe += dt; const k = Math.min(1, v.tombe / 0.42), a = k < 1 ? k * k * 1.53 : 1.53 + 0.10 * Math.exp(-(v.tombe - 0.42) * 9) * Math.abs(Math.sin((v.tombe - 0.42) * 17)) * -1; v.pz = a * v.cote; v.y = EPA + 0.0198 * Math.sin(Math.min(1.5708, a)); montrer(v); if (v.tombe > 1.3) { v.tombe = 0; v.couche = true; } continue; }
@@ -274,7 +274,7 @@ function finir(raison, gagnant) {
   Verdict.raz(); if (over < 2) { Verdict.rendre({ d: P.local ? 0 : over, genre: genreFin(raison), style: cfg.style, sansDit: net.on || P.local || !!P.loin, nom: who(), mots: raison === 'aligne' ? QUATRE[over] : raison === 'arrive' ? ARRIVE[over] : null }); setTimeout(() => { if (snd.ok) Verdict.salle(Verdict.par(snd, () => snd.out, 0.5)); }, 900); }
   if (P.local) { say(raison === 'mat' ? 'Échec et mat' : over === 2 ? 'Partie nulle' : raison === 'aligne' ? 'Quatre !' : raison === 'arrive' ? 'Arrivé !' : 'C’est fini', over === 2 ? RAISON[raison] : lesCamp(gagnant) + ' gagnent' + (raison === 'mat' || raison === 'aligne' || raison === 'arrive' ? '' : ', ' + RAISON[raison]), 3); }
   else say(raison === 'mat' ? 'Échec et mat' : over === 2 ? 'Partie nulle' : Verdict.r.mot, over === 2 || !gagnee(raison) ? RAISON[raison] : Verdict.r.cite, 3, over === 1 ? COL.rose : COL.mint); snd.final(P.local && over < 2 ? 0 : over); pulseAll(0.6, 150); marquer(); drawDom(); if (net.on) net.save();
-  const d = film && Fin.lancer(gagnant); if (over < 2 && !film) setTimeout(() => { if (P.etat === 'fini') feter(gagnant); }, 900); revue.analyser(); clearTimeout(finir.h); finir.h = setTimeout(() => { Qu.finFilm(); if (state === 'jeu' && P.etat === 'fini') toMenu(); }, raison === 'aligne' ? 4600 : d ? d * 1000 : 3200);
+  const d = film && Fin.lancer(gagnant); if (over < 2 && !d) setTimeout(() => { if (P.etat === 'fini') feter(gagnant); }, 900); revue.analyser(); clearTimeout(finir.h); finir.h = setTimeout(() => { Qu.finFilm(); if (state === 'jeu' && P.etat === 'fini') toMenu(); }, d ? d * 1000 : raison === 'aligne' ? 4600 : 3200);
 }
 function defaire() { // solo : revient à mon dernier choix
   const P = partie; if (net.on || P.loin && !Loin.peutReprendre() || !P.coups.length || (P.etat !== 'jeu' && P.etat !== 'fini') || P.coups.length < (P.camp && !P.local && !P.loin ? 2 : 1)) return; Loc.arreter(); cine.annuler(); cerveau.annuler(); penser.pret = null; gants.arreter(); lacherTout(); fermerChoix(); clearTimeout(finir.h); for (const v of vis) { v.tenu = ''; v.couche = false; v.tombe = 0; }

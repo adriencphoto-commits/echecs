@@ -70,6 +70,14 @@ async function preparerAR(){
   const u=pose()?90:34,x=pose()?100:66,y=pose()?212:1176
   bateaux.forEach((b,k)=>{
    const s=g.f[moi][k],v=s[1]-s[0]===10
+   const r=defile?.rangs.find(r=>r.k===k)
+   if(r){
+    const t=(performance.now()-defile.t0)/1000,p=placeDefile(r,t)
+    b.setEnabled(!menu.ouvert&&p.on&&p.x>-.3&&p.x<10.3&&p.y<10.4);b.scaling.setAll(.045)
+    b.position.set((100+90*p.x-550)*.0005,-.026*p.pique-.012*p.pique,(780-212-90*p.y)*.0005)
+    b.rotation.set(p.gite,p.cap+Math.PI,.42*p.pique)
+    return
+   }
    b.setEnabled(!cache&&!menu.ouvert&&!s.every(i=>g.tirs[moi][i]))
    b.scaling.setAll(u*.0005)
    b.rotation.x=reduit?0:.044*Math.sin(secondes()*1.7+k)
@@ -122,13 +130,13 @@ async function preparerAR(){
   }
  }
  scene.onBeforeRenderObservable.add(imageAR)
- baseXR.sessionManager.onXRSessionEnded.add(()=>{engine.stopRenderLoop();updateScope(true);vibrer=()=>{};drag=null;menu.ranger();rafraichir=()=>{};debutAR=true})
+ baseXR.sessionManager.onXRSessionEnded.add(()=>{engine.stopRenderLoop();updateScope(true);vibrer=()=>{};drag=null;menu.ranger();enRelief=false;rafraichir=()=>{};debutAR=true})
  $('casque').hidden=false
  $('casque').onclick=async()=>{
   try{
    rafraichir=()=>{texture.getContext().drawImage(table,0,0);texture.update()}
    rafraichir()
-   await baseXR.enterXRAsync('immersive-ar','local-floor')
+   await baseXR.enterXRAsync('immersive-ar','local-floor');enRelief=true
    engine.runRenderLoop(()=>scene.render())
   }catch{note='Entrée en AR impossible';dessiner()}
  }

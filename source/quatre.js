@@ -73,7 +73,7 @@ const Qu = {
       else if (k === 'bouge') { const w = doigts.get(e.pointerId); if (w) { w.x = e.clientX; w.y = e.clientY; } if (pince) { if (doigts.size === 2) { const m = milieu(); zoomer(m.x, m.y, pince.z * m.d / pince.d, pince.G); } return; } }
     }
     if ((k === 'haut' || k === 'annule') && doigts.delete(e.pointerId) && pince) { if (!doigts.size) pince = null; return; }
-    if (this.film && k === 'bas') { this.film = null; document.body.classList.remove('film'); toMenu(); return; } if (state !== 'jeu' || choix) return; const libre = this.aMoi(), c = libre ? this.sousDoigt(e.clientX, e.clientY) : -1;
+    if (Fin.on && k === 'bas' && state === 'jeu') { clearTimeout(finir.h); this.finFilm(); return toMenu(); } if (this.film && k === 'bas') { this.film = null; document.body.classList.remove('film'); toMenu(); return; } if (state !== 'jeu' || choix) return; const libre = this.aMoi(), c = libre ? this.sousDoigt(e.clientX, e.clientY) : -1;
     if (k === 'bas') { if (!libre || this.id !== null) return; this.id = e.pointerId; try { canvas.setPointerCapture(e.pointerId); } catch (_) { } this.pointer(c); }
     else if (k === 'bouge') { if (this.id === e.pointerId || (this.id === null && e.pointerType === 'mouse')) this.pointer(c); }
     else if (this.id === e.pointerId) { this.id = null; if (k === 'haut' && c >= 0) { this.pointer(c); this.jouer(); } else this.viser(-1); }
@@ -111,7 +111,7 @@ const Qu = {
   animer(dt) {
     let bouge = gants.occupe; if (this.vide > 0) { this.vide -= dt; bouge = true; } const B = this.G.barre, bx = this.vide > 1.2 ? 0.030 : 0; if (Math.abs(B.position.x - bx) > 1e-4) { B.position.x += (bx - B.position.x) * (1 - Math.exp(-dt * 16)); bouge = true; }
     for (const t of this.J) {
-      if (t.tenu) { bouge = true; if (t.tenu === 'moi') { const k = 1 - Math.exp(-dt * (xrOn ? 38 : 20)), x0 = t.x, w = this.vise; t.x += (w.x - t.x) * k; t.y += (w.y - t.y) * k; t.z += (w.z - t.z) * k; t.ry += (0 - t.ry) * (1 - Math.exp(-dt * 14)); t.ech += (1 - t.ech) * k; t.rz += (clamp(-(t.x - x0) / dt * 0.5, -0.5, 0.5) - t.rz) * (1 - Math.exp(-dt * 9)); } this.montrer(t); continue; }
+      if (t.fin) { bouge = true; continue; } if (t.tenu) { bouge = true; if (t.tenu === 'moi') { const k = 1 - Math.exp(-dt * (xrOn ? 38 : 20)), x0 = t.x, w = this.vise; t.x += (w.x - t.x) * k; t.y += (w.y - t.y) * k; t.z += (w.z - t.z) * k; t.ry += (0 - t.ry) * (1 - Math.exp(-dt * 14)); t.ech += (1 - t.ech) * k; t.rz += (clamp(-(t.x - x0) / dt * 0.5, -0.5, 0.5) - t.rz) * (1 - Math.exp(-dt * 9)); } this.montrer(t); continue; }
       const e = t.q[0]; if (!e) { if (t.rz || t.rx) { t.rz *= Math.exp(-dt * 9); t.rx *= Math.exp(-dt * 9); if (Math.abs(t.rz) + Math.abs(t.rx) < 0.004) t.rz = t.rx = 0; this.montrer(t); bouge = true; } continue; }
       bouge = true; if (e.delai > 0) { e.delai -= dt; continue; }
       if (e.chute) {
@@ -134,7 +134,7 @@ const Qu = {
   briller(x, y) { if (CALME.matches) return; let n = 4; for (const e of table.etoiles) { if (n <= 0) break; if (e.t < e.d) continue; n--; const a = Math.random() * 6.283, q = 0.10 + Math.random() * 0.12; Object.assign(e, { t: 0, d: 0.6 + Math.random() * 0.3, x, y, z: 0.016, vx: Math.cos(a) * q, vz: 0.10 + Math.random() * 0.1, vy: 0.22 + Math.sin(a) * q, r: Math.random() * 6 }); } },
   etoiles(dt) { for (const e of table.etoiles) { if (e.d === undefined) e.d = 0; if (e.t >= e.d) { if (e.m.isEnabled()) e.m.setEnabled(false); continue; } e.t += dt; e.vy -= 1.5 * dt; e.x += e.vx * dt; e.y += e.vy * dt; e.z += e.vz * dt; e.m.setEnabled(true); e.m.position.set(e.x, Math.max(e.y, 0.004), e.z); e.m.rotation.set(-0.2, 0, e.r + e.t * 7); e.m.scaling.setAll(Math.min(1, (e.d - e.t) * 5) * (0.8 + 0.5 * Math.min(1, e.t * 8))); } },
   marquer() {
-    if (!this.G) return; const K = this.G.marques, j = partie.j; K.dernier.setEnabled(false); K.conseil.setEnabled(false); this.G.bande.setEnabled(false); for (const f of this.G.fantome) f.setEnabled(false); if (!quatre() || !['jeu', 'revue', 'menu'].includes(state)) return; const place = (m, s) => { m.position.set(this.cx(s % 7), celY(s / 7 | 0), 0); m.setEnabled(true); };
+    if (!this.G) return; const K = this.G.marques, j = partie.j; K.dernier.setEnabled(false); K.conseil.setEnabled(false); this.G.bande.setEnabled(false); for (const f of this.G.fantome) f.setEnabled(false); if (Fin.on || !quatre() || !['jeu', 'revue', 'menu'].includes(state)) return; const place = (m, s) => { m.position.set(this.cx(s % 7), celY(s / 7 | 0), 0); m.setEnabled(true); };
     const d = j.pile[j.pile.length - 1]; if (cfg.aide > 0 && d && !this.fete && partie.etat !== 'fini') { const t = this.J.find(q => q.cell === d.s); if (t && (!t.q.length || t.q[0].k)) place(K.dernier, d.s); }
     const c = this.col; if (c >= 0 && this.main && j.h[c] < 6) { this.G.bande.position.x = this.cx(c); this.G.bande.setEnabled(true); } if (c >= 0 && this.main && j.h[c] < 6 && cfg.aide > 1) place(this.G.fantome[acteur()], j.h[c] * 7 + c); if (conseilCase && j.h[conseilCase[0]] < 6) place(K.conseil, j.h[conseilCase[0]] * 7 + conseilCase[0]);
   },

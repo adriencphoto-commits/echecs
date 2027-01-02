@@ -154,7 +154,7 @@ function bassin(c,x,y,u,visible){
  }
  naufrages(c)
  if(visible)g.f[c].forEach((s,k)=>{
-  if(s.every(i=>g.tirs[c][i]))return
+  if(s.every(i=>g.tirs[c][i])||defile?.gagne&&u<90&&defile.rangs.some(r=>r.k===k))return
   ctx.save();if(!reduit)ctx.translate(0,.026*Math.sin(secondes()*2+k));navire(s,k);ctx.restore()
  })
  if(pose()&&drag?.cible>=0){
@@ -194,6 +194,7 @@ function dessiner(){
  for(const x of [68,1032])for(const y of [170,1110]){rond(x,y,15,or);rect(x-9,y-2,18,4,'#724223')}
  for(let j=0;j<10;j++){texte('ABCDEFGHIJ'[j],145+j*90,174,38);texte(j+1,65,257+j*90,34)}
  bassin(pose()?moi:1-moi,100,212,90,pose())
+ suivreDefile();if(defile)dessinerDefile(enRelief)
  decorMarin()
  if(pose()){
   texte(note||noms[choix]+' · '+tailles[choix]+' cases',550,1201,48,or)

@@ -114,7 +114,7 @@ const Ch = {
     canvas.style.cursor = g && (m || this.surReserve(g) && partie.j.r[acteur()] || this.surPion(e.clientX, e.clientY, acteur()) || partie.j.legal(this.caseDe(g.x, g.z) + 1)) ? 'pointer' : ''; if (m !== this.m) { this.m = m; marquer(); } return m;
   },
   doigt(e, k) {
-    if (k === 'sort') { if (this.id === null && this.m && !this.main) { this.m = 0; marquer(); } return; }
+    if (Fin.on && k === 'bas' && state === 'jeu') { clearTimeout(finir.h); return toMenu(); } if (k === 'sort') { if (this.id === null && this.m && !this.main) { this.m = 0; marquer(); } return; }
     if (zoomable()) {
       if (k === 'bas') { doigts.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { canvas.setPointerCapture(e.pointerId); } catch (_) { } if (doigts.size === 2) { if (this.main) this.lacher(); this.id = null; this.cible = 0; balade = null; marquer(); poserCam(); const m = milieu(); pince = { d: m.d, z: zoom.z, G: solSous(m.x, m.y) }; } if (doigts.size > 1) return; }
       else if (k === 'bouge') { const w = doigts.get(e.pointerId); if (w) { w.x = e.clientX; w.y = e.clientY; } if (pince) { if (doigts.size === 2) { const m = milieu(); zoomer(m.x, m.y, pince.z * m.d / pince.d, pince.G); } return; } if (balade && balade.id === e.pointerId && this.id === null) { if (balade.on || Math.hypot(e.clientX - flat.x, e.clientY - flat.y) > 8) { balade.on = true; this.cible = 0; accrocher(e.clientX, e.clientY, balade.G); } return; } }
@@ -173,14 +173,14 @@ const Ch = {
   /* ---------- mouvement ---------- */
   animer(dt) {
     Loc.maj(dt); let bouge = gants.occupe; for (const L of [this.P, this.B]) for (const t of L) {
-      if (t.tenu) { bouge = true; if (t.tenu === 'moi') { const k = 1 - Math.exp(-dt * (xrOn ? 38 : 24)), w = this.vise; t.x += (w.x - t.x) * k; t.y += (w.y - t.y) * k; t.z += (w.z - t.z) * k; let d = Math.atan2(Math.sin(w.ry - t.ry), Math.cos(w.ry - t.ry)); if (t.type === 'mur' && Math.abs(d) > Math.PI / 2) d -= Math.sign(d) * Math.PI; t.ry += d * (1 - Math.exp(-dt * 18)); } this.montrer(t); continue; }
+      if (t.fin) { bouge = true; continue; } if (t.tenu) { bouge = true; if (t.tenu === 'moi') { const k = 1 - Math.exp(-dt * (xrOn ? 38 : 24)), w = this.vise; t.x += (w.x - t.x) * k; t.y += (w.y - t.y) * k; t.z += (w.z - t.z) * k; let d = Math.atan2(Math.sin(w.ry - t.ry), Math.cos(w.ry - t.ry)); if (t.type === 'mur' && Math.abs(d) > Math.PI / 2) d -= Math.sign(d) * Math.PI; t.ry += d * (1 - Math.exp(-dt * 18)); } this.montrer(t); continue; }
       const e = t.q[0]; if (!e) continue; bouge = true; if (e.delai > 0) { e.delai -= dt; continue; } if (!e.o) { e.o = 1; e.t = 0; Object.assign(e, { x0: t.x, y0: t.y, z0: t.z, r0: t.ry }); } e.t += dt; const k = clamp(e.t / e.d, 0, 1), u = k * k * (3 - 2 * k); t.x = e.x0 + (e.x - e.x0) * u; t.y = e.y0 + (e.y - e.y0) * u + (e.h || 0) * Math.sin(Math.PI * k); t.z = e.z0 + (e.z - e.z0) * u; t.ry = e.r0 + (e.ry - e.r0) * u; if (k >= 1) { t.q.shift(); e.fin && e.fin(); } this.montrer(t);
     }
     if (this.fete) { const p = this.P[partie.gagnant]; this.fete += dt; bouge = true; if (!p || this.fete > 2.6 || partie.etat !== 'fini') { this.fete = 0; if (p) { p.leve = 0; this.montrer(p); } } else { p.leve = 0.030 * Math.abs(Math.sin(this.fete * 6)) * Math.exp(-this.fete * 0.7); this.montrer(p); } }
     table.ombrer(bouge || state === 'placement');
   },
   marquer() {
-    if (!this.root) return; for (const g of [this.fant, this.non, this.souffle, this.trace]) g.setEnabled(false); if (!chicane() || !['jeu', 'revue', 'menu'].includes(state)) return; const K = table.marques, j = partie.j, sur = (m, s) => { const [x, z] = this.centre(s); m.position.x = x; m.position.z = z; m.setEnabled(true); }, mur = (g, m) => { const p = this.fente(m); g.position.set(p.x, EPA - FOND + 0.0003, p.z); g.rotation.y = p.ry; g.setEnabled(true); };
+    if (!this.root) return; for (const g of [this.fant, this.non, this.souffle, this.trace]) g.setEnabled(false); if (Fin.on || !chicane() || !['jeu', 'revue', 'menu'].includes(state)) return; const K = table.marques, j = partie.j, sur = (m, s) => { const [x, z] = this.centre(s); m.position.x = x; m.position.z = z; m.setEnabled(true); }, mur = (g, m) => { const p = this.fente(m); g.position.set(p.x, EPA - FOND + 0.0003, p.z); g.rotation.y = p.ry; g.setEnabled(true); };
     const d = j.pile[j.pile.length - 1]; if (cfg.aide > 0 && d) { if (d.m < 100) { sur(K.dernier[0], d.de); sur(K.dernier[1], d.m - 1); } else { const t = this.B.find(q => q.coup === d.m); if (t && !t.q.length && !t.tenu) mur(this.trace, d.m); } }
     if (conseilCase) { if (conseilCase[0] < 100) sur(K.conseil[0], conseilCase[0] - 1); else mur(this.souffle, conseilCase[0]); } if (state !== 'jeu' || partie.etat !== 'jeu') return; const t = this.main;
     if (this.m >= 100) mur(this.fant, this.m); else if (this.m) sur(K.choix[1], this.m - 1); if (this.faux) mur(this.non, this.faux);

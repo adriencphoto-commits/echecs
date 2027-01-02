@@ -93,9 +93,11 @@ function dessiner(){
  texte('Sac · '+g.pioche.length,550,84,37,'#b9c9ba')
  const r=calcul(g,pose)
  function caseTuile(i,l,s){tuile(l,47+i%n*pas,149+Math.floor(i/n)*pas,pas-6,r.refus?.has(i)?'refus':s)}
- g.grille.forEach((l,i)=>{if(l)caseTuile(i,l,g.dernier.includes(i)?'dernier':'')})
+ suivreFete()
+ if(!fete)g.grille.forEach((l,i)=>{if(l)caseTuile(i,l,g.dernier.includes(i)?'dernier':'')})
  for(const [k,v] of Object.entries(pose))caseTuile(indiceCase(v),Array.isArray(v)?v[1].toLowerCase():main[k],'actif')
- if(!cache&&!immersif)ordre.forEach((k,j)=>{if(visible(k)&&!(drag?.bouge&&drag.k===k))tuile(main[k],xMain(j)-59,1280-(choix===k||echange?.has(k)?18:0),118,choix===k||echange?.has(k)?'actif':'')})
+ if(fete)dessinerFete()
+ else if(!cache&&!immersif)ordre.forEach((k,j)=>{if(visible(k)&&!(drag?.bouge&&drag.k===k))tuile(main[k],xMain(j)-59,1280-(choix===k||echange?.has(k)?18:0),118,choix===k||echange?.has(k)?'actif':'')})
  let msg=note||(Object.keys(pose).length?r.erreur||r.nom+' · '+r.score+' pts   › Détail':g.info+'  ·  '+(actif()?'À toi de jouer':noms[p]+' joue…'))
  if(echange)msg=note||'Sélectionne les lettres à échanger · '+echange.size
  if(aTirer&&!cache&&actif())msg='Pioche dans le sac · '+aTirer+' à tirer'

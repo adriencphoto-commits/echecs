@@ -6,8 +6,9 @@
    ============================================================ */
 const Fin = {
   on: false, p: new BABYLON.Vector3(), c: new BABYLON.Vector3(),
-  possible: () => echecs() && over !== null && over < 2 && !CALME.matches && cfg.cine && !Loc.plat,
+  possible: () => over !== null && over < 2 && !CALME.matches && cfg.cine && !Loc.plat,
   lancer(gagnant) {
+    this.sc = null; if (!echecs()) { const s = FINALES[cfg.jeu], perdu = over === 1 && !partie.local; cine.annuler(); const d = s.lancer(gagnant, perdu); if (!d) return 0; this.sc = s; this.on = true; this.t = 0; this.perdu = perdu; this.choc = true; marquer(); if (!xrOn) document.body.classList.add('film'); return d; }
     const roi = vis.find(v => v.type === 6 && v.sq >= 0 && v.noir === (gagnant ^ 1)); if (!roi) return 0;
     const P = partie, perdu = over === 1 && !P.local; cine.annuler(); this.on = true; this.t = -0.5; this.roi = roi; this.perdu = perdu; this.chute = perdu ? 2.0 : 1.35; this.duree = perdu ? 7.6 : 7.0; this.choc = false; this.pousse = 99; this.temps = -1;
     const cote = perdu ? roi.noir : gagnant, n = perdu ? 5 : 8, [rx, rz] = lieu(roi.sq);
@@ -38,7 +39,7 @@ const Fin = {
     const haut = Math.max(0, y - EPA), on = pente < 0.5 && haut < 0.055; if (v.o.isEnabled() !== on) v.o.setEnabled(on); if (on) { v.o.position.set(x + haut * 0.34, EPA + 0.0006, z - haut * 0.3); v.o.scaling.setAll(PIED[v.type] * 2.75 * (1 + haut * 9)); } if (v.r) v.r.setEnabled(false);
   },
   maj(dt) {
-    if (!this.on) return; bouge = true; const ral = Math.abs(this.t - this.chute - 0.28) < 0.2 ? 0.45 : 1; this.t += dt * ral; const t = this.t, { roi, perdu, chute, cx, cz, R } = this, u = t - chute;
+    if (!this.on) return; bouge = true; if (this.sc) { this.t += dt; this.sc.maj(this.t, dt); return; } const ral = Math.abs(this.t - this.chute - 0.28) < 0.2 ? 0.45 : 1; this.t += dt * ral; const t = this.t, { roi, perdu, chute, cx, cz, R } = this, u = t - chute;
     /* le roi */
     let pente = 0, dir = this.a0, x = this.r0.x, z = this.r0.z, lacet = 0; const bout = vivant() ? 1.53 : 1.63;
     if (t > 0 && u < 0) { const k = t / chute; pente = Math.abs(Math.sin(t * (perdu ? 6.2 : 8.5))) * 0.17 * k * k + 0.02 * k; if (Math.sin(t * (perdu ? 6.2 : 8.5)) < 0 && k < 0.86) dir += Math.PI; }
@@ -75,7 +76,7 @@ const Fin = {
     }
   },
   arreter() { // les pièces restent où elles sont, ranger() les ramène chez elles
-    if (!this.on) return; this.on = false; this.tour = 0; document.body.classList.remove('film'); for (const v of vis) if (v.fin) { v.fin = false; v.m.rotationQuaternion = null; v.y = EPA; v.px = v.pz = v.roule = 0; montrer(v); } bouge = true;
+    if (!this.on) return; this.on = false; this.tour = 0; if (this.sc) { const s = this.sc, O = s === FINALES.quatre ? Qu : s === FINALES.chicane ? Ch : null; this.sc = null; s.arreter(); if (O) { document.body.classList.remove('film'); O.ranger(true); return; } } document.body.classList.remove('film'); for (const v of vis) if (v.fin) { v.fin = false; v.m.rotationQuaternion = null; v.y = EPA; v.px = v.pz = v.roule = 0; montrer(v); } bouge = true;
   },
 };
 const _ax = new BABYLON.Vector3(), _q1 = new BABYLON.Quaternion(), _q2 = new BABYLON.Quaternion();
