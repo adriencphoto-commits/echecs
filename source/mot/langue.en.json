@@ -1,5 +1,8 @@
 {
  "textes": {
+  "Solo": "Solo",
+  "À plusieurs": "Several players",
+  "Mode": "Mode",
   " + prime ": " + bonus ",
   " Encore {0} essai{1}.": " {0} attempt{1} left.",
   " gagne !": " wins!",

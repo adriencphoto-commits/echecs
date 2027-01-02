@@ -1,5 +1,8 @@
 {
  "textes": {
+  "Solo": "Solo",
+  "À plusieurs": "En grupo",
+  "Mode": "Modo",
   " + prime ": " + prima ",
   " Encore {0} essai{1}.": " Intentos restantes: {0}.",
   " gagne !": "!",
